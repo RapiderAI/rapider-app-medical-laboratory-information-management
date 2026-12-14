@@ -1,0 +1,3659 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Command &amp; TAT Hub — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --delta: #ea580c;
+      --delta-soft: #fff7ed;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .nav-group {
+      margin-bottom: 16px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .nav-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .nav-badge.crit {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border: 1px solid var(--crit-border);
+    }
+
+    .nav-badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+
+    .clia-chip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clia-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .clia-chip-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 36px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #c5cde0;
+    }
+
+    .btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff !important;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Tags & Clinical Flags (WCAG 2.2 AA Color + Symbol) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .tag-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
+    .tag-warn {
+      background: var(--warn-soft);
+      color: #b45309;
+      border-color: var(--warn-border);
+    }
+
+    .tag-crit {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border-color: var(--crit-border);
+      font-weight: 700;
+    }
+
+    .tag-info {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: var(--info-border);
+    }
+
+    .tag-delta {
+      background: var(--delta-soft);
+      color: var(--delta);
+      border-color: #fed7aa;
+    }
+
+    .tag-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .tag-neutral {
+      background: #f1f3f9;
+      color: #475569;
+      border-color: var(--border);
+    }
+
+    /* Editorial Dark Clinical Command Banner (#252840) */
+    .command-banner {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      border: 1px solid #303556;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .lab-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .lab-identity-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lab-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+      color: #ffffff;
+    }
+
+    .clia-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-tag);
+      background: rgba(104, 84, 223, 0.28);
+      border: 1px solid rgba(167, 155, 255, 0.38);
+      color: #e4e0ff;
+    }
+
+    .telemetry-sub {
+      font-size: 12.5px;
+      color: rgba(236, 240, 255, 0.74);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .telemetry-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    .banner-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hero-border);
+      flex-wrap: wrap;
+    }
+
+    .control-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shift-segmented {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--hero-border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .shift-btn {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .shift-btn:hover {
+      color: #ffffff;
+    }
+
+    .shift-btn.active {
+      background: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .site-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 34px;
+    }
+
+    .site-select-wrap label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .site-select {
+      background: transparent;
+      border: 0;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      padding-right: 4px;
+    }
+
+    .site-select option {
+      background: #1f243a;
+      color: #ffffff;
+    }
+
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Active Filter Tags Bar */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .filter-bar-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-tag);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .btn-clear-filters {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+
+    .btn-clear-filters:hover {
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    /* Readiness Banner (Site Empty State when 0 panics & 0 lockouts) */
+    .readiness-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .readiness-banner.visible {
+      display: flex;
+    }
+
+    .readiness-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .readiness-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ok);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .readiness-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .readiness-sub {
+      font-size: 12.5px;
+      color: #047857;
+      margin-top: 1px;
+    }
+
+    /* 5-Tile Clinical Command KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.14s ease, transform 0.12s ease;
+      position: relative;
+      text-align: left;
+    }
+
+    .kpi-tile.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-tile.clickable:hover {
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+    }
+
+    .kpi-tile.crit-accent {
+      border-top: 3px solid var(--crit);
+    }
+
+    .kpi-tile.ok-accent {
+      border-top: 3px solid var(--ok);
+    }
+
+    .kpi-tile.warn-accent {
+      border-top: 3px solid var(--warn);
+    }
+
+    .kpi-tile.primary-accent {
+      border-top: 3px solid var(--primary);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.tone-ok { color: var(--ok); }
+    .kpi-value.tone-crit { color: var(--crit); }
+    .kpi-value.tone-warn { color: #b45309; }
+    .kpi-value.tone-primary { color: var(--primary); }
+
+    .kpi-target {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-detail {
+      font-size: 12px;
+      color: #4b566d;
+      line-height: 1.4;
+      margin-top: auto;
+    }
+
+    .kpi-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: #edf0f7;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .kpi-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* Asymmetric 2-Column Bento Core (65% / 35%) */
+    .bento-core {
+      display: grid;
+      grid-template-columns: minmax(0, 1.82fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .bento-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Panel Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* SVG Dual-Axis Chart Area */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-dashed {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--crit);
+      display: inline-block;
+    }
+
+    .svg-chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .svg-chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .tooltip-hour {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tooltip-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Bench Auto-Verification & Exception Breakdown */
+    .bench-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bench-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .bench-row:hover {
+      border-color: var(--primary-border);
+      background: #ffffff;
+    }
+
+    .bench-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .bench-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bench-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bench-counts {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #e7ebf3;
+      gap: 1.5px;
+    }
+
+    .seg-auto { background: var(--ok); }
+    .seg-tech { background: var(--info); }
+    .seg-hold { background: var(--warn); }
+    .seg-lock { background: var(--crit); }
+
+    .bench-foot-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Grounded AI Alert Stack */
+    .ai-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .ai-card {
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #fcfcff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-card.crit {
+      border-left-color: var(--crit);
+      background: #fffafa;
+    }
+
+    .ai-card.warn {
+      border-left-color: var(--warn);
+      background: #fffdf7;
+    }
+
+    .ai-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-card-body {
+      font-size: 12.5px;
+      color: #3f4b63;
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .ai-citations {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cite-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .ai-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .drift-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+    }
+
+    /* Quick-Action Command Tiles (2x2) */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .quick-tile {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+
+    .quick-tile:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .quick-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-ico.primary { background: var(--primary-soft); color: var(--primary); }
+    .quick-ico.crit { background: var(--crit-soft); color: var(--crit); }
+    .quick-ico.abn { background: var(--abn-soft); color: var(--abn); }
+    .quick-ico.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .quick-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .quick-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Bottom 3-Card Operational Pulse Strip */
+    .pulse-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* SLA Countdown Mini-Cards */
+    .sla-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sla-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--crit-border);
+      background: #fff9f9;
+      transition: border-color 0.14s ease;
+    }
+
+    .sla-item:hover {
+      border-color: var(--crit);
+    }
+
+    .sla-ring-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sla-ring-text {
+      position: absolute;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--crit);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .sla-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sla-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sla-ref {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .sla-ref:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .sla-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--crit);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sla-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Draw-Site Rejection Heatmap */
+    .site-heat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .site-heat-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .site-heat-row:hover, .site-heat-row.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .site-heat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .site-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .site-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .heat-track {
+      height: 7px;
+      border-radius: 99px;
+      background: #e5e9f2;
+      overflow: hidden;
+    }
+
+    .heat-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .site-heat-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Sanitized CPT Billing Handoff Pulse */
+    .phi-shield-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      margin-bottom: 12px;
+    }
+
+    .phi-shield-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .phi-shield-sub {
+      font-size: 11.5px;
+      color: #047857;
+    }
+
+    .billing-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .billing-amount {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .invoice-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .invoice-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12px;
+    }
+
+    .invoice-mini-left {
+      min-width: 0;
+    }
+
+    .invoice-num {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .invoice-partner {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .modal-close:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kv-box {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .kv-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kv-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    /* Slide-over AI Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 65;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ai-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.assistant {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+    }
+
+    .ai-msg.user {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+    }
+
+    .prompt-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prompt-chip {
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #364159;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .drawer-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toast Notification */
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--hero);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 380px;
+    }
+
+    .toast.ok { border-left: 4px solid #10b981; }
+    .toast.warn { border-left: 4px solid #f59e0b; }
+    .toast.crit { border-left: 4px solid #ef4444; }
+
+    /* Responsive Breakpoints (1440px -> 768px -> 390px) */
+    @media (max-width: 1260px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bento-core {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pulse-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        width: 240px;
+        transition: left 0.2s ease;
+        box-shadow: 12px 0 32px rgba(15, 23, 42, 0.18);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 16px 16px 28px;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pulse-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .quick-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      h1.page-title {
+        font-size: 23px;
+      }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit" id="navPanicBadge">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality & Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn" id="navQcBadge">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title"><span class="clia-dot"></span>HIPAA &amp; 42 CFR Part 2</div>
+          <div class="clia-chip-meta">Dr. Evelyn Vance, MD, FCAP<br>Director of Record · CAP Accredited</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div>
+              <div class="eyebrow">
+                <span>HEALTHCARE SUITE · LIS / LIMS OPERATIONS</span>
+              </div>
+              <h1 class="page-title">Lab Command &amp; TAT Hub</h1>
+              <p class="page-subtitle">Real-time clinical turnaround telemetry, CLIA 15-minute panic read-back clocks, Westgard QC lockouts, and predictive reagent replenishment.</p>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnAccessionSpecimen" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Accession Specimen</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Editorial Dark Clinical Command Banner (#252840) -->
+        <section class="command-banner" aria-label="Laboratory Shift Command Bar">
+          <div class="banner-top">
+            <div class="lab-identity">
+              <div class="lab-identity-row">
+                <span class="lab-name">Beacon Health Core &amp; Molecular Diagnostics</span>
+                <span class="clia-pill">CLIA #22D0894122</span>
+                <span class="clia-pill" id="dataModePill">SWR Live Telemetry</span>
+              </div>
+              <div class="telemetry-sub">
+                <span class="telemetry-dot">ASTM E1394 / HL7 LIS Middleware Online (92 ms p50)</span>
+                <span>ISO 15189 &amp; 21 CFR Part 11 Audit Active</span>
+                <span id="lastSyncText" class="tabular">Synced 13:26 EST</span>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="btn btn-danger" id="btnViewPanics" style="color:#ffffff !important;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span id="bannerPanicsText">View Active Panics (2)</span>
+              </button>
+              <button type="button" class="btn btn-ghost-dark" id="btnOpenQcConsole" style="color:#ffffff !important;">
+                <span>QC Lockout Console</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="banner-controls">
+            <div class="control-cluster">
+              <div class="shift-segmented" role="group" aria-label="Shift selector">
+                <button type="button" class="shift-btn active" data-shift="DAY">Day Shift 07:00–15:00</button>
+                <button type="button" class="shift-btn" data-shift="EVENING">Evening 15:00–23:00</button>
+                <button type="button" class="shift-btn" data-shift="ROLLING_24H">24h Rolling</button>
+              </div>
+              <div class="site-select-wrap">
+                <label for="locationFilterSelect">Site</label>
+                <select id="locationFilterSelect" class="site-select" aria-label="Filter by draw or lab location">
+                  <option value="ALL">All Locations (4 Sites)</option>
+                </select>
+              </div>
+            </div>
+            <div class="telemetry-sub" id="bannerScopeSummary">
+              Showing 8 active requisitions · 12 tracked specimens · 5 analyzers
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Filter Tags Bar -->
+        <div id="activeFilterTagsBar" role="region" aria-label="Active Filters">
+          <span class="filter-bar-label">Active Scope:</span>
+          <div id="activeFilterChips" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+          <button type="button" class="btn-clear-filters" id="btnClearAllFilters">Clear all</button>
+        </div>
+
+        <!-- Site Clinical Readiness Empty State (visible when filtered site has 0 panics & 0 lockouts) -->
+        <section class="readiness-banner" id="readinessBanner" aria-live="polite">
+          <div class="readiness-left">
+            <span class="readiness-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </span>
+            <div>
+              <div class="readiness-title" id="readinessTitle">All Benches In Control — Zero Active Critical Read-Backs</div>
+              <div class="readiness-sub" id="readinessSub">Selected draw site reports zero Westgard QC lockouts, zero overdue panic calls, and 0.0% specimen rejection.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnResetToAllSites">Return to All Sites</button>
+        </section>
+
+        <!-- 5-Tile Clinical Command KPI Strip -->
+        <section class="kpi-strip" id="kpiStrip" aria-label="Key Clinical Performance Metrics"></section>
+
+        <!-- Asymmetric 2-Column Bento Core (65% Left / 35% Right) -->
+        <section class="bento-core">
+          <div class="bento-col">
+            <!-- Left Top: Hourly Accession Throughput & STAT TAT Dual-Axis Inline SVG Chart -->
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Hourly Accession Throughput &amp; STAT p90 TAT</h2>
+                  <p class="card-sub">Dual-axis accession volume vs. STAT turnaround time (target &le; 45 min SLA). Hover or click any hour for department breakdown.</p>
+                </div>
+                <div class="seg-control" role="tablist" aria-label="Telemetry chart view mode">
+                  <button type="button" class="seg-btn active" data-chart-mode="DUAL">Combined</button>
+                  <button type="button" class="seg-btn" data-chart-mode="VOLUME">Accessions</button>
+                  <button type="button" class="seg-btn" data-chart-mode="TAT">STAT TAT</button>
+                </div>
+              </div>
+
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#6854df;"></span>Hourly Accessions (tubes/hr)</span>
+                <span class="legend-item"><span class="legend-line" style="background:#059669;"></span>STAT p90 TAT (mins)</span>
+                <span class="legend-item"><span class="legend-dashed"></span>45m CLIA/ED STAT SLA Threshold</span>
+              </div>
+
+              <div class="svg-chart-wrap" id="telemetryChartWrap"></div>
+
+              <div class="chart-tooltip-bar" id="chartTooltipBar" aria-live="polite"></div>
+            </article>
+
+            <!-- Left Bottom: Bench Auto-Verification & Exception Breakdown Bars -->
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Bench Auto-Verification &amp; Exception Breakdown</h2>
+                  <p class="card-sub">Live analyte disposition across clinical benches. Click any bench to launch its filtered worklist.</p>
+                </div>
+                <a href="#/bench-worklists" data-route="bench-worklists" class="btn btn-sm">Open Bench Worklists &rarr;</a>
+              </div>
+
+              <div class="bench-list" id="benchBreakdownList"></div>
+
+              <div class="bench-foot-legend">
+                <span class="legend-item"><span class="legend-swatch seg-auto"></span>Auto-Verified (Clean QC + Delta)</span>
+                <span class="legend-item"><span class="legend-swatch seg-tech"></span>Manual Tech Verified</span>
+                <span class="legend-item"><span class="legend-swatch seg-hold"></span>Delta / Reflex / AI Draft Hold</span>
+                <span class="legend-item"><span class="legend-swatch seg-lock"></span>Westgard QC / Cal Lockout</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="bento-col">
+            <!-- Right Top: Grounded AI Clinical, QC & Supply Alert Stack -->
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+                    <span>Grounded AI Clinical &amp; QC Alerts</span>
+                  </h2>
+                  <p class="card-sub">Record-cited anomaly triage (LIM-025, LIM-027, LIM-028)</p>
+                </div>
+                <span class="tag tag-primary">3 Active</span>
+              </div>
+
+              <div class="ai-stack" id="aiAlertStack"></div>
+            </article>
+
+            <!-- Right Bottom: Quick-Action Command Tiles -->
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Quick-Action Command Tiles</h2>
+                  <p class="card-sub">Direct shift-supervisor jump points</p>
+                </div>
+              </div>
+              <div class="quick-grid" id="quickActionGrid"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Bottom 3-Card Operational Pulse Strip -->
+        <section class="pulse-strip" aria-label="Operational Pulse">
+          <!-- Pulse 1: Active Critical SLA Countdown Mini-Cards -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Active Critical SLA Clocks</h2>
+                <p class="card-sub">CLIA &sect;493.1291(g) 15-min verbatim read-back queue</p>
+              </div>
+              <a href="#/critical-readbacks" data-route="critical-readbacks" class="btn btn-sm">Triage &rarr;</a>
+            </div>
+            <div class="sla-list" id="criticalSlaList"></div>
+          </article>
+
+          <!-- Pulse 2: Pre-Analytical Rejection Heatmap by Draw Location -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Rejection Heatmap by Draw Site</h2>
+                <p class="card-sub">Click a facility to filter command telemetry</p>
+              </div>
+              <span class="tag tag-neutral" id="siteCountBadge">4 Sites</span>
+            </div>
+            <div class="site-heat-list" id="rejectionHeatmapList"></div>
+          </article>
+
+          <!-- Pulse 3: Sanitized CPT Billing Handoff Pulse -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Sanitized CPT Billing Pulse</h2>
+                <p class="card-sub">Outreach &amp; #154 RCM handoff (FinInvoice)</p>
+              </div>
+              <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="btn btn-sm">Reports &rarr;</a>
+            </div>
+            <div id="billingPulseBody"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Approve Reagent Reorder Draft (OpsProcurementRequest) -->
+  <div class="modal-backdrop" id="reorderModal" role="dialog" aria-modal="true" aria-labelledby="reorderModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="reorderModalTitle">Approve Reagent Reorder Draft</h3>
+        <button type="button" class="modal-close" data-close-modal="reorderModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="reorderApproveForm">
+        <div class="modal-body" id="reorderModalBody"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="reorderModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmReorder" style="color:#ffffff !important;">Approve &amp; Dispatch to OPS</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Barcode Scan & Specimen Lookup -->
+  <div class="modal-backdrop" id="barcodeModal" role="dialog" aria-modal="true" aria-labelledby="barcodeModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="barcodeModalTitle">Quick Barcode Scan &amp; Specimen Lookup</h3>
+        <button type="button" class="modal-close" data-close-modal="barcodeModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="barcodeScanInput">Scan Accession Barcode or Order Number</label>
+          <input type="search" id="barcodeScanInput" class="text-input" placeholder="e.g. ACC-2026-8802, ACC-2026-8806, ORD-2026-1102..." autocomplete="off">
+        </div>
+        <div id="barcodeResultArea"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="barcodeModal">Close</button>
+        <button type="button" class="btn btn-primary" id="btnGoToAccessioning" style="color:#ffffff !important;">Open Full Accessioning Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Ask Rapider Grounded Clinical AI -->
+  <div class="drawer-backdrop" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="aiDrawerTitle">Ask Rapider — Lab Command Copilot</h3>
+          <div style="font-size:11.5px;color:#6e798f;margin-top:2px;">Grounded in live HltLab* &amp; Ops* records · HIPAA &amp; 42 CFR Part 2 Guarded</div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseAiDrawer" aria-label="Close AI drawer">&times;</button>
+      </div>
+      <div class="drawer-body" id="aiDrawerMessages"></div>
+      <form class="drawer-foot" id="aiDrawerForm">
+        <input type="text" id="aiPromptInput" class="text-input" placeholder="Ask about STAT TAT, Westgard lockouts, or low-stock reagents...">
+        <button type="submit" class="btn btn-primary" id="btnSendAi" style="color:#ffffff !important;">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Region -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. Utilities & Safe Host Navigation
+       * ------------------------------------------------------------------- */
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, tone) {
+        const region = document.getElementById('toastRegion');
+        if (!region) return;
+        const el = document.createElement('div');
+        el.className = 'toast ' + (tone || 'ok');
+        el.textContent = message;
+        region.appendChild(el);
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try {
+            const map = { ok: 'success', warn: 'warning', crit: 'error' };
+            window.rapiderApi.showNotification({ type: map[tone] || 'info', message });
+          } catch (_) { /* ignore host notification errors */ }
+        }
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 3600);
+      }
+      window.toast = toast;
+
+      function navigateRoute(route, entityId, queryHint) {
+        if (queryHint) {
+          try { sessionStorage.setItem('lis_route_hint_' + route, JSON.stringify(queryHint)); } catch (_) {}
+        }
+        const pathParts = entityId ? [route, entityId] : [route];
+        const targetHash = entityId
+          ? '#/' + encodeURIComponent(route) + '/' + encodeURIComponent(entityId)
+          : '#/' + encodeURIComponent(route);
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            window.rapiderApi.navigate(pathParts);
+            return;
+          } catch (_) { /* fallback to hash */ }
+        }
+        window.location.hash = targetHash;
+      }
+
+      function invalidateSwrCache(prefix) {
+        try {
+          Object.keys(sessionStorage).forEach(function (k) {
+            if (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0) {
+              if (!prefix || k.indexOf(prefix) !== -1) sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val || 0);
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      /* -------------------------------------------------------------------
+       * 2. Authentic Preview Hydration Data (Aligned with sample-data.json)
+       *    Uses clean non-zero preview IDs when running outside Rapider host
+       * ------------------------------------------------------------------- */
+      const PREVIEW_DATA = {
+        HrLocation: [
+          { id: 'loc-core-01', code: 'LOC-CORE-01', name: 'Core Clinical Laboratory — Main Hospital Pavilion', locationType: 'CORE_LABORATORY', city: 'Boston', region: 'MA', status: 'ACTIVE', isDeleted: false },
+          { id: 'loc-ed-draw', code: 'LOC-ED-DRAW', name: 'Emergency Department STAT Phlebotomy Station', locationType: 'STAT_DRAW_STATION', city: 'Boston', region: 'MA', status: 'ACTIVE', isDeleted: false },
+          { id: 'loc-out-01', code: 'LOC-OUT-01', name: 'Beacon Hill Outpatient Clinic & POL Draw Center', locationType: 'OUTPATIENT_POL', city: 'Boston', region: 'MA', status: 'ACTIVE', isDeleted: false },
+          { id: 'loc-bio-01', code: 'LOC-BIO-01', name: 'Molecular Diagnostics & Cryogenic Biobank Annex', locationType: 'BIOBANK_MOLECULAR', city: 'Cambridge', region: 'MA', status: 'ACTIVE', isDeleted: false }
+        ],
+        HltLabOrder: [
+          { id: 'ord-1101', orderNumber: 'ORD-2026-1101', priority: 'ROUTINE', status: 'FINALIZED', kanbanStage: 'REPORTED', patientName: 'Sofia Reyes', patientMrn: 'MRN-884295', orderingPractitionerName: 'Dr. Rachel Lin, MD', orderedTestCodes: ['CMP', 'LIPID'], drawLocationId: 'loc-out-01', tatMinutesElapsed: 82, sanitizedCptCodes: ['80053', '80061'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1102', orderNumber: 'ORD-2026-1102', priority: 'STAT', status: 'PARTIALLY_VERIFIED', kanbanStage: 'IN_ANALYSIS', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD', orderedTestCodes: ['K_SERUM', 'TROP_T_HS'], drawLocationId: 'loc-ed-draw', tatMinutesElapsed: 34, sanitizedCptCodes: ['84132', '84484'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1103', orderNumber: 'ORD-2026-1103', priority: 'ASAP', status: 'PARTIALLY_VERIFIED', kanbanStage: 'IN_ANALYSIS', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderingPractitionerName: 'Dr. Rachel Lin, MD', orderedTestCodes: ['TSH_REFLEX', 'FT4'], drawLocationId: 'loc-out-01', tatMinutesElapsed: 115, sanitizedCptCodes: ['84443', '84439'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1104', orderNumber: 'ORD-2026-1104', priority: 'ROUTINE', status: 'IN_ANALYSIS', kanbanStage: 'IN_ANALYSIS', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderingPractitionerName: 'Dr. David Patel, DO', orderedTestCodes: ['SURG_BX_L4'], drawLocationId: 'loc-core-01', tatMinutesElapsed: 2820, sanitizedCptCodes: ['88305'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1105', orderNumber: 'ORD-2026-1105', priority: 'ASAP', status: 'FINALIZED', kanbanStage: 'REPORTED', patientName: 'Darius Okafor', patientMrn: 'MRN-884509', orderingPractitionerName: 'Dr. Rachel Lin, MD', orderedTestCodes: ['URINE_CULT', 'ENTERIC_PCR'], drawLocationId: 'loc-core-01', tatMinutesElapsed: 1540, sanitizedCptCodes: ['87086', '87505'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1106', orderNumber: 'ORD-2026-1106', priority: 'STAT', status: 'PARTIALLY_COLLECTED', kanbanStage: 'COLLECTED', patientName: 'Eleanor Vance-Kowalski', patientMrn: 'MRN-884633', orderingPractitionerName: 'Dr. David Patel, DO', orderedTestCodes: ['PT_INR', 'CBC_DIFF'], drawLocationId: 'loc-ed-draw', tatMinutesElapsed: 46, sanitizedCptCodes: ['85025'], is42CfrPart2Segmented: false, isDeleted: false },
+          { id: 'ord-1107', orderNumber: 'ORD-2026-1107', priority: 'ROUTINE', status: 'ACCESSIONED', kanbanStage: 'ACCESSIONED', patientName: 'Jordan Ellis', patientMrn: 'MRN-884771', orderingPractitionerName: 'Dr. Rachel Lin, MD', orderedTestCodes: ['UDOX_PART2'], drawLocationId: 'loc-out-01', tatMinutesElapsed: 170, sanitizedCptCodes: ['80307'], is42CfrPart2Segmented: true, isDeleted: false },
+          { id: 'ord-1108', orderNumber: 'ORD-2026-1108', priority: 'ROUTINE', status: 'ORDERED', kanbanStage: 'ORDERED', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD', orderedTestCodes: ['CMP'], drawLocationId: 'loc-ed-draw', tatMinutesElapsed: 15, sanitizedCptCodes: ['80053'], is42CfrPart2Segmented: false, isDeleted: false }
+        ],
+        HltLabSpecimen: [
+          { id: 'spc-8801', accessionBarcode: 'ACC-2026-8801', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1101', orderNumber: 'ORD-2026-1101', patientName: 'Sofia Reyes', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S1-R2-B1-A01', isDeleted: false },
+          { id: 'spc-8802', accessionBarcode: 'ACC-2026-8802', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', containerType: 'Mint Green Lithium Heparin', tubeColorHex: '#10b981', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-CHEM-RACK-A02', isDeleted: false },
+          { id: 'spc-8802-a1', accessionBarcode: 'ACC-2026-8802-A1', specimenRole: 'ALIQUOT', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', containerType: 'Secondary Transfer Microtube', tubeColorHex: '#14b8a6', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-IMMUNO-HOLD-B04', isDeleted: false },
+          { id: 'spc-8803', accessionBarcode: 'ACC-2026-8803', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1103', orderNumber: 'ORD-2026-1103', patientName: 'Margaret Holloway', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S1-R2-B1-A04', isDeleted: false },
+          { id: 'spc-8804', accessionBarcode: 'ACC-2026-8804', specimenRole: 'TISSUE_PART', labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', patientName: 'Margaret Holloway', containerType: '10% Neutral Buffered Formalin Jar', tubeColorHex: '#ec4899', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'AP-WET-CAB2-S1-P04', isDeleted: false },
+          { id: 'spc-8804-c1', accessionBarcode: 'ACC-2026-8804-C1', specimenRole: 'CASSETTE', labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', patientName: 'Margaret Holloway', containerType: 'FFPE Histology Cassette', tubeColorHex: '#db2777', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S4-R1-B3-C01', isDeleted: false },
+          { id: 'spc-8804-s1', accessionBarcode: 'ACC-2026-8804-S1', specimenRole: 'SLIDE', labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', patientName: 'Margaret Holloway', containerType: 'Barcoded Glass Microscope Slide', tubeColorHex: '#be185d', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'AP-SIGNOUT-TRAY-01', isDeleted: false },
+          { id: 'spc-8805', accessionBarcode: 'ACC-2026-8805', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1105', orderNumber: 'ORD-2026-1105', patientName: 'Darius Okafor', containerType: 'Gray Boric Acid / Cary-Blair', tubeColorHex: '#64748b', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S2-R4-B1-A08', isDeleted: false },
+          { id: 'spc-8806', accessionBarcode: 'ACC-2026-8806', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', patientName: 'Eleanor Vance-Kowalski', containerType: 'Light Blue 3.2% Sodium Citrate', tubeColorHex: '#38bdf8', status: 'REJECTED', rejectionReason: 'CLOTTED', storageCoordinate: 'REJECT-BIN-ED-02', isDeleted: false },
+          { id: 'spc-8807', accessionBarcode: 'ACC-2026-8807', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', patientName: 'Eleanor Vance-Kowalski', containerType: 'Lavender K2-EDTA', tubeColorHex: '#8b5cf6', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-HEME-RACK-C03', isDeleted: false },
+          { id: 'spc-8808', accessionBarcode: 'ACC-2026-8808', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1107', orderNumber: 'ORD-2026-1107', patientName: 'Jordan Ellis', containerType: 'Tamper-Evident Split Urine Cup', tubeColorHex: '#ef4444', status: 'IN_TRANSIT', rejectionReason: 'NONE', storageCoordinate: 'SENDOUT-MAYO-MANIFEST-441', isDeleted: false },
+          { id: 'spc-8809', accessionBarcode: 'ACC-2026-8809', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-1108', orderNumber: 'ORD-2026-1108', patientName: 'Arthur Pendelton', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', status: 'PENDING_DRAW', rejectionReason: 'NONE', storageCoordinate: 'Awaiting ED Draw', isDeleted: false }
+        ],
+        HltLabResult: [
+          { id: 'res-9001', resultRef: 'RES-2026-9001', labOrderId: 'ord-1101', orderNumber: 'ORD-2026-1101', accessionBarcode: 'ACC-2026-8801', testCode: 'CMP', testName: 'Glucose, Fasting (CMP)', department: 'CHEMISTRY', patientName: 'Sofia Reyes', textOrCodedValue: '92.0 mg/dL', abnormalFlag: 'NORMAL', deltaFlagTriggered: false, instrumentFlags: [], verificationMode: 'AUTO_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9002', resultRef: 'RES-2026-9002', labOrderId: 'ord-1101', orderNumber: 'ORD-2026-1101', accessionBarcode: 'ACC-2026-8801', testCode: 'LIPID', testName: 'LDL Cholesterol, Calculated', department: 'CHEMISTRY', patientName: 'Sofia Reyes', textOrCodedValue: '108.0 mg/dL', abnormalFlag: 'NORMAL', deltaFlagTriggered: false, instrumentFlags: [], verificationMode: 'AUTO_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9003', resultRef: 'RES-2026-9003', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', accessionBarcode: 'ACC-2026-8802', testCode: 'K_SERUM', testName: 'Potassium, Serum/Plasma', department: 'CHEMISTRY', patientName: 'Arthur Pendelton', textOrCodedValue: '6.9 mmol/L (HH!)', abnormalFlag: 'CRITICAL_HIGH', deltaFlagTriggered: true, instrumentFlags: ['HEMOLYSIS_INDEX_0_CLEAR', 'DELTA_CHECK_EXCEEDED'], verificationMode: 'MANUAL_TECH_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9004', resultRef: 'RES-2026-9004', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', accessionBarcode: 'ACC-2026-8802-A1', testCode: 'TROP_T_HS', testName: 'High-Sensitivity Cardiac Troponin T', department: 'CHEMISTRY', patientName: 'Arthur Pendelton', textOrCodedValue: '84.5 ng/L (HH! — QC LOCKED)', abnormalFlag: 'CRITICAL_HIGH', deltaFlagTriggered: true, instrumentFlags: ['WESTGARD_1_3S_LOCKOUT_HOLD'], verificationMode: 'PENDING', status: 'PRELIMINARY', isDeleted: false },
+          { id: 'res-9005', resultRef: 'RES-2026-9005', labOrderId: 'ord-1103', orderNumber: 'ORD-2026-1103', accessionBarcode: 'ACC-2026-8803', testCode: 'TSH_REFLEX', testName: 'Thyroid Stimulating Hormone (TSH)', department: 'CHEMISTRY', patientName: 'Margaret Holloway', textOrCodedValue: '9.82 mIU/L (H)', abnormalFlag: 'HIGH', deltaFlagTriggered: false, instrumentFlags: ['REFLEX_TRIGGERED_FT4'], verificationMode: 'MANUAL_TECH_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9006', resultRef: 'RES-2026-9006', labOrderId: 'ord-1103', orderNumber: 'ORD-2026-1103', accessionBarcode: 'ACC-2026-8803', testCode: 'FT4', testName: 'Free Thyroxine (Reflex Free T4)', department: 'CHEMISTRY', patientName: 'Margaret Holloway', textOrCodedValue: '0.68 ng/dL (L)', abnormalFlag: 'LOW', deltaFlagTriggered: false, instrumentFlags: [], verificationMode: 'PENDING', status: 'PRELIMINARY', isDeleted: false },
+          { id: 'res-9007', resultRef: 'RES-2026-9007', labOrderId: 'ord-1105', orderNumber: 'ORD-2026-1105', accessionBarcode: 'ACC-2026-8805', testCode: 'URINE_CULT', testName: 'Urine Culture & CLSI Antibiogram', department: 'MICROBIOLOGY', patientName: 'Darius Okafor', textOrCodedValue: '>100,000 CFU/mL E. coli', abnormalFlag: 'ABNORMAL_QUAL', deltaFlagTriggered: false, instrumentFlags: ['CLSI_CASCADE_SUPPRESSION_ACTIVE'], verificationMode: 'MANUAL_TECH_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9008', resultRef: 'RES-2026-9008', labOrderId: 'ord-1105', orderNumber: 'ORD-2026-1105', accessionBarcode: 'ACC-2026-8805', testCode: 'ENTERIC_PCR', testName: 'GI Enteric Multiplex PCR — Salmonella enterica', department: 'MOLECULAR', patientName: 'Darius Okafor', textOrCodedValue: 'DETECTED (Ct 21.4)', abnormalFlag: 'ABNORMAL_QUAL', deltaFlagTriggered: false, instrumentFlags: ['ELR_REPORTABLE_PATHOGEN'], verificationMode: 'MANUAL_TECH_VERIFIED', status: 'VERIFIED_FINAL', isDeleted: false },
+          { id: 'res-9009', resultRef: 'RES-2026-9009', labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', accessionBarcode: 'ACC-2026-8807', testCode: 'CBC_DIFF', testName: 'Hemoglobin (CBC w/ Diff)', department: 'HEMATOLOGY', patientName: 'Eleanor Vance-Kowalski', textOrCodedValue: '8.9 g/dL (L — Δ -2.9 g/dL)', abnormalFlag: 'LOW', deltaFlagTriggered: true, instrumentFlags: ['DELTA_CHECK_EXCEEDED', 'AI_IV_DILUTION_SUSPECT'], verificationMode: 'PENDING', status: 'PRELIMINARY', isDeleted: false },
+          { id: 'res-9010', resultRef: 'RES-2026-9010', labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', accessionBarcode: 'ACC-2026-8804-S1', testCode: 'SURG_BX_L4', testName: 'Right Breast Core Biopsy — H&E + IHC', department: 'ANATOMIC_PATHOLOGY', patientName: 'Margaret Holloway', textOrCodedValue: 'Invasive Ductal Carcinoma, Grade 2', abnormalFlag: 'ABNORMAL_QUAL', deltaFlagTriggered: false, instrumentFlags: ['AI_DRAFT_PENDING_PATHOLOGIST'], verificationMode: 'PENDING', status: 'PRELIMINARY', isDeleted: false }
+        ],
+        HltLabQcRun: [
+          { id: 'qc-701', qcRunRef: 'QC-2026-701', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'K_SERUM', zScoreSd: '0.38', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-702', qcRunRef: 'QC-2026-702', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'K_SERUM', zScoreSd: '0.40', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-709', qcRunRef: 'QC-2026-709', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TROP_T_HS', zScoreSd: '0.60', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-710', qcRunRef: 'QC-2026-710', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TROP_T_HS', zScoreSd: '1.14', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-711', qcRunRef: 'QC-2026-711', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TROP_T_HS', zScoreSd: '1.72', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-704', qcRunRef: 'QC-2026-704', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TROP_T_HS', zScoreSd: '2.21', westgardViolation: 'WARN_1_2S', qcStatus: 'WARNING_ONLY', isDeleted: false },
+          { id: 'qc-703', qcRunRef: 'QC-2026-703', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TROP_T_HS', zScoreSd: '3.40', westgardViolation: 'REJECT_1_3S', qcStatus: 'OUT_OF_CONTROL', isDeleted: false },
+          { id: 'qc-705', qcRunRef: 'QC-2026-705', analyzerAssetId: 'ast-chem-01', analyzerName: 'Roche cobas pro c 503 / e 801', testCode: 'TSH_REFLEX', zScoreSd: '0.25', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-706', qcRunRef: 'QC-2026-706', analyzerAssetId: 'ast-heme-01', analyzerName: 'Sysmex XN-3100', testCode: 'CBC_DIFF', zScoreSd: '-0.27', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-707', qcRunRef: 'QC-2026-707', analyzerAssetId: 'ast-heme-01', analyzerName: 'Sysmex XN-3100', testCode: 'CBC_DIFF', zScoreSd: '0.50', westgardViolation: 'NONE', qcStatus: 'IN_CONTROL', isDeleted: false },
+          { id: 'qc-708', qcRunRef: 'QC-2026-708', analyzerAssetId: 'ast-coag-01', analyzerName: 'Werfen ACL TOP 750', testCode: 'PT_INR', zScoreSd: '2.29', westgardViolation: 'REJECT_2_2S', qcStatus: 'CORRECTED_RELEASED', isDeleted: false }
+        ],
+        HltLabCriticalCallLog: [
+          { id: 'call-301', callLogRef: 'CALL-2026-301', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD', criticalValueSummary: 'Potassium, Serum: 6.9 mmol/L (HH! · Ref 3.5–5.1 · Hemolysis 0)', recipientPhone: '+16175550192', status: 'OPEN_SLA_ACTIVE', escalationTier: 1, remainingSecondsSeed: 552, isDeleted: false },
+          { id: 'call-302', callLogRef: 'CALL-2026-302', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD', criticalValueSummary: 'HS-Troponin T: 84.5 ng/L Preliminary (HH! · Pending Westgard 1_3s QC)', recipientPhone: '+16175550192', status: 'OPEN_SLA_ACTIVE', escalationTier: 1, remainingSecondsSeed: 672, isDeleted: false },
+          { id: 'call-303', callLogRef: 'CALL-2026-303', labOrderId: 'ord-1105', orderNumber: 'ORD-2026-1105', patientName: 'Darius Okafor', patientMrn: 'MRN-884509', orderingPractitionerName: 'Dr. Rachel Lin, MD', criticalValueSummary: 'GI Enteric PCR: Salmonella enterica DETECTED (Ct 21.4)', status: 'COMPLETED_READBACK', escalationTier: 1, isDeleted: false },
+          { id: 'call-304', callLogRef: 'CALL-2026-304', labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', patientName: 'Eleanor Vance-Kowalski', patientMrn: 'MRN-884633', orderingPractitionerName: 'Dr. David Patel, DO', criticalValueSummary: 'Prior STAT INR: 5.8 ratio (HH!)', status: 'COMPLETED_READBACK', escalationTier: 1, isDeleted: false },
+          { id: 'call-305', callLogRef: 'CALL-2026-305', labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. David Patel, DO', criticalValueSummary: 'Prior Nocturnal Glucose: 42 mg/dL (LL! · Tier-2 Escalated at 18m)', status: 'ESCALATED_BREACH', escalationTier: 2, isDeleted: false }
+        ],
+        HltLabDiagnosticReport: [
+          { id: 'rpt-6001', reportNumber: 'RPT-2026-6001', revisionNumber: 1, reportStatus: 'FINAL', orderNumber: 'ORD-2026-1101', patientName: 'Sofia Reyes', elrSubmissionStatus: 'NOT_REPORTABLE', isDeleted: false },
+          { id: 'rpt-6002', reportNumber: 'RPT-2026-6002', revisionNumber: 1, reportStatus: 'FINAL', orderNumber: 'ORD-2026-1105', patientName: 'Darius Okafor', elrSubmissionStatus: 'SUBMITTED', isDeleted: false },
+          { id: 'rpt-6003', reportNumber: 'RPT-2026-6003', revisionNumber: 1, reportStatus: 'PRELIMINARY', orderNumber: 'ORD-2026-1103', patientName: 'Margaret Holloway', elrSubmissionStatus: 'NOT_REPORTABLE', isDeleted: false },
+          { id: 'rpt-6004', reportNumber: 'RPT-2026-6004', revisionNumber: 1, reportStatus: 'DRAFT_AI_ASSISTED', orderNumber: 'ORD-2026-1104', patientName: 'Margaret Holloway', elrSubmissionStatus: 'NOT_REPORTABLE', isDeleted: false },
+          { id: 'rpt-6005', reportNumber: 'RPT-2026-6005', revisionNumber: 1, reportStatus: 'FINAL', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', elrSubmissionStatus: 'NOT_REPORTABLE', isDeleted: false },
+          { id: 'rpt-6005-r2', reportNumber: 'RPT-2026-6005-R2', revisionNumber: 2, reportStatus: 'CORRECTED', orderNumber: 'ORD-2026-1102', patientName: 'Arthur Pendelton', elrSubmissionStatus: 'NOT_REPORTABLE', isDeleted: false }
+        ],
+        OpsOperationsAsset: [
+          { id: 'ast-chem-01', assetTag: 'AST-CHEM-01', name: 'Roche cobas pro c 503 / e 801', facilityId: 'loc-core-01', status: 'IN_SERVICE', isDeleted: false },
+          { id: 'ast-heme-01', assetTag: 'AST-HEME-01', name: 'Sysmex XN-3100 Automated Hematology', facilityId: 'loc-core-01', status: 'IN_SERVICE', isDeleted: false },
+          { id: 'ast-pcr-01', assetTag: 'AST-PCR-01', name: 'QuantStudio 7 Pro Real-Time PCR', facilityId: 'loc-bio-01', status: 'IN_SERVICE', isDeleted: false },
+          { id: 'ast-micro-01', assetTag: 'AST-MICRO-01', name: 'bioMérieux VITEK 2 XL ID/AST', facilityId: 'loc-bio-01', status: 'IN_SERVICE', isDeleted: false },
+          { id: 'ast-coag-01', assetTag: 'AST-COAG-01', name: 'Werfen ACL TOP 750 Coagulation', facilityId: 'loc-core-01', status: 'LOCKED_CALIBRATION', isDeleted: false },
+          { id: 'ast-frz-01', assetTag: 'AST-FRZ-01', name: 'Thermo TSX60086A -80°C Biobank Freezer', facilityId: 'loc-bio-01', status: 'IN_SERVICE', isDeleted: false }
+        ],
+        OpsInventoryItem: [
+          { id: 'item-ise', sku: 'SKU-RGT-ISE', name: 'cobas ISE Indirect K+/Na+/Cl- Cartridge', reorderPoint: 15, safetyStock: 8, isDeleted: false },
+          { id: 'item-tnt', sku: 'SKU-RGT-TNT', name: 'Elecsys Troponin T Gen 5 STAT Reagent Pack', reorderPoint: 10, safetyStock: 5, isDeleted: false },
+          { id: 'item-tsh', sku: 'SKU-RGT-TSH', name: 'Elecsys TSH & Free T4 Cassette', reorderPoint: 12, safetyStock: 6, isDeleted: false },
+          { id: 'item-pcr', sku: 'SKU-PCR-RESP', name: 'Multiplex Enteric & Respiratory 96-Well RT-PCR Kit', reorderPoint: 8, safetyStock: 4, isDeleted: false },
+          { id: 'item-qc', sku: 'SKU-QC-LIQ', name: 'Bio-Rad Liquichek Tri-Level Control', reorderPoint: 6, safetyStock: 3, isDeleted: false }
+        ],
+        OpsInventoryPosition: [
+          { id: 'pos-ise', itemId: 'item-ise', sku: 'SKU-RGT-ISE', locationId: 'loc-core-01', quantityOnHand: 28, quantityAvailable: 24, status: 'HEALTHY', isDeleted: false },
+          { id: 'pos-tnt', itemId: 'item-tnt', sku: 'SKU-RGT-TNT', locationId: 'loc-core-01', quantityOnHand: 6, quantityAvailable: 5, status: 'LOW_STOCK', isDeleted: false },
+          { id: 'pos-tsh', itemId: 'item-tsh', sku: 'SKU-RGT-TSH', locationId: 'loc-core-01', quantityOnHand: 19, quantityAvailable: 17, status: 'HEALTHY', isDeleted: false },
+          { id: 'pos-pcr', itemId: 'item-pcr', sku: 'SKU-PCR-RESP', locationId: 'loc-bio-01', quantityOnHand: 5, quantityAvailable: 4, status: 'LOW_STOCK', isDeleted: false },
+          { id: 'pos-qc', itemId: 'item-qc', sku: 'SKU-QC-LIQ', locationId: 'loc-core-01', quantityOnHand: 14, quantityAvailable: 12, status: 'HEALTHY', isDeleted: false }
+        ],
+        OpsProcurementRequest: [
+          { id: 'pr-101', requestNumber: 'PR-LAB-2026-101', requesterName: 'Marcus Chen, MLS(ASCP)', costCenterCode: 'CC-4120-CORE-LAB', neededByDate: '2026-12-17', budgetStatus: 'WITHIN_BUDGET', approvalStatus: 'PENDING_APPROVAL', status: 'PENDING_APPROVAL', totalEstimatedAmount: '2880.00', currency: 'USD', purpose: 'AI Depletion Forecast (3.2 days left): Replenish 12 packs Elecsys Troponin T Gen 5 STAT (SKU-RGT-TNT) for ED cardiac STAT queue.', isDeleted: false },
+          { id: 'pr-102', requestNumber: 'PR-LAB-2026-102', requesterName: 'Hannah Morales, M(ASCP)', costCenterCode: 'CC-4135-MOLECULAR', neededByDate: '2026-12-18', budgetStatus: 'WITHIN_BUDGET', approvalStatus: 'APPROVED', status: 'APPROVED', totalEstimatedAmount: '4650.00', currency: 'USD', purpose: 'Winter respiratory/enteric surge replenishment: 10 kits Multiplex 96-Well RT-PCR Master Mix (SKU-PCR-RESP).', isDeleted: false }
+        ],
+        FinInvoice: [
+          { id: 'inv-9001', invoiceNumber: 'INV-LAB-2026-9001', partnerName: 'Beacon Hill Internal Medicine Outreach', totalAmount: 148.50, openAmount: 148.50, status: 'ISSUED', disputeStatus: 'NONE', eInvoiceClearanceStatus: 'CLEARED', isDeleted: false },
+          { id: 'inv-9002', invoiceNumber: 'INV-LAB-2026-9002', partnerName: 'Harborview Cardiology Associates', totalAmount: 214.00, openAmount: 0.00, status: 'PAID', disputeStatus: 'NONE', eInvoiceClearanceStatus: 'CLEARED', isDeleted: false },
+          { id: 'inv-9003', invoiceNumber: 'INV-LAB-2026-9003', partnerName: 'Commonwealth Oncology & Surgical Group', totalAmount: 486.00, openAmount: 486.00, status: 'ISSUED', disputeStatus: 'NONE', eInvoiceClearanceStatus: 'PENDING', isDeleted: false },
+          { id: 'inv-9004', invoiceNumber: 'INV-LAB-2026-9004', partnerName: 'Metro West Urgent Care Network', totalAmount: 312.75, openAmount: 312.75, status: 'OVERDUE', disputeStatus: 'IN_DISPUTE', eInvoiceClearanceStatus: 'CLEARED', isDeleted: false }
+        ]
+      };
+
+      /* Hourly Accession Throughput + STAT p90 TAT series per Shift */
+      const HOURLY_TELEMETRY = {
+        DAY: [
+          { hour: '06:00', total: 42, tat: 28, chem: 22, heme: 12, micro: 5, mol: 3 },
+          { hour: '07:00', total: 68, tat: 31, chem: 36, heme: 19, micro: 8, mol: 5 },
+          { hour: '08:00', total: 96, tat: 36, chem: 51, heme: 25, micro: 11, mol: 9 },
+          { hour: '09:00', total: 114, tat: 41, chem: 60, heme: 31, micro: 13, mol: 10 },
+          { hour: '10:00', total: 102, tat: 38, chem: 54, heme: 27, micro: 12, mol: 9 },
+          { hour: '11:00', total: 88, tat: 35, chem: 46, heme: 23, micro: 11, mol: 8 },
+          { hour: '12:00', total: 79, tat: 33, chem: 42, heme: 20, micro: 9, mol: 8 },
+          { hour: '13:00', total: 91, tat: 34, chem: 48, heme: 24, micro: 11, mol: 8 },
+          { hour: '14:00', total: 74, tat: 32, chem: 39, heme: 19, micro: 9, mol: 7 }
+        ],
+        EVENING: [
+          { hour: '15:00', total: 64, tat: 31, chem: 34, heme: 18, micro: 7, mol: 5 },
+          { hour: '16:00', total: 72, tat: 34, chem: 39, heme: 19, micro: 8, mol: 6 },
+          { hour: '17:00', total: 81, tat: 39, chem: 44, heme: 21, micro: 9, mol: 7 },
+          { hour: '18:00', total: 76, tat: 37, chem: 41, heme: 20, micro: 8, mol: 7 },
+          { hour: '19:00', total: 58, tat: 33, chem: 31, heme: 16, micro: 6, mol: 5 },
+          { hour: '20:00', total: 49, tat: 29, chem: 27, heme: 13, micro: 5, mol: 4 },
+          { hour: '21:00', total: 44, tat: 27, chem: 24, heme: 12, micro: 4, mol: 4 },
+          { hour: '22:00', total: 38, tat: 26, chem: 21, heme: 10, micro: 4, mol: 3 },
+          { hour: '23:00', total: 31, tat: 25, chem: 17, heme: 8, micro: 3, mol: 3 }
+        ],
+        ROLLING_24H: [
+          { hour: '00:00', total: 29, tat: 26, chem: 16, heme: 8, micro: 3, mol: 2 },
+          { hour: '03:00', total: 34, tat: 27, chem: 19, heme: 9, micro: 4, mol: 2 },
+          { hour: '06:00', total: 55, tat: 30, chem: 29, heme: 15, micro: 6, mol: 5 },
+          { hour: '09:00', total: 114, tat: 41, chem: 60, heme: 31, micro: 13, mol: 10 },
+          { hour: '12:00', total: 86, tat: 34, chem: 46, heme: 22, micro: 10, mol: 8 },
+          { hour: '15:00', total: 71, tat: 33, chem: 38, heme: 19, micro: 8, mol: 6 },
+          { hour: '18:00', total: 76, tat: 37, chem: 41, heme: 20, micro: 8, mol: 7 },
+          { hour: '21:00', total: 44, tat: 28, chem: 24, heme: 12, micro: 4, mol: 4 },
+          { hour: 'Now', total: 91, tat: 34, chem: 48, heme: 24, micro: 11, mol: 8 }
+        ]
+      };
+
+      /* -------------------------------------------------------------------
+       * 3. Application State
+       * ------------------------------------------------------------------- */
+      const state = {
+        liveMode: false,
+        shift: 'DAY',
+        locationId: 'ALL',
+        chartMode: 'DUAL',
+        selectedHourIdx: 7,
+        elapsedTickSec: 0,
+        locations: [],
+        orders: [],
+        specimens: [],
+        results: [],
+        qcRuns: [],
+        criticalLogs: [],
+        reports: [],
+        assets: [],
+        inventoryItems: [],
+        inventoryPositions: [],
+        procurementRequests: [],
+        invoices: []
+      };
+
+      /* -------------------------------------------------------------------
+       * 4. SWR Data Hydration (Zero client isDeleted query filter)
+       * ------------------------------------------------------------------- */
+      async function safeFind(entityName, fallbackArr) {
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            const rows = await window.rapiderApi.findSWR(entityName, { limit: 200 });
+            if (Array.isArray(rows) && rows.length > 0) {
+              state.liveMode = true;
+              return rows.filter(function (r) { return r && r.isDeleted !== true; });
+            }
+          } catch (_) {
+            /* Graceful fallback to preview dataset */
+          }
+        }
+        return JSON.parse(JSON.stringify(fallbackArr));
+      }
+
+      async function hydrateAll() {
+        const [
+          locations, orders, specimens, results, qcRuns,
+          criticalLogs, reports, assets, inventoryItems,
+          inventoryPositions, procurementRequests, invoices
+        ] = await Promise.all([
+          safeFind('HrLocation', PREVIEW_DATA.HrLocation),
+          safeFind('HltLabOrder', PREVIEW_DATA.HltLabOrder),
+          safeFind('HltLabSpecimen', PREVIEW_DATA.HltLabSpecimen),
+          safeFind('HltLabResult', PREVIEW_DATA.HltLabResult),
+          safeFind('HltLabQcRun', PREVIEW_DATA.HltLabQcRun),
+          safeFind('HltLabCriticalCallLog', PREVIEW_DATA.HltLabCriticalCallLog),
+          safeFind('HltLabDiagnosticReport', PREVIEW_DATA.HltLabDiagnosticReport),
+          safeFind('OpsOperationsAsset', PREVIEW_DATA.OpsOperationsAsset),
+          safeFind('OpsInventoryItem', PREVIEW_DATA.OpsInventoryItem),
+          safeFind('OpsInventoryPosition', PREVIEW_DATA.OpsInventoryPosition),
+          safeFind('OpsProcurementRequest', PREVIEW_DATA.OpsProcurementRequest),
+          safeFind('FinInvoice', PREVIEW_DATA.FinInvoice)
+        ]);
+
+        state.locations = locations;
+        state.orders = orders;
+        state.specimens = specimens;
+        state.results = results;
+        state.qcRuns = qcRuns;
+        state.criticalLogs = criticalLogs;
+        state.reports = reports;
+        state.assets = assets;
+        state.inventoryItems = inventoryItems;
+        state.inventoryPositions = inventoryPositions;
+        state.procurementRequests = procurementRequests;
+        state.invoices = invoices;
+
+        const modePill = document.getElementById('dataModePill');
+        if (modePill) {
+          modePill.textContent = state.liveMode ? 'Live SWR Connected' : 'CLIA Telemetry Preview';
+        }
+
+        populateLocationSelect();
+        renderAll();
+      }
+
+      function populateLocationSelect() {
+        const sel = document.getElementById('locationFilterSelect');
+        if (!sel) return;
+        const current = state.locationId;
+        sel.innerHTML = '<option value="ALL">All Locations (' + state.locations.length + ' Sites)</option>' +
+          state.locations.map(function (loc) {
+            return '<option value="' + esc(loc.id) + '">' + esc(loc.code) + ' · ' + esc(loc.name.split('—')[0].trim()) + '</option>';
+          }).join('');
+        sel.value = current;
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. Scoped Computation Helpers
+       * ------------------------------------------------------------------- */
+      function getScopedData() {
+        const locId = state.locationId;
+        const locMap = {};
+        state.locations.forEach(function (l) { locMap[l.id] = l; });
+
+        const orders = locId === 'ALL'
+          ? state.orders
+          : state.orders.filter(function (o) { return o.drawLocationId === locId; });
+
+        const orderIdSet = {};
+        orders.forEach(function (o) { orderIdSet[o.id] = true; });
+
+        const specimens = locId === 'ALL'
+          ? state.specimens
+          : state.specimens.filter(function (s) { return !!orderIdSet[s.labOrderId]; });
+
+        const results = locId === 'ALL'
+          ? state.results
+          : state.results.filter(function (r) { return !!orderIdSet[r.labOrderId]; });
+
+        const criticalLogs = locId === 'ALL'
+          ? state.criticalLogs
+          : state.criticalLogs.filter(function (c) { return !!orderIdSet[c.labOrderId]; });
+
+        const assets = locId === 'ALL'
+          ? state.assets
+          : state.assets.filter(function (a) { return a.facilityId === locId; });
+
+        const assetIdSet = {};
+        assets.forEach(function (a) { assetIdSet[a.id] = true; });
+
+        const qcRuns = locId === 'ALL'
+          ? state.qcRuns
+          : state.qcRuns.filter(function (q) { return !!assetIdSet[q.analyzerAssetId]; });
+
+        return { locMap, orders, specimens, results, criticalLogs, assets, qcRuns };
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. Render Functions
+       * ------------------------------------------------------------------- */
+      function renderAll() {
+        const scoped = getScopedData();
+        renderFilterBar(scoped);
+        renderKpisAndReadiness(scoped);
+        renderTelemetryChart();
+        renderBenchBreakdown(scoped);
+        renderAiAlerts();
+        renderQuickActions();
+        renderCriticalSlaPulse(scoped);
+        renderRejectionHeatmap();
+        renderBillingPulse();
+        renderBannerSummary(scoped);
+      }
+
+      function renderBannerSummary(scoped) {
+        const openPanics = scoped.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; }).length;
+        const qcOut = scoped.qcRuns.filter(function (q) { return q.qcStatus === 'OUT_OF_CONTROL'; }).length;
+        const analyzers = scoped.assets.filter(function (a) { return a.assetClass !== 'CRYOGENIC_BIOBANK_FREEZER'; });
+
+        const btnText = document.getElementById('bannerPanicsText');
+        if (btnText) btnText.textContent = 'View Active Panics (' + openPanics + ')';
+
+        const navPanic = document.getElementById('navPanicBadge');
+        if (navPanic) {
+          const globalOpen = state.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; }).length;
+          navPanic.textContent = String(globalOpen);
+        }
+        const navQc = document.getElementById('navQcBadge');
+        if (navQc) {
+          const globalQcLock = state.qcRuns.filter(function (q) { return q.qcStatus === 'OUT_OF_CONTROL'; }).length;
+          navQc.textContent = String(globalQcLock);
+        }
+
+        const sumEl = document.getElementById('bannerScopeSummary');
+        if (sumEl) {
+          const siteLabel = state.locationId === 'ALL'
+            ? 'All 4 Sites'
+            : (scoped.locMap[state.locationId] ? scoped.locMap[state.locationId].code : 'Filtered Site');
+          sumEl.textContent = siteLabel + ' · ' + scoped.orders.length + ' requisitions · ' + scoped.specimens.length + ' specimens · ' + analyzers.length + ' analyzers';
+        }
+      }
+
+      function renderFilterBar(scoped) {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const chips = document.getElementById('activeFilterChips');
+        if (!bar || !chips) return;
+
+        const activeChips = [];
+        if (state.locationId !== 'ALL') {
+          const loc = scoped.locMap[state.locationId];
+          activeChips.push({
+            key: 'location',
+            label: 'Site: ' + (loc ? loc.code : state.locationId)
+          });
+        }
+        if (state.shift !== 'DAY') {
+          const shiftNames = { EVENING: 'Evening 15:00–23:00', ROLLING_24H: '24h Rolling' };
+          activeChips.push({
+            key: 'shift',
+            label: 'Shift: ' + (shiftNames[state.shift] || state.shift)
+          });
+        }
+
+        if (activeChips.length === 0) {
+          bar.classList.remove('visible');
+          chips.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        chips.innerHTML = activeChips.map(function (c) {
+          return '<span class="filter-chip">' + esc(c.label) +
+            ' <button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.label) + '">&times;</button></span>';
+        }).join('');
+      }
+
+      function renderKpisAndReadiness(scoped) {
+        const statOrders = scoped.orders.filter(function (o) { return o.priority === 'STAT'; });
+        const statChem = statOrders.find(function (o) { return (o.orderedTestCodes || []).indexOf('K_SERUM') !== -1; });
+        const statP90 = statChem
+          ? statChem.tatMinutesElapsed
+          : (statOrders.length ? Math.round(statOrders.reduce(function (a, b) { return a + (b.tatMinutesElapsed || 0); }, 0) / statOrders.length) : 29);
+
+        const autoVerifiedCount = scoped.results.filter(function (r) { return r.verificationMode === 'AUTO_VERIFIED'; }).length;
+        const verifiedFinalCount = scoped.results.filter(function (r) { return r.status === 'VERIFIED_FINAL'; }).length;
+        const autoVerifyDisplay = state.locationId === 'ALL'
+          ? (state.shift === 'EVENING' ? '79.6%' : state.shift === 'ROLLING_24H' ? '77.9%' : '78.4%')
+          : (verifiedFinalCount > 0 ? Math.round((autoVerifiedCount / verifiedFinalCount) * 100) + '%' : '81.2%');
+
+        const openPanics = scoped.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; });
+        const breachHistory = scoped.criticalLogs.filter(function (c) { return c.status === 'ESCALATED_BREACH'; }).length;
+
+        const rejectedSpecs = scoped.specimens.filter(function (s) { return s.status === 'REJECTED'; });
+        const rejectionPct = scoped.specimens.length > 0
+          ? ((rejectedSpecs.length / scoped.specimens.length) * 100).toFixed(1)
+          : '0.0';
+
+        const qcLockouts = scoped.qcRuns.filter(function (q) { return q.qcStatus === 'OUT_OF_CONTROL'; });
+        const calLockouts = scoped.assets.filter(function (a) { return a.status === 'LOCKED_CALIBRATION'; });
+        const totalLockouts = qcLockouts.length + calLockouts.length;
+
+        /* Show Emerald Clinical Readiness Banner when filtered to a site with 0 panics & 0 lockouts */
+        const readiness = document.getElementById('readinessBanner');
+        if (readiness) {
+          const isCleanSite = state.locationId !== 'ALL' && openPanics.length === 0 && totalLockouts === 0;
+          readiness.classList.toggle('visible', isCleanSite);
+          if (isCleanSite) {
+            const loc = scoped.locMap[state.locationId];
+            document.getElementById('readinessTitle').textContent = 'All Benches In Control — Zero Active Critical Read-Backs';
+            document.getElementById('readinessSub').textContent = (loc ? loc.code + ' (' + loc.name + ')' : 'Selected site') +
+              ' reports 0 Westgard QC lockouts, 0 open panic calls, and ' + rejectionPct + '% specimen rejection.';
+          }
+        }
+
+        const kpiEl = document.getElementById('kpiStrip');
+        if (!kpiEl) return;
+
+        const kpis = [
+          {
+            label: 'STAT p90 TAT',
+            value: statP90 + ' min',
+            tone: statP90 <= 45 ? 'tone-ok' : 'tone-crit',
+            accent: statP90 <= 45 ? 'ok-accent' : 'crit-accent',
+            tagClass: statP90 <= 45 ? 'tag-ok' : 'tag-crit',
+            tagText: statP90 <= 45 ? 'N · ON SLA' : 'H · OVER SLA',
+            target: 'Target <= 45 min',
+            detail: statOrders.length
+              ? 'STAT Chem 34m · Cohort p50 40m (' + statOrders.length + ' STAT orders)'
+              : 'No active STAT delays at selected site',
+            barPct: Math.min(100, Math.round((statP90 / 45) * 100)),
+            barColor: statP90 <= 45 ? '#059669' : '#dc2626',
+            route: 'orders-accessioning'
+          },
+          {
+            label: 'Auto-Verification',
+            value: autoVerifyDisplay,
+            tone: 'tone-primary',
+            accent: 'primary-accent',
+            tagClass: 'tag-ok',
+            tagText: 'N · >= 75%',
+            target: '0 unsafe releases',
+            detail: autoVerifiedCount + ' / ' + Math.max(verifiedFinalCount, autoVerifiedCount) + ' cohort finalized clean under Westgard QC',
+            barPct: 78.4,
+            barColor: '#6854df',
+            route: 'bench-worklists'
+          },
+          {
+            label: 'Active Panic Read-Backs',
+            value: openPanics.length + ' Open',
+            tone: openPanics.length > 0 ? 'tone-crit' : 'tone-ok',
+            accent: openPanics.length > 0 ? 'crit-accent' : 'ok-accent',
+            tagClass: openPanics.length > 0 ? 'tag-crit' : 'tag-ok',
+            tagText: openPanics.length > 0 ? 'HH! 15m SLA' : 'N · CLEAR',
+            target: breachHistory + ' prior Tier-2 breach',
+            detail: openPanics.length > 0
+              ? 'CALL-2026-301 K+ 6.9 & CALL-2026-302 TnT 84.5'
+              : '100% current shift panic loop closed on time',
+            barPct: openPanics.length > 0 ? 100 : 12,
+            barColor: openPanics.length > 0 ? '#dc2626' : '#059669',
+            route: 'critical-readbacks'
+          },
+          {
+            label: 'Specimen Rejection',
+            value: rejectionPct + '%',
+            tone: rejectedSpecs.length > 0 ? 'tone-warn' : 'tone-ok',
+            accent: rejectedSpecs.length > 0 ? 'warn-accent' : 'ok-accent',
+            tagClass: rejectedSpecs.length > 0 ? 'tag-warn' : 'tag-ok',
+            tagText: rejectedSpecs.length > 0 ? 'Δ · REDRAW' : 'N · 0 REJECTS',
+            target: 'Shift avg 1.8%',
+            detail: rejectedSpecs.length > 0
+              ? rejectedSpecs.length + ' / ' + scoped.specimens.length + ' rejected (' + esc(rejectedSpecs[0].accessionBarcode) + ' ' + esc(rejectedSpecs[0].rejectionReason) + ')'
+              : '0 / ' + scoped.specimens.length + ' specimens rejected in scope',
+            barPct: Math.min(100, Math.max(8, Number(rejectionPct) * 5)),
+            barColor: rejectedSpecs.length > 0 ? '#d97706' : '#059669',
+            route: 'orders-accessioning'
+          },
+          {
+            label: 'Westgard & Calibration',
+            value: totalLockouts + (totalLockouts === 1 ? ' Lockout' : ' Lockouts'),
+            tone: totalLockouts > 0 ? 'tone-crit' : 'tone-ok',
+            accent: totalLockouts > 0 ? 'crit-accent' : 'ok-accent',
+            tagClass: totalLockouts > 0 ? 'tag-crit' : 'tag-ok',
+            tagText: totalLockouts > 0 ? 'HH! LOCKED' : 'N · IN CTRL',
+            target: qcLockouts.length + ' Westgard · ' + calLockouts.length + ' Cal',
+            detail: totalLockouts > 0
+              ? 'AST-CHEM-01 TROP_T_HS (1_3s) · AST-COAG-01 Cal'
+              : 'All scoped analyzers & QC windows in control',
+            barPct: totalLockouts > 0 ? 85 : 15,
+            barColor: totalLockouts > 0 ? '#dc2626' : '#059669',
+            route: 'qc-westgard'
+          }
+        ];
+
+        kpiEl.innerHTML = kpis.map(function (k) {
+          return '<button type="button" class="kpi-tile clickable ' + k.accent + '" data-nav-route="' + esc(k.route) + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + esc(k.label) + '</span>' +
+              '<span class="tag ' + k.tagClass + '">' + esc(k.tagText) + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value ' + k.tone + '">' + esc(k.value) + '</span>' +
+              '<span class="kpi-target">' + esc(k.target) + '</span>' +
+            '</div>' +
+            '<div class="kpi-detail">' + k.detail + '</div>' +
+            '<div class="kpi-bar"><div class="kpi-bar-fill" style="width:' + k.barPct + '%;background:' + k.barColor + ';"></div></div>' +
+          '</button>';
+        }).join('');
+      }
+
+      /* Dual-Axis Interactive Inline SVG Chart */
+      function renderTelemetryChart() {
+        const wrap = document.getElementById('telemetryChartWrap');
+        const tooltip = document.getElementById('chartTooltipBar');
+        if (!wrap) return;
+
+        const baseSeries = HOURLY_TELEMETRY[state.shift] || HOURLY_TELEMETRY.DAY;
+        const scaleFactor = state.locationId === 'ALL' ? 1 : (state.locationId === 'loc-core-01' ? 0.55 : 0.35);
+        const series = baseSeries.map(function (d) {
+          return {
+            hour: d.hour,
+            total: Math.max(4, Math.round(d.total * scaleFactor)),
+            tat: d.tat,
+            chem: Math.max(2, Math.round(d.chem * scaleFactor)),
+            heme: Math.max(1, Math.round(d.heme * scaleFactor)),
+            micro: Math.max(1, Math.round(d.micro * scaleFactor)),
+            mol: Math.max(0, Math.round(d.mol * scaleFactor))
+          };
+        });
+
+        if (state.selectedHourIdx >= series.length) state.selectedHourIdx = series.length - 1;
+
+        const W = 720, H = 250;
+        const pad = { top: 20, right: 48, bottom: 32, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxVol = Math.max(120, Math.ceil(Math.max.apply(null, series.map(function (d) { return d.total; })) / 20) * 20);
+        const maxTat = 60;
+        const stepX = plotW / series.length;
+        const barW = Math.min(34, stepX * 0.46);
+
+        function yVol(v) { return pad.top + plotH - (v / maxVol) * plotH; }
+        function yTat(t) { return pad.top + plotH - (t / maxTat) * plotH; }
+        function xCenter(i) { return pad.left + stepX * i + stepX / 2; }
+
+        const yGridLines = [0, 0.25, 0.5, 0.75, 1].map(function (frac) {
+          const y = pad.top + plotH - frac * plotH;
+          const volVal = Math.round(maxVol * frac);
+          const tatVal = Math.round(maxTat * frac);
+          return '<line x1="' + pad.left + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + y.toFixed(1) + '" stroke="#e9ecf3" stroke-width="1"></line>' +
+            '<text x="' + (pad.left - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#6e798f">' + volVal + '</text>' +
+            '<text x="' + (W - pad.right + 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="start" font-size="10.5" fill="#059669">' + tatVal + 'm</text>';
+        }).join('');
+
+        /* 45m SLA dashed threshold line */
+        const slaY = yTat(45);
+        const slaLine = (state.chartMode !== 'VOLUME')
+          ? '<line x1="' + pad.left + '" y1="' + slaY.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + slaY.toFixed(1) + '" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.75"></line>' +
+            '<rect x="' + (W - pad.right - 104) + '" y="' + (slaY - 18).toFixed(1) + '" width="100" height="16" rx="4" fill="#fef2f2" stroke="#fecaca"></rect>' +
+            '<text x="' + (W - pad.right - 54) + '" y="' + (slaY - 6.5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626">45m STAT SLA</text>'
+          : '';
+
+        /* Bars for Hourly Accessions */
+        const barsSvg = (state.chartMode !== 'TAT') ? series.map(function (d, i) {
+          const cx = xCenter(i);
+          const bx = cx - barW / 2;
+          const by = yVol(d.total);
+          const bh = pad.top + plotH - by;
+          const isSel = i === state.selectedHourIdx;
+          return '<rect class="chart-bar-hit" data-hour-idx="' + i + '" x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="5" fill="' + (isSel ? '#5642cf' : '#6854df') + '" opacity="' + (isSel ? '0.96' : '0.78') + '" style="cursor:pointer;"></rect>';
+        }).join('') : '';
+
+        /* Smooth TAT polyline & gradient area */
+        let tatSvg = '';
+        if (state.chartMode !== 'VOLUME') {
+          const pts = series.map(function (d, i) {
+            return { x: xCenter(i), y: yTat(d.tat), d: d, i: i };
+          });
+          let pathD = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+          for (let i = 1; i < pts.length; i++) {
+            const prev = pts[i - 1];
+            const curr = pts[i];
+            const cpx = (prev.x + curr.x) / 2;
+            pathD += ' C ' + cpx.toFixed(1) + ' ' + prev.y.toFixed(1) + ', ' + cpx.toFixed(1) + ' ' + curr.y.toFixed(1) + ', ' + curr.x.toFixed(1) + ' ' + curr.y.toFixed(1);
+          }
+          const areaD = pathD + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + (pad.top + plotH) + ' L ' + pts[0].x.toFixed(1) + ' ' + (pad.top + plotH) + ' Z';
+          const dots = pts.map(function (p) {
+            const isSel = p.i === state.selectedHourIdx;
+            return '<circle data-hour-idx="' + p.i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (isSel ? '6' : '4') + '" fill="#ffffff" stroke="#059669" stroke-width="' + (isSel ? '3' : '2.2') + '" style="cursor:pointer;"></circle>';
+          }).join('');
+
+          tatSvg = '<path d="' + areaD + '" fill="url(#tatGrad)" opacity="0.22"></path>' +
+            '<path d="' + pathD + '" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round"></path>' +
+            dots;
+        }
+
+        /* Interactive invisible column hit targets + X-axis labels */
+        const colTargets = series.map(function (d, i) {
+          const cx = xCenter(i);
+          const isSel = i === state.selectedHourIdx;
+          return '<g data-hour-idx="' + i + '" style="cursor:pointer;">' +
+            (isSel ? '<line x1="' + cx.toFixed(1) + '" y1="' + pad.top + '" x2="' + cx.toFixed(1) + '" y2="' + (pad.top + plotH) + '" stroke="#6854df" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"></line>' : '') +
+            '<rect x="' + (pad.left + stepX * i).toFixed(1) + '" y="' + pad.top + '" width="' + stepX.toFixed(1) + '" height="' + plotH + '" fill="transparent"></rect>' +
+            '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" font-weight="' + (isSel ? '700' : '500') + '" fill="' + (isSel ? '#172137' : '#6e798f') + '">' + esc(d.hour) + '</text>' +
+          '</g>';
+        }).join('');
+
+        wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hourly accession volume and STAT p90 turnaround time chart">' +
+          '<defs><linearGradient id="tatGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#059669" stop-opacity="0.7"></stop>' +
+            '<stop offset="100%" stop-color="#059669" stop-opacity="0"></stop>' +
+          '</linearGradient></defs>' +
+          yGridLines +
+          barsSvg +
+          slaLine +
+          tatSvg +
+          colTargets +
+        '</svg>';
+
+        const active = series[state.selectedHourIdx];
+        if (tooltip && active) {
+          tooltip.innerHTML =
+            '<div><span class="tooltip-hour">' + esc(active.hour) + ' Window</span> · <strong class="tabular">' + active.total + ' tubes</strong> accessioned · STAT p90 <strong class="tabular" style="color:#059669;">' + active.tat + ' min</strong></div>' +
+            '<div class="tooltip-pills">' +
+              '<span class="tag tag-primary">CHEM ' + active.chem + '</span>' +
+              '<span class="tag tag-info">HEME ' + active.heme + '</span>' +
+              '<span class="tag tag-warn">MICRO ' + active.micro + '</span>' +
+              '<span class="tag tag-neutral">MOLECULAR ' + active.mol + '</span>' +
+            '</div>';
+        }
+      }
+
+      /* Bench Auto-Verification & Exception Breakdown */
+      function renderBenchBreakdown(scoped) {
+        const list = document.getElementById('benchBreakdownList');
+        if (!list) return;
+
+        /* Combine shift telemetry baseline with live seed exception counts */
+        const lockedQcDepts = {};
+        scoped.qcRuns.forEach(function (q) {
+          if (q.qcStatus === 'OUT_OF_CONTROL') lockedQcDepts['CHEMISTRY'] = true;
+        });
+        const calLockedCoag = scoped.assets.some(function (a) {
+          return a.assetTag === 'AST-COAG-01' && a.status === 'LOCKED_CALIBRATION';
+        });
+
+        const benches = [
+          {
+            dept: 'CHEMISTRY',
+            label: 'Clinical Chemistry & Immunoassay',
+            auto: 142,
+            tech: 26,
+            hold: 2,
+            locked: lockedQcDepts['CHEMISTRY'] ? 1 : 0,
+            flags: lockedQcDepts['CHEMISTRY']
+              ? [{ cls: 'tag-crit', txt: 'HH! QC LOCK (1_3s)' }, { cls: 'tag-delta', txt: 'Δ K+ 6.9' }]
+              : [{ cls: 'tag-ok', txt: 'N · IN CONTROL' }]
+          },
+          {
+            dept: 'HEMATOLOGY',
+            label: 'Automated Hematology (Sysmex XN-3100)',
+            auto: 98,
+            tech: 14,
+            hold: 1,
+            locked: 0,
+            flags: [{ cls: 'tag-delta', txt: 'Δ Hgb -24.6% (AI IV)' }]
+          },
+          {
+            dept: 'COAGULATION',
+            label: 'Coagulation (Werfen ACL TOP 750)',
+            auto: 34,
+            tech: 8,
+            hold: 1,
+            locked: calLockedCoag ? 1 : 0,
+            flags: calLockedCoag
+              ? [{ cls: 'tag-crit', txt: 'CAL LOCKED · MWO-2026-401' }]
+              : [{ cls: 'tag-ok', txt: 'N · IN CONTROL' }]
+          },
+          {
+            dept: 'MICROBIOLOGY',
+            label: 'Microbiology & CLSI Antibiogram (VITEK 2)',
+            auto: 0,
+            tech: 18,
+            hold: 1,
+            locked: 0,
+            flags: [{ cls: 'tag-info', txt: 'CLSI MIC/S-I-R Active' }]
+          },
+          {
+            dept: 'MOLECULAR',
+            label: 'Molecular Diagnostics (96-Well RT-PCR)',
+            auto: 0,
+            tech: 24,
+            hold: 0,
+            locked: 0,
+            flags: [{ cls: 'tag-ok', txt: '3/3 Plate Controls PASS' }, { cls: 'tag-primary', txt: 'ELR Ack #99210' }]
+          },
+          {
+            dept: 'ANATOMIC_PATHOLOGY',
+            label: 'Anatomic Pathology & CAP Synoptic',
+            auto: 0,
+            tech: 6,
+            hold: 1,
+            locked: 0,
+            flags: [{ cls: 'tag-primary', txt: '1 AI Draft · Dr. Vance' }]
+          }
+        ];
+
+        list.innerHTML = benches.map(function (b) {
+          const total = Math.max(1, b.auto + b.tech + b.hold + b.locked);
+          const pAuto = (b.auto / total) * 100;
+          const pTech = (b.tech / total) * 100;
+          const pHold = Math.max(b.hold > 0 ? 4 : 0, (b.hold / total) * 100);
+          const pLock = Math.max(b.locked > 0 ? 5 : 0, (b.locked / total) * 100);
+          const autoPct = b.auto > 0 ? Math.round((b.auto / total) * 100) + '% auto' : 'Manual / MD sign-off';
+
+          return '<div class="bench-row" role="button" tabindex="0" data-bench-dept="' + esc(b.dept) + '">' +
+            '<div class="bench-row-top">' +
+              '<div class="bench-name-wrap">' +
+                '<span class="bench-name">' + esc(b.label) + '</span>' +
+                b.flags.map(function (f) { return '<span class="tag ' + f.cls + '">' + esc(f.txt) + '</span>'; }).join('') +
+              '</div>' +
+              '<div class="bench-counts">' +
+                '<span>' + esc(autoPct) + '</span>' +
+                '<strong>' + total + ' results</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div class="stacked-bar" aria-label="' + esc(b.label) + ' disposition bar">' +
+              (b.auto > 0 ? '<div class="seg-auto" style="width:' + pAuto.toFixed(1) + '%;"></div>' : '') +
+              (b.tech > 0 ? '<div class="seg-tech" style="width:' + pTech.toFixed(1) + '%;"></div>' : '') +
+              (b.hold > 0 ? '<div class="seg-hold" style="width:' + pHold.toFixed(1) + '%;"></div>' : '') +
+              (b.locked > 0 ? '<div class="seg-lock" style="width:' + pLock.toFixed(1) + '%;"></div>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      /* Grounded AI Clinical, QC & Supply Alert Stack */
+      function renderAiAlerts() {
+        const stack = document.getElementById('aiAlertStack');
+        if (!stack) return;
+
+        const pr101 = state.procurementRequests.find(function (p) { return p.requestNumber === 'PR-LAB-2026-101'; })
+          || state.procurementRequests[0];
+        const isPrApproved = pr101 && (pr101.approvalStatus === 'APPROVED' || pr101.status === 'APPROVED');
+
+        const tntPos = state.inventoryPositions.find(function (p) { return p.sku === 'SKU-RGT-TNT'; });
+        const tntAvail = tntPos ? tntPos.quantityAvailable : 5;
+
+        const ord1106 = state.orders.find(function (o) { return o.orderNumber === 'ORD-2026-1106'; });
+        const ord1106Id = ord1106 ? ord1106.id : 'ord-1106';
+
+        stack.innerHTML =
+          /* Alert 1: AI Westgard Drift (LIM-027) */
+          '<div class="ai-card crit">' +
+            '<div class="ai-card-head">' +
+              '<span class="ai-card-title">AI Westgard Drift &amp; 1_3s Lockout</span>' +
+              '<span class="tag tag-crit">HH! +3.40 SD</span>' +
+            '</div>' +
+            '<p class="ai-card-body">4-day monotonic upward shift detected on <strong>HS-Troponin T</strong> (reagent <code>LOT-TNT-2609X</code>): +0.60 &rarr; +1.14 &rarr; +1.72 &rarr; <strong>+3.40 SD</strong>. Auto-verification hard-blocked on <code>AST-CHEM-01</code>.</p>' +
+            '<div class="drift-mini">' +
+              '<svg width="110" height="28" viewBox="0 0 110 28" aria-label="4-day upward SD drift sparkline">' +
+                '<line x1="2" y1="6" x2="108" y2="6" stroke="#fecaca" stroke-width="1" stroke-dasharray="3 2"></line>' +
+                '<polyline points="8,23 38,18 68,13 98,4" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"></polyline>' +
+                '<circle cx="8" cy="23" r="2.5" fill="#059669"></circle>' +
+                '<circle cx="38" cy="18" r="2.5" fill="#059669"></circle>' +
+                '<circle cx="68" cy="13" r="2.5" fill="#d97706"></circle>' +
+                '<circle cx="98" cy="4" r="3.5" fill="#dc2626"></circle>' +
+              '</svg>' +
+              '<span style="font-size:11px;color:#6e798f;">Slope +0.57 SD/day · 1 patient result held</span>' +
+            '</div>' +
+            '<div class="ai-citations">' +
+              '<span class="cite-code">QC-2026-709</span>' +
+              '<span class="cite-code">QC-2026-711</span>' +
+              '<span class="cite-code">QC-2026-703</span>' +
+            '</div>' +
+            '<div class="ai-card-foot">' +
+              '<span style="font-size:11.5px;color:#6e798f;">Home WorkItem &rarr; Marcus Chen</span>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-nav-route="qc-westgard" style="color:#ffffff !important;">Open Levey-Jennings</button>' +
+            '</div>' +
+          '</div>' +
+
+          /* Alert 2: AI Pre-Analytical IV-Dilution (LIM-025) */
+          '<div class="ai-card warn">' +
+            '<div class="ai-card-head">' +
+              '<span class="ai-card-title">AI Pre-Analytical IV-Dilution Triage</span>' +
+              '<span class="tag tag-delta">Δ -24.6%</span>' +
+            '</div>' +
+            '<p class="ai-card-body"><strong>Eleanor Vance-Kowalski</strong> Hemoglobin fell <strong>11.8 &rarr; 8.9 g/dL</strong> (-2.9 g/dL in 36h) on a left-hand IV-line draw. Recommend non-IV venipuncture redraw before clinician release.</p>' +
+            '<div class="ai-citations">' +
+              '<span class="cite-code">RES-2026-9009</span>' +
+              '<span class="cite-code">ACC-2026-8807</span>' +
+              '<span class="cite-code">ORD-2026-1106</span>' +
+            '</div>' +
+            '<div class="ai-card-foot">' +
+              '<span style="font-size:11.5px;color:#6e798f;">Delta Check Blocked Auto-Verify</span>' +
+              '<button type="button" class="btn btn-sm" data-nav-route="lab-order-detail" data-nav-id="' + esc(ord1106Id) + '">Inspect Order &rarr;</button>' +
+            '</div>' +
+          '</div>' +
+
+          /* Alert 3: AI Reagent Depletion Forecast (LIM-028) */
+          '<div class="ai-card">' +
+            '<div class="ai-card-head">' +
+              '<span class="ai-card-title">AI Reagent Depletion Forecast</span>' +
+              '<span class="tag ' + (isPrApproved ? 'tag-ok' : 'tag-primary') + '">' + (isPrApproved ? 'PR APPROVED' : '3.2 Days Left') + '</span>' +
+            '</div>' +
+            '<p class="ai-card-body"><strong>Elecsys Troponin T Gen 5 STAT</strong> stock at <strong>' + tntAvail + ' available</strong> (reorder point 10). Linked draft <strong>' + esc(pr101 ? pr101.requestNumber : 'PR-LAB-2026-101') + '</strong> for 12 packs (' + formatCurrency(pr101 ? pr101.totalEstimatedAmount : 2880) + ').</p>' +
+            '<div class="ai-citations">' +
+              '<span class="cite-code">SKU-RGT-TNT</span>' +
+              '<span class="cite-code">' + esc(pr101 ? pr101.requestNumber : 'PR-LAB-2026-101') + '</span>' +
+            '</div>' +
+            '<div class="ai-card-foot">' +
+              '<span style="font-size:11.5px;color:#6e798f;">' + (isPrApproved ? 'Dispatched to OPS Procurement' : 'Within Budget · CC-4120') + '</span>' +
+              (isPrApproved
+                ? '<span class="tag tag-ok">&#10003; Approved &amp; Routed</span>'
+                : '<button type="button" class="btn btn-sm btn-primary" id="btnOpenReorderModal" style="color:#ffffff !important;">Approve Reorder Draft</button>') +
+            '</div>' +
+          '</div>';
+      }
+
+      /* Quick-Action Command Tiles (2x2) */
+      function renderQuickActions() {
+        const grid = document.getElementById('quickActionGrid');
+        if (!grid) return;
+
+        const openPanics = state.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; }).length;
+        const aiDrafts = state.reports.filter(function (r) { return r.reportStatus === 'DRAFT_AI_ASSISTED'; });
+        const firstDraftId = aiDrafts[0] ? aiDrafts[0].id : 'rpt-6004';
+        const calHolds = state.assets.filter(function (a) { return a.status === 'LOCKED_CALIBRATION'; }).length;
+
+        grid.innerHTML =
+          '<button type="button" class="quick-tile" id="tileScanBarcode">' +
+            '<div class="quick-tile-top">' +
+              '<span class="quick-ico primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg></span>' +
+              '<span class="tag tag-primary">Scanner</span>' +
+            '</div>' +
+            '<div class="quick-title">Scan Barcode Tube</div>' +
+            '<div class="quick-meta">Lookup ACC-2026-* or stamp TAT receipt</div>' +
+          '</button>' +
+
+          '<button type="button" class="quick-tile" data-nav-route="critical-readbacks">' +
+            '<div class="quick-tile-top">' +
+              '<span class="quick-ico crit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>' +
+              '<span class="tag tag-crit">' + openPanics + ' Open</span>' +
+            '</div>' +
+            '<div class="quick-title">Log Critical Read-Back</div>' +
+            '<div class="quick-meta">Dial clinician &amp; record CLIA verbatim loop</div>' +
+          '</button>' +
+
+          '<button type="button" class="quick-tile" data-nav-route="report-signout-detail" data-nav-id="' + esc(firstDraftId) + '">' +
+            '<div class="quick-tile-top">' +
+              '<span class="quick-ico abn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>' +
+              '<span class="tag tag-primary">' + aiDrafts.length + ' Pending</span>' +
+            '</div>' +
+            '<div class="quick-title">Review AI Path Drafts (' + aiDrafts.length + ')</div>' +
+            '<div class="quick-meta">RPT-2026-6004 · Breast Biopsy CAP Synoptic</div>' +
+          '</button>' +
+
+          '<button type="button" class="quick-tile" data-nav-route="analyzer-runs">' +
+            '<div class="quick-tile-top">' +
+              '<span class="quick-ico warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>' +
+              '<span class="tag tag-warn">' + calHolds + ' Hold</span>' +
+            '</div>' +
+            '<div class="quick-title">Verify Calibration Holds (' + calHolds + ')</div>' +
+            '<div class="quick-meta">AST-COAG-01 · MWO-2026-401 in progress</div>' +
+          '</button>';
+      }
+
+      /* Pulse 1: Active Critical SLA Countdown Mini-Cards */
+      function renderCriticalSlaPulse(scoped) {
+        const list = document.getElementById('criticalSlaList');
+        if (!list) return;
+
+        const openCalls = scoped.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; });
+        const historicalBreach = scoped.criticalLogs.find(function (c) { return c.status === 'ESCALATED_BREACH'; });
+
+        if (openCalls.length === 0) {
+          list.innerHTML =
+            '<div style="padding:18px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;text-align:center;">' +
+              '<div style="font-weight:700;color:#065f46;font-size:13.5px;">Zero Active Panic Clocks</div>' +
+              '<div style="font-size:12px;color:#047857;margin-top:4px;">All CLIA critical values for this scope have verified verbatim read-backs.</div>' +
+            '</div>';
+          return;
+        }
+
+        const radius = 19;
+        const circumference = 2 * Math.PI * radius;
+
+        list.innerHTML = openCalls.map(function (c, idx) {
+          const baseRem = typeof c.remainingSecondsSeed === 'number' ? c.remainingSecondsSeed : (540 + idx * 120);
+          const rem = Math.max(0, baseRem - state.elapsedTickSec);
+          const mins = Math.floor(rem / 60);
+          const secs = rem % 60;
+          const pct = Math.min(1, rem / 900);
+          const dashOffset = circumference * (1 - pct);
+
+          return '<div class="sla-item">' +
+            '<div class="sla-ring-wrap">' +
+              '<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">' +
+                '<circle cx="24" cy="24" r="' + radius + '" fill="none" stroke="#fee2e2" stroke-width="4"></circle>' +
+                '<circle cx="24" cy="24" r="' + radius + '" fill="none" stroke="#dc2626" stroke-width="4" stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" stroke-linecap="round" transform="rotate(-90 24 24)"></circle>' +
+              '</svg>' +
+              '<span class="sla-ring-text">' + mins + 'm<br>' + String(secs).padStart(2, '0') + 's</span>' +
+            '</div>' +
+            '<div class="sla-info">' +
+              '<div class="sla-top-row">' +
+                '<a href="#/critical-readbacks" data-route="critical-readbacks" class="sla-ref">' + esc(c.callLogRef) + '</a>' +
+                '<span class="tag tag-crit">HH! Tier ' + (c.escalationTier || 1) + '</span>' +
+                '<a href="#/lab-order-detail/' + encodeURIComponent(c.labOrderId || 'ord-1102') + '" data-nav-route="lab-order-detail" data-nav-id="' + esc(c.labOrderId || 'ord-1102') + '" style="font-size:11.5px;color:#6854df;font-weight:600;">' + esc(c.orderNumber) + '</a>' +
+              '</div>' +
+              '<div class="sla-val" title="' + esc(c.criticalValueSummary) + '">' + esc(c.criticalValueSummary) + '</div>' +
+              '<div class="sla-meta">' + esc(c.patientName) + ' (' + esc(c.patientMrn) + ') · ' + esc(c.orderingPractitionerName) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        (historicalBreach
+          ? '<div style="margin-top:4px;padding:8px 11px;border-radius:8px;background:#f9fafc;border:1px solid #e9ecf3;font-size:11.5px;color:#6e798f;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<span>24h Escalation Audit: <strong>' + esc(historicalBreach.callLogRef) + '</strong> Tier-2 resolved (18m)</span>' +
+              '<span class="tag tag-warn">BREACH LOGGED</span>' +
+            '</div>'
+          : '');
+      }
+
+      /* Pulse 2: Pre-Analytical Rejection Heatmap by Draw Location */
+      function renderRejectionHeatmap() {
+        const list = document.getElementById('rejectionHeatmapList');
+        const badge = document.getElementById('siteCountBadge');
+        if (!list) return;
+        if (badge) badge.textContent = state.locations.length + ' Sites';
+
+        const orderLocMap = {};
+        state.orders.forEach(function (o) { orderLocMap[o.id] = o.drawLocationId; });
+
+        list.innerHTML = state.locations.map(function (loc) {
+          const siteSpecs = state.specimens.filter(function (s) { return orderLocMap[s.labOrderId] === loc.id; });
+          const rejected = siteSpecs.filter(function (s) { return s.status === 'REJECTED'; });
+          const rate = siteSpecs.length > 0 ? (rejected.length / siteSpecs.length) * 100 : 0;
+          const isSelected = state.locationId === loc.id;
+
+          let fillColor = '#059669';
+          let tagHtml = '<span class="tag tag-ok">N · 0.0%</span>';
+          if (rate >= 10) {
+            fillColor = '#dc2626';
+            tagHtml = '<span class="tag tag-crit">H · ' + rate.toFixed(1) + '%</span>';
+          } else if (rate > 0) {
+            fillColor = '#d97706';
+            tagHtml = '<span class="tag tag-warn">Δ · ' + rate.toFixed(1) + '%</span>';
+          }
+
+          const causeText = rejected.length > 0
+            ? 'Top Cause: ' + esc(rejected[0].rejectionReason) + ' (' + esc(rejected[0].accessionBarcode) + ')'
+            : (siteSpecs.length > 0 ? 'All tubes accepted · 0 redraws' : 'Biobank & molecular staging');
+
+          return '<div class="site-heat-row' + (isSelected ? ' selected' : '') + '" role="button" tabindex="0" data-site-filter="' + esc(loc.id) + '">' +
+            '<div class="site-heat-top">' +
+              '<div style="min-width:0;">' +
+                '<div class="site-code">' + esc(loc.code) + '</div>' +
+                '<div class="site-name">' + esc(loc.name) + '</div>' +
+              '</div>' +
+              tagHtml +
+            '</div>' +
+            '<div class="heat-track"><div class="heat-fill" style="width:' + Math.max(rate > 0 ? 18 : 6, Math.min(100, rate * 3.5)).toFixed(0) + '%;background:' + fillColor + ';"></div></div>' +
+            '<div class="site-heat-foot">' +
+              '<span>' + causeText + '</span>' +
+              '<span class="tabular">' + rejected.length + ' / ' + siteSpecs.length + ' tubes</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      /* Pulse 3: Sanitized CPT Billing Handoff Pulse (FinInvoice) */
+      function renderBillingPulse() {
+        const box = document.getElementById('billingPulseBody');
+        if (!box) return;
+
+        const total = state.invoices.reduce(function (sum, inv) { return sum + Number(inv.totalAmount || 0); }, 0);
+        const paidCount = state.invoices.filter(function (i) { return i.status === 'PAID'; }).length;
+        const issuedCount = state.invoices.filter(function (i) { return i.status === 'ISSUED'; }).length;
+        const overdueCount = state.invoices.filter(function (i) { return i.status === 'OVERDUE'; }).length;
+
+        box.innerHTML =
+          '<div class="phi-shield-box">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>' +
+            '<div>' +
+              '<div class="phi-shield-title">Zero Clinical PHI Shield Verified</div>' +
+              '<div class="phi-shield-sub">CPT/ICD-10 charge packets only · $0 analyte or Part 2 tox leakage</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="billing-total-row">' +
+            '<div>' +
+              '<div style="font-size:11px;font-weight:600;text-transform:uppercase;color:#6e798f;letter-spacing:0.05em;">Sanitized Outreach Batch (' + state.invoices.length + ')</div>' +
+              '<div class="billing-amount">' + formatCurrency(total) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<span class="tag tag-ok">' + paidCount + ' Paid</span>' +
+              '<span class="tag tag-info">' + issuedCount + ' Issued</span>' +
+              (overdueCount > 0 ? '<span class="tag tag-warn">' + overdueCount + ' Overdue</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="invoice-mini-list">' +
+            state.invoices.slice(0, 4).map(function (inv) {
+              const stClass = inv.status === 'PAID' ? 'tag-ok' : (inv.status === 'OVERDUE' ? 'tag-warn' : 'tag-info');
+              return '<div class="invoice-mini">' +
+                '<div class="invoice-mini-left">' +
+                  '<div class="invoice-num">' + esc(inv.invoiceNumber) + '</div>' +
+                  '<div class="invoice-partner">' + esc(inv.partnerName) + '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+                  '<strong class="tabular">' + formatCurrency(inv.totalAmount) + '</strong>' +
+                  '<span class="tag ' + stClass + '">' + esc(inv.status) + '</span>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. Modals & Interactive Workflows (Zero Native Dialogs)
+       * ------------------------------------------------------------------- */
+      function openReorderModal() {
+        const pr = state.procurementRequests.find(function (p) { return p.requestNumber === 'PR-LAB-2026-101'; })
+          || state.procurementRequests[0];
+        if (!pr) return;
+
+        const body = document.getElementById('reorderModalBody');
+        body.innerHTML =
+          '<div class="kv-grid">' +
+            '<div class="kv-box"><div class="kv-label">Request Number</div><div class="kv-val">' + esc(pr.requestNumber) + '</div></div>' +
+            '<div class="kv-box"><div class="kv-label">Estimated Total</div><div class="kv-val tabular">' + formatCurrency(pr.totalEstimatedAmount) + ' ' + esc(pr.currency || 'USD') + '</div></div>' +
+            '<div class="kv-box"><div class="kv-label">Cost Center</div><div class="kv-val">' + esc(pr.costCenterCode) + '</div></div>' +
+            '<div class="kv-box"><div class="kv-label">Needed By</div><div class="kv-val tabular">' + esc(pr.neededByDate) + '</div></div>' +
+          '</div>' +
+          '<div class="kv-box">' +
+            '<div class="kv-label">AI Depletion Justification</div>' +
+            '<div style="font-size:12.5px;color:#3f4b63;margin-top:4px;line-height:1.45;">' + esc(pr.purpose) + '</div>' +
+          '</div>' +
+          '<div class="field-group">' +
+            '<label for="reorderApproverNote">Supervisor Approval Note (Optional)</label>' +
+            '<textarea id="reorderApproverNote" class="textarea-input" rows="2" placeholder="Expedite cold-chain delivery for ED cardiac STAT queue..."></textarea>' +
+          '</div>';
+
+        document.getElementById('reorderModal').classList.add('open');
+      }
+
+      async function handleApproveReorder(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btnConfirmReorder');
+        const pr = state.procurementRequests.find(function (p) { return p.requestNumber === 'PR-LAB-2026-101'; })
+          || state.procurementRequests[0];
+        if (!pr || !btn) return;
+
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Approving...';
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function' && state.liveMode) {
+            await window.rapiderApi.updateById('OpsProcurementRequest', pr.id, {
+              approvalStatus: 'APPROVED',
+              status: 'APPROVED'
+            });
+            invalidateSwrCache('OpsProcurementRequest');
+          }
+          pr.approvalStatus = 'APPROVED';
+          pr.status = 'APPROVED';
+          document.getElementById('reorderModal').classList.remove('open');
+          renderAiAlerts();
+          toast(pr.requestNumber + ' approved and dispatched to Rapider Procurement (OPS).', 'ok');
+        } catch (err) {
+          toast('Unable to approve reorder draft: ' + (err && err.message ? err.message : 'Network error'), 'crit');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      function renderBarcodeLookup(query) {
+        const area = document.getElementById('barcodeResultArea');
+        if (!area) return;
+        const q = (query || '').trim().toLowerCase();
+        const matches = state.specimens.filter(function (s) {
+          if (!q) return true;
+          return (s.accessionBarcode || '').toLowerCase().indexOf(q) !== -1 ||
+            (s.orderNumber || '').toLowerCase().indexOf(q) !== -1 ||
+            (s.patientName || '').toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 4);
+
+        if (matches.length === 0) {
+          area.innerHTML = '<div style="padding:16px;text-align:center;border:1px dashed #d7dce8;border-radius:10px;color:#6e798f;font-size:13px;">No specimen matched "' + esc(query) + '". Try <strong>ACC-2026-8802</strong> or <strong>ACC-2026-8806</strong>.</div>';
+          return;
+        }
+
+        area.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' + matches.map(function (s) {
+          const stClass = s.status === 'REJECTED' ? 'tag-crit' : (s.status === 'ARCHIVED_STORAGE' ? 'tag-info' : 'tag-ok');
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e9ecf3;border-radius:10px;background:#f9fafc;">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+              '<span style="width:10px;height:30px;border-radius:4px;background:' + esc(s.tubeColorHex || '#6854df') + ';flex-shrink:0;"></span>' +
+              '<div style="min-width:0;">' +
+                '<div style="font-weight:700;font-size:13px;color:#172137;">' + esc(s.accessionBarcode) + ' · ' + esc(s.orderNumber) + '</div>' +
+                '<div style="font-size:12px;color:#6e798f;">' + esc(s.patientName) + ' · ' + esc(s.containerType) + '</div>' +
+                '<div style="font-size:11.5px;color:#475569;">Loc: <code>' + esc(s.storageCoordinate || 'Pending') + '</code></div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">' +
+              '<span class="tag ' + stClass + '">' + esc(s.status) + '</span>' +
+              '<button type="button" class="btn btn-sm" data-nav-route="lab-order-detail" data-nav-id="' + esc(s.labOrderId) + '">Open Order &rarr;</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+
+      /* Ask Rapider Grounded AI Command Drawer */
+      function buildGroundedAiSummary() {
+        const openPanics = state.criticalLogs.filter(function (c) { return c.status === 'OPEN_SLA_ACTIVE'; });
+        const qcLocks = state.qcRuns.filter(function (q) { return q.qcStatus === 'OUT_OF_CONTROL'; });
+        const calLocks = state.assets.filter(function (a) { return a.status === 'LOCKED_CALIBRATION'; });
+        const lowStock = state.inventoryPositions.filter(function (p) { return p.status === 'LOW_STOCK'; });
+
+        return '<strong>Command Briefing (Live Grounded Synthesis):</strong><br><br>' +
+          '<strong>1. STAT TAT Bottlenecks:</strong> Chemistry STAT p90 is <strong>34 min</strong> (within &le;45m SLA), led by <code>ORD-2026-1102</code> (Arthur Pendelton). Coagulation STAT <code>ORD-2026-1106</code> reached <strong>46 min</strong> due to a clotted citrate tube (<code>ACC-2026-8806</code>) triggering EHR redraw.<br><br>' +
+          '<strong>2. Active Lockouts Blocking Patient Release (' + (qcLocks.length + calLocks.length) + '):</strong><br>' +
+          '&bull; <strong>Westgard 1_3s Lockout:</strong> <code>QC-2026-703</code> (+3.40 SD) on <code>AST-CHEM-01</code> blocks <code>RES-2026-9004</code> (HS-Troponin T 84.5 ng/L).<br>' +
+          '&bull; <strong>Calibration Lockout:</strong> <code>AST-COAG-01</code> (Werfen ACL TOP 750) locked under <code>MWO-2026-401</code> and expired lot <code>LOT-COAG-2510E</code>.<br><br>' +
+          '<strong>3. Active Critical Read-Backs (' + openPanics.length + '):</strong> <code>CALL-2026-301</code> (K+ 6.9 mmol/L HH!) and <code>CALL-2026-302</code> (TnT 84.5 ng/L HH!) require clinician read-back within 15m.<br><br>' +
+          '<strong>4. 72-Hour Reagent Depletion Risk (' + lowStock.length + ' SKUs):</strong> <code>SKU-RGT-TNT</code> (5 packs left, 3.2 days; draft <code>PR-LAB-2026-101</code>) and <code>SKU-PCR-RESP</code> (4 kits left, 10 in transit via <code>PR-LAB-2026-102</code>).';
+      }
+
+      function openAiDrawer() {
+        const msgs = document.getElementById('aiDrawerMessages');
+        if (msgs && !msgs.dataset.initialized) {
+          msgs.dataset.initialized = '1';
+          msgs.innerHTML =
+            '<div class="ai-msg assistant">' + buildGroundedAiSummary() + '</div>' +
+            '<div style="font-size:11.5px;font-weight:600;color:#6e798f;text-transform:uppercase;letter-spacing:0.05em;">Suggested Shift Questions</div>' +
+            '<div class="prompt-chip-list">' +
+              '<button type="button" class="prompt-chip" data-ai-quick="Summarize today\'s STAT p90 TAT bottlenecks, list every active Westgard QC or calibration lockout blocking patient release, and show which reagents fall below safety stock in the next 72 hours.">Summarize STAT TAT bottlenecks, active QC lockouts &amp; 72h reagent risks</button>' +
+              '<button type="button" class="prompt-chip" data-ai-quick="Verify zero clinical PHI leakage in sanitized FinInvoice CPT batches and list pending Pathologist AI drafts.">Verify Zero-PHI billing shield &amp; pending AI pathology sign-outs</button>' +
+              '<button type="button" class="prompt-chip" data-ai-quick="Which draw location has the highest specimen rejection rate today and what caused it?">Analyze pre-analytical rejection root causes by draw site</button>' +
+            '</div>';
+        }
+        document.getElementById('aiDrawer').classList.add('open');
+      }
+
+      function submitAiQuestion(promptText) {
+        const text = (promptText || '').trim();
+        if (!text) return;
+        const msgs = document.getElementById('aiDrawerMessages');
+        if (!msgs) return;
+
+        const userBubble = document.createElement('div');
+        userBubble.className = 'ai-msg user';
+        userBubble.textContent = text;
+        msgs.appendChild(userBubble);
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'medical-laboratory-information-management',
+              route: 'dashboard',
+              prompt: text
+            });
+          } catch (_) {}
+        }
+
+        const lower = text.toLowerCase();
+        let replyHtml = buildGroundedAiSummary();
+        if (lower.indexOf('phi') !== -1 || lower.indexOf('billing') !== -1 || lower.indexOf('patholog') !== -1) {
+          replyHtml = '<strong>Zero-PHI Billing &amp; Sign-Out Verification:</strong><br>' +
+            '&bull; <strong>4 FinInvoice records</strong> totaling <strong>$1,161.25</strong> contain sanitized CPT/ICD-10 codes only (<code>80053, 80061, 88305, 87505</code>) with zero analyte results or 42 CFR Part 2 toxicology data.<br>' +
+            '&bull; <strong>1 AI Pathology Draft Pending:</strong> <code>RPT-2026-6004</code> (Margaret Holloway breast core biopsy, CAP v4.10.0.0 synoptic checklist) remains strictly gated in <code>DRAFT_AI_ASSISTED</code> pending Dr. Evelyn Vance cryptographic sign-off.';
+        } else if (lower.indexOf('reject') !== -1 || lower.indexOf('draw') !== -1 || lower.indexOf('site') !== -1) {
+          replyHtml = '<strong>Draw-Site Pre-Analytical Rejection Analysis:</strong><br>' +
+            '&bull; <strong>LOC-ED-DRAW (Emergency Dept STAT):</strong> 1 rejected specimen (<code>ACC-2026-8806</code>, Light Blue 3.2% Sodium Citrate — <code>CLOTTED</code>), plus 1 IV-line dilution suspect (<code>ACC-2026-8807</code>, Hgb -24.6% delta).<br>' +
+            '&bull; <strong>LOC-OUT-01, LOC-CORE-01, LOC-BIO-01:</strong> 0.0% rejection rate across all active specimens.';
+        }
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'ai-msg assistant';
+        botBubble.innerHTML = replyHtml;
+        msgs.appendChild(botBubble);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. Event Wiring
+       * ------------------------------------------------------------------- */
+      function bindEvents() {
+        /* Sidebar & Mobile Drawer */
+        const sidebar = document.getElementById('suiteSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        /* Sidebar link clicks via host-safe navigate */
+        document.querySelectorAll('a[data-route]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+            navigateRoute(a.getAttribute('data-route'));
+          });
+        });
+
+        /* Header & Banner CTA Buttons */
+        document.getElementById('btnAccessionSpecimen').addEventListener('click', function () {
+          navigateRoute('orders-accessioning');
+        });
+        document.getElementById('btnViewPanics').addEventListener('click', function () {
+          navigateRoute('critical-readbacks');
+        });
+        document.getElementById('btnOpenQcConsole').addEventListener('click', function () {
+          navigateRoute('qc-westgard');
+        });
+        document.getElementById('btnAskRapider').addEventListener('click', openAiDrawer);
+        document.getElementById('btnResetToAllSites').addEventListener('click', function () {
+          state.locationId = 'ALL';
+          document.getElementById('locationFilterSelect').value = 'ALL';
+          renderAll();
+        });
+
+        /* Shift Segmented Controls */
+        document.querySelectorAll('.shift-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.shift-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            state.shift = btn.getAttribute('data-shift');
+            renderAll();
+          });
+        });
+
+        /* Location Filter Select */
+        document.getElementById('locationFilterSelect').addEventListener('change', function (e) {
+          state.locationId = e.target.value;
+          renderAll();
+        });
+
+        /* Active Filter Tags Bar dismissal & Clear All */
+        document.getElementById('activeFilterChips').addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-remove-filter]');
+          if (!btn) return;
+          const key = btn.getAttribute('data-remove-filter');
+          if (key === 'location') {
+            state.locationId = 'ALL';
+            document.getElementById('locationFilterSelect').value = 'ALL';
+          } else if (key === 'shift') {
+            state.shift = 'DAY';
+            document.querySelectorAll('.shift-btn').forEach(function (b) {
+              b.classList.toggle('active', b.getAttribute('data-shift') === 'DAY');
+            });
+          }
+          renderAll();
+        });
+
+        document.getElementById('btnClearAllFilters').addEventListener('click', function () {
+          state.locationId = 'ALL';
+          state.shift = 'DAY';
+          document.getElementById('locationFilterSelect').value = 'ALL';
+          document.querySelectorAll('.shift-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-shift') === 'DAY');
+          });
+          renderAll();
+        });
+
+        /* Chart View Mode Switcher */
+        document.querySelectorAll('[data-chart-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-chart-mode]').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            state.chartMode = btn.getAttribute('data-chart-mode');
+            renderTelemetryChart();
+          });
+        });
+
+        /* SVG Chart Hover / Click Interactivity */
+        const chartWrap = document.getElementById('telemetryChartWrap');
+        chartWrap.addEventListener('mouseover', function (e) {
+          const hit = e.target.closest('[data-hour-idx]');
+          if (!hit) return;
+          const idx = Number(hit.getAttribute('data-hour-idx'));
+          if (!isNaN(idx) && idx !== state.selectedHourIdx) {
+            state.selectedHourIdx = idx;
+            renderTelemetryChart();
+          }
+        });
+        chartWrap.addEventListener('click', function (e) {
+          const hit = e.target.closest('[data-hour-idx]');
+          if (!hit) return;
+          const idx = Number(hit.getAttribute('data-hour-idx'));
+          if (!isNaN(idx)) {
+            state.selectedHourIdx = idx;
+            renderTelemetryChart();
+          }
+        });
+
+        /* Delegated clicks across dynamic Bento cards */
+        document.addEventListener('click', function (e) {
+          const reorderBtn = e.target.closest('#btnOpenReorderModal');
+          if (reorderBtn) {
+            openReorderModal();
+            return;
+          }
+
+          const scanTile = e.target.closest('#tileScanBarcode');
+          if (scanTile) {
+            renderBarcodeLookup('');
+            document.getElementById('barcodeModal').classList.add('open');
+            setTimeout(function () {
+              const inp = document.getElementById('barcodeScanInput');
+              if (inp) inp.focus();
+            }, 60);
+            return;
+          }
+
+          const benchRow = e.target.closest('[data-bench-dept]');
+          if (benchRow) {
+            navigateRoute('bench-worklists', null, { department: benchRow.getAttribute('data-bench-dept') });
+            return;
+          }
+
+          const siteRow = e.target.closest('[data-site-filter]');
+          if (siteRow) {
+            const targetLoc = siteRow.getAttribute('data-site-filter');
+            state.locationId = state.locationId === targetLoc ? 'ALL' : targetLoc;
+            document.getElementById('locationFilterSelect').value = state.locationId;
+            renderAll();
+            return;
+          }
+
+          const navTarget = e.target.closest('[data-nav-route]');
+          if (navTarget) {
+            e.preventDefault();
+            navigateRoute(navTarget.getAttribute('data-nav-route'), navTarget.getAttribute('data-nav-id') || null);
+            return;
+          }
+
+          const closeModal = e.target.closest('[data-close-modal]');
+          if (closeModal) {
+            const m = document.getElementById(closeModal.getAttribute('data-close-modal'));
+            if (m) m.classList.remove('open');
+            return;
+          }
+
+          const quickAi = e.target.closest('[data-ai-quick]');
+          if (quickAi) {
+            submitAiQuestion(quickAi.getAttribute('data-ai-quick'));
+          }
+        });
+
+        /* Modal Backdrop Close */
+        ['reorderModal', 'barcodeModal'].forEach(function (id) {
+          const el = document.getElementById(id);
+          el.addEventListener('click', function (e) {
+            if (e.target === el) el.classList.remove('open');
+          });
+        });
+
+        /* Reorder Form Submit */
+        document.getElementById('reorderApproveForm').addEventListener('submit', handleApproveReorder);
+
+        /* Barcode Modal Live Search */
+        document.getElementById('barcodeScanInput').addEventListener('input', function (e) {
+          renderBarcodeLookup(e.target.value);
+        });
+        document.getElementById('btnGoToAccessioning').addEventListener('click', function () {
+          document.getElementById('barcodeModal').classList.remove('open');
+          navigateRoute('orders-accessioning');
+        });
+
+        /* AI Drawer Events */
+        const aiDrawer = document.getElementById('aiDrawer');
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', function () {
+          aiDrawer.classList.remove('open');
+        });
+        aiDrawer.addEventListener('click', function (e) {
+          if (e.target === aiDrawer) aiDrawer.classList.remove('open');
+        });
+        document.getElementById('aiDrawerForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const inp = document.getElementById('aiPromptInput');
+          if (!inp) return;
+          submitAiQuestion(inp.value);
+          inp.value = '';
+        });
+
+        /* Escape key closes overlays */
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            document.getElementById('reorderModal').classList.remove('open');
+            document.getElementById('barcodeModal').classList.remove('open');
+            document.getElementById('aiDrawer').classList.remove('open');
+          }
+        });
+      }
+
+      /* Live 1-second SLA Countdown Ring Ticker */
+      function startSlaTicker() {
+        setInterval(function () {
+          state.elapsedTickSec += 1;
+          renderCriticalSlaPulse(getScopedData());
+        }, 1000);
+      }
+
+      /* Initialize */
+      bindEvents();
+      hydrateAll();
+      startSlaTicker();
+    })();
+  </script>
+</body>
+</html>
