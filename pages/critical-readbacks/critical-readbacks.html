@@ -1,0 +1,4440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Critical Panic Read-Backs — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-hover: #b91c1c;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --delta: #ea580c;
+      --delta-soft: #fff7ed;
+      --delta-border: #fed7aa;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --abn-border: #ddd6fe;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .nav-group {
+      margin-bottom: 16px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .nav-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .nav-badge.crit {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border: 1px solid var(--crit-border);
+    }
+
+    .nav-badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .nav-badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+
+    .clia-chip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clia-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .clia-chip-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 36px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #c5cde0;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--crit-hover);
+      border-color: var(--crit-hover);
+      color: #ffffff !important;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff !important;
+    }
+
+    .btn-ok:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff !important;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Tags & Clinical Flags (WCAG 2.2 AA Color + Symbol) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-soft); color: #b45309; border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); font-weight: 700; }
+    .tag-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+    .tag-delta { background: var(--delta-soft); color: var(--delta); border-color: var(--delta-border); }
+    .tag-abn { background: var(--abn-soft); color: var(--abn); border-color: var(--abn-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-neutral { background: #f1f3f9; color: #475569; border-color: var(--border); }
+
+    /* CLIA 15-Minute Panic SLA Strip (4 High-Contrast Clinical Metrics) */
+    .sla-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sla-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sla-card:hover {
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+    }
+
+    .sla-card.active-filter {
+      border-color: var(--primary);
+      background: #fcfbff;
+    }
+
+    .sla-card.urgent-border {
+      border-left: 4px solid var(--crit);
+    }
+
+    .sla-card.ok-border {
+      border-left: 4px solid var(--ok);
+    }
+
+    .sla-card.warn-border {
+      border-left: 4px solid var(--warn);
+    }
+
+    .sla-card.primary-border {
+      border-left: 4px solid var(--primary);
+    }
+
+    .sla-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sla-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .sla-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sla-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .sla-value.crit { color: var(--crit); }
+    .sla-value.ok { color: var(--ok); }
+    .sla-value.warn { color: #b45309; }
+    .sla-value.primary { color: var(--primary); }
+
+    .sla-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crit);
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      animation: critPulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes critPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Filter Toolbar + Active Filter Tags Bar */
+    .filter-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .tab-pill.active {
+      background: var(--hero);
+      border-color: var(--hero);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(23, 33, 55, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-pill.active .tab-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      min-width: 230px;
+      max-width: 340px;
+      flex: 1;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .search-box svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .select-compact {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Active Filter Tags Bar */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      margin-bottom: 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .filter-tags-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .filter-chip button:hover {
+      color: var(--crit);
+    }
+
+    .btn-clear-filters {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-clear-filters:hover {
+      background: rgba(104, 84, 223, 0.1);
+    }
+
+    /* Master-Detail Split-Pane Critical Triage Workbench (38% / 62%) */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(320px, 38%) minmax(0, 62%);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Left Pane: Urgency-Sorted Queue */
+    .queue-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+    }
+
+    .queue-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .queue-head-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-clock {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .queue-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .queue-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+      position: relative;
+    }
+
+    .queue-card:hover {
+      border-color: var(--primary-border);
+      background: #fbfaff;
+    }
+
+    .queue-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    .queue-card.status-open {
+      border-left: 3.5px solid var(--crit);
+    }
+
+    .queue-card.status-open.selected {
+      box-shadow: inset 3px 0 0 var(--crit);
+      border-color: var(--crit);
+      background: #fff8f8;
+    }
+
+    .queue-card.status-breach {
+      border-left: 3.5px solid var(--warn);
+    }
+
+    .queue-card.status-done {
+      border-left: 3.5px solid var(--ok);
+    }
+
+    .q-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .q-ref-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-ref {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.1px;
+    }
+
+    .sla-ring-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px 2px 5px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .sla-ring-pill.crit {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border: 1px solid var(--crit-border);
+    }
+
+    .sla-ring-pill.warn {
+      background: var(--warn-soft);
+      color: #b45309;
+      border: 1px solid var(--warn-border);
+    }
+
+    .sla-ring-pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .q-headline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-value-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .q-patient {
+      font-size: 12.5px;
+      color: #3f4b63;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-patient strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .q-meta-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .wi-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f1f3f9;
+      color: #475569;
+      border: 1px solid var(--border);
+    }
+
+    .wi-chip.active {
+      background: #fef2f2;
+      color: var(--crit);
+      border-color: var(--crit-border);
+    }
+
+    .wi-chip.escalated {
+      background: var(--warn-soft);
+      color: #b45309;
+      border-color: var(--warn-border);
+    }
+
+    .wi-chip.closed {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+
+    /* Right Pane: Active Read-Back Canvas */
+    .canvas-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Patient Two-Identifier Editorial Dark Hero Card */
+    .hero-case {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      border: 1px solid #303556;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-ref-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-code {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-sla-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 13px;
+    }
+
+    .hero-sla-digits {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .hero-sla-digits.crit { color: #fca5a5; }
+    .hero-sla-digits.ok { color: #6ee7b7; }
+    .hero-sla-digits.warn { color: #fcd34d; }
+
+    .hero-sla-meta {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    /* Two-Identifier Safety Grid */
+    .ppid-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hero-border);
+    }
+
+    .ppid-cell {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .ppid-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .ppid-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .order-link-dark {
+      color: #c4b5fd;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .order-link-dark:hover {
+      color: #ffffff;
+    }
+
+    .sla-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .sla-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* Surface Cards in Right Canvas */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Critical Value & Pre-Analytical Callout */
+    .crit-callout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .crit-value-box {
+      border-radius: 11px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--crit-border);
+      background: var(--crit-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .crit-value-box.qual {
+      border-color: var(--abn-border);
+      background: var(--abn-soft);
+    }
+
+    .crit-analyte-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .crit-big-num {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.1;
+      color: var(--crit);
+    }
+
+    .crit-value-box.qual .crit-big-num {
+      font-size: 19px;
+      color: var(--abn);
+    }
+
+    .crit-summary-note {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .preanalytical-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .meta-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .meta-tile-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .meta-tile-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .qc-hold-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .qc-hold-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .qc-hold-text {
+      font-size: 12.5px;
+      color: #78350f;
+      line-height: 1.4;
+    }
+
+    .qc-hold-text strong {
+      color: #92400e;
+    }
+
+    /* Inline SVG Panic Range Scale */
+    .range-viz-wrap {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .range-viz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Escalation Ladder Stepper */
+    .ladder {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ladder-step {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ladder-step:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .ladder-step.active-tier {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ladder-step.breached-tier {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+    }
+
+    .ladder-tier-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ladder-step.active-tier .ladder-tier-label {
+      color: var(--primary);
+    }
+
+    .ladder-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ladder-role {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .ladder-phone {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #3f4b63;
+      margin-top: 2px;
+    }
+
+    /* Dialer Row with <rapider-phone-input> */
+    .dialer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .dialer-field {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dialer-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dialer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Progressive Fallback Styling for <rapider-phone-input> */
+    rapider-phone-input {
+      display: block;
+      width: 100%;
+    }
+
+    .rpi-fallback-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+      height: 36px;
+    }
+
+    .rpi-fallback-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .rpi-country-select {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 0 8px;
+      height: 100%;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .rpi-number-input {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 0 10px;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Call Attempt Timeline */
+    .attempt-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .attempt-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .attempt-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .attempt-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .attempt-time {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* CLIA Verbatim Read-Back Form */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .quick-fill-link {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .quick-fill-link:hover {
+      text-decoration: underline;
+    }
+
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      font-size: 13.5px;
+    }
+
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .cred-segmented {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .cred-btn {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cred-btn:hover {
+      border-color: var(--primary-border);
+      color: var(--ink);
+    }
+
+    .cred-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .verbatim-check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      margin-bottom: 14px;
+    }
+
+    .verbatim-check-box.checked {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .verbatim-check-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--ok);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .verbatim-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .verbatim-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .attest-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .validation-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: #b45309;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .validation-hint.ready {
+      color: var(--ok);
+    }
+
+    /* Closed-Loop CLIA Compliance Certificate (for Completed / Escalated-Resolved calls) */
+    .closed-cert {
+      border: 1.5px solid var(--ok-border);
+      background: var(--ok-soft);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .closed-cert.breach {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+    }
+
+    .cert-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cert-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #065f46;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .closed-cert.breach .cert-title {
+      color: #92400e;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cert-kv {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .closed-cert.breach .cert-kv {
+      border-color: rgba(217, 119, 6, 0.24);
+    }
+
+    /* Zero Open Panics Compliance Shield Empty State */
+    .shield-empty {
+      background: var(--surface);
+      border: 1.5px solid var(--ok-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shield-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shield-empty h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .shield-empty p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 460px;
+    }
+
+    /* Modals & Slide-Over Drawers */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.48);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+      overflow: hidden;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .modal-close:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Slide-over AI Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.44);
+      z-index: 65;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .script-card {
+      background: #f8f7ff;
+      border: 1px solid var(--primary-border);
+      border-radius: 11px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .script-quote {
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.55;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .ai-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ai-msg.assistant {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .ai-msg.user {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 90%;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prompt-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #3f4b63;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 400px;
+    }
+
+    .toast.ok { border-left: 4px solid #10b981; }
+    .toast.warn { border-left: 4px solid #f59e0b; }
+    .toast.crit { border-left: 4px solid #ef4444; }
+    .toast.info { border-left: 4px solid #818cf8; }
+
+    /* Responsive Breakpoints (1440px -> 768px -> 390px) */
+    @media (max-width: 1180px) {
+      .sla-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .queue-pane {
+        position: static;
+        max-height: 440px;
+      }
+      .ppid-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        width: 240px;
+        transition: left 0.2s ease;
+        box-shadow: 12px 0 32px rgba(15, 23, 42, 0.18);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 16px 16px 28px;
+      }
+      .crit-callout-grid,
+      .ladder,
+      .form-grid-2,
+      .cert-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .sla-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .ppid-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      h1.page-title {
+        font-size: 22px;
+      }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Canonical Application Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit" id="navPanicBadge">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality & Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn" id="navQcBadge">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title"><span class="clia-dot"></span>CLIA '88 §493.1291(g)</div>
+          <div class="clia-chip-meta">15-Min Verbal Read-Back SLA<br>Priya Nair, MLS(ASCP) · On Duty</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div>
+              <div class="eyebrow">
+                <span>HEALTHCARE SUITE · CLIA '88 §493.1291(g) CRITICAL VALUE LOOP</span>
+              </div>
+              <h1 class="page-title">Critical Panic Read-Backs</h1>
+              <p class="page-subtitle">Real-time 15-minute verbal notification queue, clinician direct dialer, Home WorkItem escalation tracking, and verbatim read-back attestation.</p>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNewCriticalCall" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Flag Critical Value</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. CLIA 15-Minute Panic SLA Strip -->
+        <section class="sla-strip" aria-label="CLIA 15-Minute Panic SLA Metrics" id="slaMetricStrip">
+          <!-- Dynamically hydrated by JS -->
+        </section>
+
+        <!-- 2. Filter Pills + Search + Tier Filter -->
+        <section class="filter-toolbar" aria-label="Critical Queue Filters">
+          <div class="status-tabs" role="tablist" aria-label="Read-back status filter" id="statusTabs">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+          <div class="toolbar-right">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="searchInput" placeholder="Search patient, MRN, call ref, analyte..." aria-label="Search critical read-back queue">
+            </div>
+            <select id="tierFilterSelect" class="select-compact" aria-label="Filter by escalation tier">
+              <option value="ALL">All Escalation Tiers</option>
+              <option value="1">Tier 1 · Ordering Clinician</option>
+              <option value="2">Tier 2 · On-Call Hospitalist</option>
+              <option value="3">Tier 3 · Lab Medical Director</option>
+            </select>
+            <select id="sortSelect" class="select-compact" aria-label="Sort queue">
+              <option value="URGENCY">Sort: SLA Urgency</option>
+              <option value="RECENT">Sort: Most Recent</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Active Filter Tags Bar -->
+        <div id="activeFilterTagsBar" role="region" aria-label="Active Filters">
+          <div class="filter-tags-left">
+            <span class="filter-bar-label">Active Filters:</span>
+            <div id="activeFilterChips" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <button type="button" class="btn-clear-filters" id="btnClearAllFilters">Clear all</button>
+        </div>
+
+        <!-- 3. Master-Detail Split-Pane Critical Triage Workbench (38% Left Queue / 62% Right Canvas) -->
+        <section class="workbench" aria-label="Critical Read-Back Split-Pane Workbench">
+          <!-- Left Scrollable Urgency Queue -->
+          <div class="queue-pane" aria-label="Critical Panic SLA Queue">
+            <div class="queue-head">
+              <div class="queue-head-title">
+                <span class="pulse-dot" id="queuePulseDot" aria-hidden="true"></span>
+                <span>CLIA Panic Triage Queue</span>
+                <span class="tag tag-neutral tabular" id="queueCountTag">5</span>
+              </div>
+              <div class="queue-clock tabular" id="liveShiftClock">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span id="clockText">13:25:48 EST</span>
+              </div>
+            </div>
+            <div class="queue-list" id="queueList" role="listbox" aria-label="Critical call logs">
+              <!-- Dynamically hydrated by JS -->
+            </div>
+          </div>
+
+          <!-- Right Active Read-Back Action Canvas -->
+          <div class="canvas-pane" id="detailCanvas" aria-live="polite">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Verbatim Read-Back Confirmation Modal (Guarded Command hlt.lab.recordCriticalReadBack) -->
+  <div class="modal-backdrop" id="readbackModal" role="dialog" aria-modal="true" aria-labelledby="readbackModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="readbackModalTitle">CLIA Verbatim Read-Back Confirmation</h2>
+        <button type="button" class="modal-close" data-close-modal="readbackModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="readbackModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="readbackModal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnModalConfirmReadback" style="color:#ffffff !important;" disabled>Confirm Verbatim Read-Back &amp; Close SLA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Escalate to Next Tier Home WorkItem Modal -->
+  <div class="modal-backdrop" id="escalateModal" role="dialog" aria-modal="true" aria-labelledby="escalateModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="escalateModalTitle">Escalate Critical Value to Home WorkItem</h2>
+        <button type="button" class="modal-close" data-close-modal="escalateModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="escalateModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="escalateModal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmEscalate" style="color:#ffffff !important;">Dispatch Escalation WorkItem</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Flag New Critical Value Modal -->
+  <div class="modal-backdrop" id="newCallModal" role="dialog" aria-modal="true" aria-labelledby="newCallModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="newCallModalTitle">Flag Manual Critical Value &amp; Start 15-Min SLA</h2>
+        <button type="button" class="modal-close" data-close-modal="newCallModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="newCallForm">
+        <div class="modal-body">
+          <div class="form-grid-2" style="margin-bottom:0;">
+            <div class="field-group">
+              <label for="ncPatientSelect">Patient &amp; Requisition</label>
+              <select id="ncPatientSelect" class="select-input" required></select>
+            </div>
+            <div class="field-group">
+              <label for="ncFlagSelect">WCAG Panic Flag</label>
+              <select id="ncFlagSelect" class="select-input" required>
+                <option value="CRITICAL_HIGH">CRITICAL_HIGH (HH!)</option>
+                <option value="CRITICAL_LOW">CRITICAL_LOW (LL!)</option>
+                <option value="ABNORMAL_QUAL">REPORTABLE PATHOGEN (ABN)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:0;">
+            <div class="field-group">
+              <label for="ncAnalyteInput">Analyte / Test Name</label>
+              <input type="text" id="ncAnalyteInput" class="text-input" placeholder="e.g., Glucose, Arterial Blood" required>
+            </div>
+            <div class="field-group">
+              <label for="ncValueInput">Critical Value &amp; Units</label>
+              <input type="text" id="ncValueInput" class="text-input" placeholder="e.g., 38 mg/dL (Ref 70–99)" required>
+            </div>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:0;">
+            <div class="field-group">
+              <label for="ncClinicianInput">Ordering Clinician</label>
+              <input type="text" id="ncClinicianInput" class="text-input" value="Dr. Nathan Brooks, MD" required>
+            </div>
+            <div class="field-group">
+              <label for="ncPhoneInput">Clinician Callback Phone</label>
+              <rapider-phone-input id="ncPhoneInput" default-country="US"></rapider-phone-input>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="ncPreAnalyticalNote">Pre-Analytical &amp; Hemolysis Verification</label>
+            <input type="text" id="ncPreAnalyticalNote" class="text-input" value="Hemolysis Index 0 — Clear specimen; verified on non-IV venipuncture" required>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="newCallModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitNewCall" style="color:#ffffff !important;">Start 15-Min CLIA SLA &amp; Dispatch WorkItem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Grounded AI Verbal Script & Clinical Triage Drawer -->
+  <div class="drawer-backdrop" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="aiDrawerTitle">Ask Rapider — CLIA Verbal Call Script</h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Grounded in active HltLabCriticalCallLog, HltLabResult &amp; QC records</div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseAiDrawer" aria-label="Close Ask Rapider">&times;</button>
+      </div>
+      <div class="drawer-body" id="aiDrawerBody">
+        <!-- Dynamically hydrated by JS -->
+      </div>
+      <form id="aiPromptForm" style="padding:14px 18px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;gap:8px;">
+        <input type="text" id="aiPromptInput" class="text-input" placeholder="Ask about panic thresholds, deltas, or call script..." aria-label="Ask Rapider clinical question">
+        <button type="submit" class="btn btn-primary" style="color:#ffffff !important;">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. Progressive Custom Element Fallback for <rapider-phone-input>
+       * Ensures full international country-code & E.164 interaction both in
+       * Rapider host (/assets/js/rapider-components.js) and Stage 1 preview.
+       * ===================================================================== */
+      function ensurePhoneInputFallback() {
+        if (!window.customElements || window.customElements.get('rapider-phone-input')) return;
+        const COUNTRIES = [
+          { code: 'US', dial: '+1', flag: 'US' },
+          { code: 'CA', dial: '+1', flag: 'CA' },
+          { code: 'GB', dial: '+44', flag: 'UK' },
+          { code: 'DE', dial: '+49', flag: 'DE' },
+          { code: 'FR', dial: '+33', flag: 'FR' },
+          { code: 'AU', dial: '+61', flag: 'AU' },
+          { code: 'CUSTOM', dial: '', flag: 'INTL' }
+        ];
+        class FallbackRapiderPhoneInput extends HTMLElement {
+          constructor() {
+            super();
+            this._value = '';
+            this._ready = false;
+          }
+          connectedCallback() {
+            if (this._ready) return;
+            this._ready = true;
+            const defaultCountry = this.getAttribute('default-country') || 'US';
+            const initialVal = this._value || this.getAttribute('value') || '';
+            const wrap = document.createElement('div');
+            wrap.className = 'rpi-fallback-wrap';
+            const sel = document.createElement('select');
+            sel.className = 'rpi-country-select';
+            sel.setAttribute('aria-label', 'Country dial code');
+            COUNTRIES.forEach((c) => {
+              const opt = document.createElement('option');
+              opt.value = c.code;
+              opt.textContent = c.dial ? `${c.flag} ${c.dial}` : `${c.flag}`;
+              if (c.code === defaultCountry) opt.selected = true;
+              sel.appendChild(opt);
+            });
+            const inp = document.createElement('input');
+            inp.type = 'tel';
+            inp.className = 'rpi-number-input';
+            inp.placeholder = '(617) 555-0192';
+            inp.setAttribute('aria-label', 'Clinician phone number');
+            wrap.appendChild(sel);
+            wrap.appendChild(inp);
+            this.appendChild(wrap);
+            this._sel = sel;
+            this._inp = inp;
+
+            const emitChange = () => {
+              this._syncInternalValue();
+              this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: this._value } }));
+              this.dispatchEvent(new CustomEvent('input', { bubbles: true, detail: { value: this._value } }));
+            };
+            sel.addEventListener('change', emitChange);
+            inp.addEventListener('input', emitChange);
+            if (initialVal) this.value = initialVal;
+          }
+          _formatLocal(rawDigits, countryCode) {
+            const d = rawDigits.replace(/\D/g, '');
+            if (countryCode === 'US' || countryCode === 'CA') {
+              const local = d.length === 11 && d.startsWith('1') ? d.slice(1) : d.slice(0, 10);
+              if (local.length >= 7) return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6, 10)}`;
+              if (local.length >= 4) return `(${local.slice(0, 3)}) ${local.slice(3)}`;
+              return local;
+            }
+            return rawDigits;
+          }
+          _syncInternalValue() {
+            if (!this._sel || !this._inp) return;
+            const c = COUNTRIES.find((x) => x.code === this._sel.value) || COUNTRIES[0];
+            const raw = this._inp.value.trim();
+            if (!raw) {
+              this._value = '';
+              return;
+            }
+            const digits = raw.replace(/\D/g, '');
+            if (c.code === 'CUSTOM') {
+              this._value = raw;
+            } else {
+              const stripped = (c.dial === '+1' && digits.length === 11 && digits.startsWith('1')) ? digits.slice(1) : digits;
+              this._value = c.dial + stripped;
+            }
+          }
+          get value() {
+            if (this._ready) this._syncInternalValue();
+            return this._value;
+          }
+          set value(val) {
+            this._value = String(val || '').trim();
+            if (!this._ready) return;
+            const str = this._value;
+            let matched = COUNTRIES[0];
+            if (str.startsWith('+44')) matched = COUNTRIES[2];
+            else if (str.startsWith('+49')) matched = COUNTRIES[3];
+            else if (str.startsWith('+33')) matched = COUNTRIES[4];
+            else if (str.startsWith('+61')) matched = COUNTRIES[5];
+            else if (str.startsWith('+1') || /^\d{10}$/.test(str.replace(/\D/g, ''))) matched = COUNTRIES[0];
+            else if (str && !str.startsWith('+')) matched = COUNTRIES[6];
+            this._sel.value = matched.code;
+            const localPart = matched.dial && str.startsWith(matched.dial) ? str.slice(matched.dial.length) : str;
+            this._inp.value = this._formatLocal(localPart, matched.code);
+          }
+        }
+        window.customElements.define('rapider-phone-input', FallbackRapiderPhoneInput);
+      }
+
+      /* =====================================================================
+       * 2. Utilities & Host-Safe Navigation
+       * ===================================================================== */
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type = 'info') {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          const mapType = type === 'ok' ? 'success' : type === 'crit' ? 'error' : type === 'warn' ? 'warning' : 'info';
+          try {
+            window.rapiderApi.showNotification({ type: mapType, message });
+          } catch (_) {}
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span>${esc(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3800);
+      }
+      window.toast = toast;
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            if (entityId) {
+              window.rapiderApi.navigate([route, entityId]);
+            } else {
+              window.rapiderApi.navigate([route]);
+            }
+            return;
+          } catch (_) {}
+        }
+        window.location.hash = entityId ? `#/${route}/${encodeURIComponent(entityId)}` : `#/${route}`;
+      }
+
+      function clearSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach((k) => {
+            if (k.startsWith('swr_find_') || k.startsWith('swr_count_')) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function formatPhonePretty(e164) {
+        if (!e164) return '—';
+        const d = String(e164).replace(/\D/g, '');
+        if (d.length === 11 && d.startsWith('1')) {
+          return `+1 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7)}`;
+        }
+        return String(e164);
+      }
+
+      function formatClockTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toISOString().slice(11, 19) + ' UTC';
+      }
+
+      function formatShortStamp(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        const month = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        return `${month} ${day}, ${hh}:${mm} UTC`;
+      }
+
+      function computeAgeYears(dob) {
+        if (!dob) return '—';
+        const birth = new Date(dob);
+        const ref = new Date('2026-12-14T13:25:48Z');
+        if (Number.isNaN(birth.getTime())) return '—';
+        let age = ref.getUTCFullYear() - birth.getUTCFullYear();
+        const m = ref.getUTCMonth() - birth.getUTCMonth();
+        if (m < 0 || (m === 0 && ref.getUTCDate() < birth.getUTCDate())) age--;
+        return `${age}y`;
+      }
+
+      /* =====================================================================
+       * 3. Authentic Clinical Preview Hydration (Aligned with sample-data.json)
+       * Uses non-zero preview IDs when rapiderApi is unavailable; seamlessly
+       * replaced by live SWR records when running inside Rapider host.
+       * ===================================================================== */
+      const ANCHOR_START_MS = Date.parse('2026-12-14T13:25:48Z');
+      const PAGE_BOOT_MS = Date.now();
+
+      function getSimulatedNowMs() {
+        return ANCHOR_START_MS + (Date.now() - PAGE_BOOT_MS);
+      }
+
+      const PREVIEW_PATIENTS = [
+        {
+          id: 'pat-884120',
+          mrn: 'MRN-884120',
+          legalFirstName: 'Arthur',
+          legalLastName: 'Pendelton',
+          dateOfBirth: '1958-04-14',
+          administrativeSex: 'MALE',
+          codeStatus: 'FULL_CODE',
+          preferredLanguage: 'en-US'
+        },
+        {
+          id: 'pat-884509',
+          mrn: 'MRN-884509',
+          legalFirstName: 'Darius',
+          legalLastName: 'Okafor',
+          dateOfBirth: '1974-02-19',
+          administrativeSex: 'MALE',
+          codeStatus: 'FULL_CODE',
+          preferredLanguage: 'en-US'
+        },
+        {
+          id: 'pat-884633',
+          mrn: 'MRN-884633',
+          legalFirstName: 'Eleanor',
+          legalLastName: 'Vance-Kowalski',
+          dateOfBirth: '1952-07-28',
+          administrativeSex: 'FEMALE',
+          codeStatus: 'DNR',
+          preferredLanguage: 'en-US'
+        }
+      ];
+
+      const PREVIEW_EMPLOYEES = [
+        { id: 'emp-101', preferredName: 'Dr. Evelyn Vance, MD, FCAP', jobTitle: 'Chief Pathologist & CLIA Director', phone: '+16175550101' },
+        { id: 'emp-102', preferredName: 'Marcus Chen, MLS(ASCP)', jobTitle: 'Technical Supervisor — Chemistry & QC', phone: '+16175550102' },
+        { id: 'emp-103', preferredName: 'Priya Nair, MLS(ASCP)', jobTitle: 'Senior Medical Laboratory Technologist', phone: '+16175550103' },
+        { id: 'emp-104', preferredName: 'Hannah Morales, M(ASCP)', jobTitle: 'Lead Microbiology & Molecular Specialist', phone: '+16175550104' }
+      ];
+
+      const PREVIEW_ORDERS = [
+        {
+          id: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          priority: 'STAT',
+          patientId: 'pat-884120',
+          patientName: 'Arthur Pendelton',
+          patientMrn: 'MRN-884120',
+          orderingPractitionerName: 'Dr. Nathan Brooks, MD',
+          icd10Codes: ['I20.0', 'E87.5'],
+          clinicalHistoryNote: 'ED chest pain + peaked T-waves on ECG; STAT Serum Potassium 6.9 mmol/L panic call active, HS-Troponin T held by Westgard 1_3s QC lockout.'
+        },
+        {
+          id: 'ord-1105',
+          orderNumber: 'ORD-2026-1105',
+          priority: 'ASAP',
+          patientId: 'pat-884509',
+          patientName: 'Darius Okafor',
+          patientMrn: 'MRN-884509',
+          orderingPractitionerName: 'Dr. Rachel Lin, MD',
+          icd10Codes: ['N39.0', 'A09'],
+          clinicalHistoryNote: 'Febrile gastroenteritis and dysuria; Salmonella enterica PCR submitted via MA DPH HL7 2.5.1 ELR (MA-DPH-ELR-99210).'
+        },
+        {
+          id: 'ord-1106',
+          orderNumber: 'ORD-2026-1106',
+          priority: 'STAT',
+          patientId: 'pat-884633',
+          patientName: 'Eleanor Vance-Kowalski',
+          patientMrn: 'MRN-884633',
+          orderingPractitionerName: 'Dr. David Patel, DO',
+          icd10Codes: ['I48.91', 'D64.9'],
+          clinicalHistoryNote: 'Warfarin monitoring & acute anemia check; prior INR panic 5.8 confirmed with Sarah Jenkins, NP.'
+        }
+      ];
+
+      const PREVIEW_RESULTS = [
+        {
+          id: 'res-9003',
+          resultRef: 'RES-2026-9003',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          accessionBarcode: 'ACC-2026-8802',
+          specimenDetail: 'Mint Green Lithium Heparin · Right radial (non-IV arm)',
+          testCode: 'K_SERUM',
+          testName: 'Potassium, Serum/Plasma',
+          department: 'CHEMISTRY',
+          numericValue: 6.9,
+          ucumUnit: 'mmol/L',
+          referenceRangeText: '3.5–5.1 mmol/L',
+          abnormalFlag: 'CRITICAL_HIGH',
+          deltaFlagTriggered: true,
+          priorValueText: '4.4 mmol/L (18h ago, +56.8%)',
+          hemolysisStatus: 'Hemolysis Index 0 — Clear Plasma',
+          instrumentFlags: ['HEMOLYSIS_INDEX_0_CLEAR', 'DELTA_CHECK_EXCEEDED'],
+          scale: { min: 2.0, critLow: 2.8, low: 3.5, high: 5.1, critHigh: 6.2, max: 8.0, val: 6.9, unit: 'mmol/L' }
+        },
+        {
+          id: 'res-9004',
+          resultRef: 'RES-2026-9004',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          accessionBarcode: 'ACC-2026-8802-A1',
+          specimenDetail: 'Secondary Transfer Microtube · STAT Cardiac Aliquot',
+          testCode: 'TROP_T_HS',
+          testName: 'High-Sensitivity Cardiac Troponin T',
+          department: 'CHEMISTRY',
+          numericValue: 84.5,
+          ucumUnit: 'ng/L',
+          referenceRangeText: '0.0–22.0 ng/L (Male)',
+          abnormalFlag: 'CRITICAL_HIGH',
+          deltaFlagTriggered: true,
+          priorValueText: '14.2 ng/L (60d ago, +495%)',
+          hemolysisStatus: 'Clear · Pending Westgard 1_3s QC Repeat',
+          instrumentFlags: ['WESTGARD_1_3S_LOCKOUT_HOLD'],
+          qcLockoutRef: 'QC-2026-703 (+3.40 SD on AST-CHEM-01 cobas e 801)',
+          scale: { min: 0, critLow: 0, low: 0, high: 22.0, critHigh: 52.0, max: 110.0, val: 84.5, unit: 'ng/L' }
+        },
+        {
+          id: 'res-9008',
+          resultRef: 'RES-2026-9008',
+          labOrderId: 'ord-1105',
+          orderNumber: 'ORD-2026-1105',
+          accessionBarcode: 'ACC-2026-8805',
+          specimenDetail: 'Cary-Blair Stool Transport Vial · Well B04',
+          testCode: 'ENTERIC_PCR',
+          testName: 'GI Enteric Multiplex PCR — Salmonella enterica',
+          department: 'MOLECULAR',
+          numericValue: 21.4,
+          ucumUnit: 'Ct',
+          referenceRangeText: 'NOT DETECTED (IC Ct <= 34.0)',
+          abnormalFlag: 'ABNORMAL_QUAL',
+          deltaFlagTriggered: false,
+          priorValueText: 'No prior enteric PCR on file',
+          hemolysisStatus: 'Batch Controls 3/3 PASS (MS2 IC Ct 27.9)',
+          instrumentFlags: ['ELR_REPORTABLE_PATHOGEN'],
+          scale: null
+        },
+        {
+          id: 'res-9009-inr',
+          resultRef: 'RES-2026-8982',
+          labOrderId: 'ord-1106',
+          orderNumber: 'ORD-2026-1106',
+          accessionBarcode: 'ACC-2026-8790',
+          specimenDetail: 'Light Blue 3.2% Sodium Citrate · Verified Fill Line',
+          testCode: 'PT_INR',
+          testName: 'STAT Prothrombin Time / INR',
+          department: 'COAGULATION',
+          numericValue: 5.8,
+          ucumUnit: 'ratio',
+          referenceRangeText: '0.85–1.15 ratio',
+          abnormalFlag: 'CRITICAL_HIGH',
+          deltaFlagTriggered: true,
+          priorValueText: '2.9 ratio (48h ago, +100%)',
+          hemolysisStatus: 'Optical Clarity Normal — No Clot',
+          instrumentFlags: ['CRITICAL_PANIC_VALUE'],
+          scale: { min: 0.5, critLow: 0.5, low: 0.85, high: 1.15, critHigh: 5.0, max: 7.0, val: 5.8, unit: 'ratio' }
+        },
+        {
+          id: 'res-8971-glu',
+          resultRef: 'RES-2026-8971',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          accessionBarcode: 'ACC-2026-8774',
+          specimenDetail: 'Gray Sodium Fluoride / Potassium Oxalate',
+          testCode: 'CMP',
+          testName: 'Nocturnal Serum Glucose',
+          department: 'CHEMISTRY',
+          numericValue: 42,
+          ucumUnit: 'mg/dL',
+          referenceRangeText: '70.0–99.0 mg/dL',
+          abnormalFlag: 'CRITICAL_LOW',
+          deltaFlagTriggered: true,
+          priorValueText: '112 mg/dL (12h ago, -62.5%)',
+          hemolysisStatus: 'Hemolysis Index 0 — Clear Plasma',
+          instrumentFlags: ['CRITICAL_LOW_PANIC'],
+          scale: { min: 20, critLow: 45, low: 70, high: 99, critHigh: 450, max: 200, val: 42, unit: 'mg/dL' }
+        }
+      ];
+
+      const PREVIEW_CALL_LOGS = [
+        {
+          id: 'call-301',
+          callLogRef: 'CALL-2026-301',
+          labResultId: 'res-9003',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          patientId: 'pat-884120',
+          patientName: 'Arthur Pendelton',
+          patientMrn: 'MRN-884120',
+          orderingPractitionerName: 'Dr. Nathan Brooks, MD',
+          criticalValueSummary: 'Potassium, Serum: 6.9 mmol/L (CRITICAL_HIGH; Ref 3.5–5.1 mmol/L; Hemolysis Index 0 — Clear)',
+          headlineValue: '6.9 mmol/L',
+          headlineAnalyte: 'Potassium, Serum',
+          wcagFlag: 'CRITICAL_HIGH',
+          flaggedAt: '2026-12-14T13:20:00Z',
+          slaDueAt: '2026-12-14T13:35:00Z',
+          notifiedAt: null,
+          recipientName: '',
+          recipientCredential: 'MD',
+          recipientPhone: '+16175550192',
+          readBackConfirmedVerbatim: false,
+          escalationTier: 1,
+          callerUserId: 'emp-103',
+          workItemRef: 'WI-301',
+          status: 'OPEN_SLA_ACTIVE',
+          readBackNote: '',
+          version: 1,
+          attempts: [
+            { at: '2026-12-14T13:20:02Z', type: 'SYSTEM', text: 'CLIA 15-min panic SLA started; Home WorkItem WI-301 dispatched to Dr. Nathan Brooks, MD.' },
+            { at: '2026-12-14T13:21:15Z', type: 'DIAL', text: 'Priya Nair dialed ED direct line +1 (617) 555-0192 — ringing at ED Pod B nursing desk.' }
+          ]
+        },
+        {
+          id: 'call-302',
+          callLogRef: 'CALL-2026-302',
+          labResultId: 'res-9004',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          patientId: 'pat-884120',
+          patientName: 'Arthur Pendelton',
+          patientMrn: 'MRN-884120',
+          orderingPractitionerName: 'Dr. Nathan Brooks, MD',
+          criticalValueSummary: 'HS-Troponin T: 84.5 ng/L Preliminary Alert (CRITICAL_HIGH; Pending Westgard 1_3s QC Release & Repeat Confirmation)',
+          headlineValue: '84.5 ng/L',
+          headlineAnalyte: 'HS-Troponin T (Prelim)',
+          wcagFlag: 'CRITICAL_HIGH',
+          qcHoldWarning: true,
+          flaggedAt: '2026-12-14T13:22:00Z',
+          slaDueAt: '2026-12-14T13:37:00Z',
+          notifiedAt: null,
+          recipientName: '',
+          recipientCredential: 'MD',
+          recipientPhone: '+16175550192',
+          readBackConfirmedVerbatim: false,
+          escalationTier: 1,
+          callerUserId: 'emp-103',
+          workItemRef: 'WI-302',
+          status: 'OPEN_SLA_ACTIVE',
+          readBackNote: '',
+          version: 1,
+          attempts: [
+            { at: '2026-12-14T13:22:05Z', type: 'SYSTEM', text: 'Preliminary cardiac panic alert queued; Home WorkItem WI-302 opened. Flagged WESTGARD_1_3S_LOCKOUT_HOLD (QC-2026-703).' }
+          ]
+        },
+        {
+          id: 'call-305',
+          callLogRef: 'CALL-2026-305',
+          labResultId: 'res-8971-glu',
+          labOrderId: 'ord-1102',
+          orderNumber: 'ORD-2026-1102',
+          patientId: 'pat-884120',
+          patientName: 'Arthur Pendelton',
+          patientMrn: 'MRN-884120',
+          orderingPractitionerName: 'Dr. David Patel, DO',
+          criticalValueSummary: 'Prior Nocturnal Glucose: 42 mg/dL (CRITICAL_LOW; Escalated Tier 2 to On-Call Hospitalist at 15m SLA breach)',
+          headlineValue: '42 mg/dL',
+          headlineAnalyte: 'Nocturnal Glucose',
+          wcagFlag: 'CRITICAL_LOW',
+          flaggedAt: '2026-12-13T02:15:00Z',
+          slaDueAt: '2026-12-13T02:30:00Z',
+          notifiedAt: '2026-12-13T02:33:00Z',
+          recipientName: 'Dr. David Patel',
+          recipientCredential: 'DO',
+          recipientPhone: '+16175550177',
+          readBackConfirmedVerbatim: true,
+          escalationTier: 2,
+          callerUserId: 'emp-103',
+          workItemRef: 'WI-305',
+          status: 'ESCALATED_BREACH',
+          readBackNote: 'Tier-1 ordering pager unanswered x2; escalated at 15m to On-Call Hospitalist Dr. David Patel, DO. D50 IV bolus initiated.',
+          version: 3,
+          attempts: [
+            { at: '2026-12-13T02:15:00Z', type: 'SYSTEM', text: 'CRITICAL_LOW Glucose 42 mg/dL flagged; 15-min CLIA SLA started.' },
+            { at: '2026-12-13T02:26:00Z', type: 'DIAL', text: 'Tier-1 call unanswered; second Vocera page dispatched.' },
+            { at: '2026-12-13T02:30:05Z', type: 'ESCALATE', text: '15-min SLA breached — auto-escalated to Tier 2 On-Call Hospitalist Dr. David Patel, DO via Home WorkItem.' },
+            { at: '2026-12-13T02:33:00Z', type: 'CLOSED', text: 'Verbatim read-back confirmed by Dr. David Patel, DO (+16175550177) in 18m.' }
+          ]
+        },
+        {
+          id: 'call-303',
+          callLogRef: 'CALL-2026-303',
+          labResultId: 'res-9008',
+          labOrderId: 'ord-1105',
+          orderNumber: 'ORD-2026-1105',
+          patientId: 'pat-884509',
+          patientName: 'Darius Okafor',
+          patientMrn: 'MRN-884509',
+          orderingPractitionerName: 'Dr. Rachel Lin, MD',
+          criticalValueSummary: 'GI Enteric PCR: Salmonella enterica DETECTED (Ct 21.4 — Public Health Reportable Pathogen)',
+          headlineValue: 'Salmonella DETECTED',
+          headlineAnalyte: 'GI Enteric PCR (Ct 21.4)',
+          wcagFlag: 'ABNORMAL_QUAL',
+          flaggedAt: '2026-12-13T18:30:00Z',
+          slaDueAt: '2026-12-13T18:45:00Z',
+          notifiedAt: '2026-12-13T18:36:00Z',
+          recipientName: 'Dr. Rachel Lin',
+          recipientCredential: 'MD',
+          recipientPhone: '+16175550148',
+          readBackConfirmedVerbatim: true,
+          escalationTier: 1,
+          callerUserId: 'emp-104',
+          workItemRef: null,
+          status: 'COMPLETED_READBACK',
+          readBackNote: 'Clinician confirmed patient enteric precautions; MA DPH ELR HL7 2.5.1 submitted (#MA-DPH-ELR-99210).',
+          version: 2,
+          attempts: [
+            { at: '2026-12-13T18:30:00Z', type: 'SYSTEM', text: 'Reportable pathogen Salmonella enterica (Ct 21.4) flagged on RUN-2026-504 well B04.' },
+            { at: '2026-12-13T18:36:00Z', type: 'CLOSED', text: 'Verbatim read-back confirmed by Dr. Rachel Lin, MD in 6m (within 15m SLA).' }
+          ]
+        },
+        {
+          id: 'call-304',
+          callLogRef: 'CALL-2026-304',
+          labResultId: 'res-9009-inr',
+          labOrderId: 'ord-1106',
+          orderNumber: 'ORD-2026-1106',
+          patientId: 'pat-884633',
+          patientName: 'Eleanor Vance-Kowalski',
+          patientMrn: 'MRN-884633',
+          orderingPractitionerName: 'Dr. David Patel, DO',
+          criticalValueSummary: 'Prior STAT INR: 5.8 ratio (CRITICAL_HIGH; Ref 0.85–1.15; Panic >= 5.0)',
+          headlineValue: '5.8 ratio',
+          headlineAnalyte: 'Prior STAT INR',
+          wcagFlag: 'CRITICAL_HIGH',
+          flaggedAt: '2026-12-13T07:10:00Z',
+          slaDueAt: '2026-12-13T07:25:00Z',
+          notifiedAt: '2026-12-13T07:18:00Z',
+          recipientName: 'Sarah Jenkins',
+          recipientCredential: 'NP',
+          recipientPhone: '+16175550163',
+          readBackConfirmedVerbatim: true,
+          escalationTier: 1,
+          callerUserId: 'emp-103',
+          workItemRef: null,
+          status: 'COMPLETED_READBACK',
+          readBackNote: 'Warfarin held and oral Vitamin K 2.5 mg ordered; follow-up citrate PT/INR scheduled.',
+          version: 2,
+          attempts: [
+            { at: '2026-12-13T07:10:00Z', type: 'SYSTEM', text: 'CRITICAL_HIGH INR 5.8 ratio flagged; 15-min CLIA SLA started.' },
+            { at: '2026-12-13T07:18:00Z', type: 'CLOSED', text: 'Verbatim read-back confirmed by Sarah Jenkins, NP (+16175550163) in 8m.' }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+       * 4. Application State
+       * ===================================================================== */
+      const state = {
+        calls: [],
+        patientsById: {},
+        ordersById: {},
+        resultsById: {},
+        employeesById: {},
+        selectedId: null,
+        statusFilter: 'ALL',
+        tierFilter: 'ALL',
+        searchQuery: '',
+        sortBy: 'URGENCY',
+        formDrafts: {}, // { [callId]: { recipientName, recipientCredential, readBackConfirmedVerbatim, readBackNote } }
+        aiMessages: [],
+        liveMode: false
+      };
+
+      function getFormDraft(call) {
+        if (!state.formDrafts[call.id]) {
+          state.formDrafts[call.id] = {
+            recipientName: call.recipientName || '',
+            recipientCredential: call.recipientCredential || 'MD',
+            readBackConfirmedVerbatim: Boolean(call.readBackConfirmedVerbatim),
+            readBackNote: call.readBackNote || ''
+          };
+        }
+        return state.formDrafts[call.id];
+      }
+
+      /* =====================================================================
+       * 5. Live SWR Hydration + Preview Fallback
+       * ===================================================================== */
+      function normalizeBackendCall(raw) {
+        const summary = String(raw.criticalValueSummary || '');
+        let wcagFlag = raw.wcagFlag || 'CRITICAL_HIGH';
+        if (summary.includes('CRITICAL_LOW')) wcagFlag = 'CRITICAL_LOW';
+        else if (summary.includes('DETECTED') || summary.includes('Reportable')) wcagFlag = 'ABNORMAL_QUAL';
+
+        const matchedPreview = PREVIEW_CALL_LOGS.find((p) => p.callLogRef === raw.callLogRef);
+        const headlineParts = summary.split(':');
+        const headlineAnalyte = raw.headlineAnalyte || (matchedPreview ? matchedPreview.headlineAnalyte : (headlineParts[0] || 'Critical Analyte').trim());
+        const headlineValue = raw.headlineValue || (matchedPreview ? matchedPreview.headlineValue : ((headlineParts[1] || summary).split('(')[0] || '').trim());
+
+        return {
+          ...raw,
+          wcagFlag,
+          headlineAnalyte,
+          headlineValue,
+          qcHoldWarning: raw.qcHoldWarning || summary.includes('Westgard') || summary.includes('1_3s'),
+          workItemRef: raw.workItemRef || (raw.workItemId ? `WI-${String(raw.callLogRef || '').slice(-3)}` : null),
+          readBackNote: raw.readBackNote || (matchedPreview ? matchedPreview.readBackNote : ''),
+          attempts: Array.isArray(raw.attempts) && raw.attempts.length
+            ? raw.attempts
+            : (matchedPreview ? matchedPreview.attempts.map((a) => ({ ...a })) : [
+                { at: raw.flaggedAt || new Date().toISOString(), type: 'SYSTEM', text: `CLIA 15-min panic SLA started for ${raw.callLogRef}.` }
+              ])
+        };
+      }
+
+      async function hydrateData() {
+        // Seed lookup maps from preview first so enrichment (e.g. visual scale bounds) is always rich
+        PREVIEW_PATIENTS.forEach((p) => { state.patientsById[p.id] = p; state.patientsById[p.mrn] = p; });
+        PREVIEW_ORDERS.forEach((o) => { state.ordersById[o.id] = o; state.ordersById[o.orderNumber] = o; });
+        PREVIEW_RESULTS.forEach((r) => { state.resultsById[r.id] = r; state.resultsById[r.resultRef] = r; });
+        PREVIEW_EMPLOYEES.forEach((e) => { state.employeesById[e.id] = e; });
+
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            const [rawCalls, rawPatients, rawOrders, rawResults, rawEmployees] = await Promise.all([
+              window.rapiderApi.findSWR('HltLabCriticalCallLog', {}),
+              window.rapiderApi.findSWR('HltPatient', {}),
+              window.rapiderApi.findSWR('HltLabOrder', {}),
+              window.rapiderApi.findSWR('HltLabResult', {}),
+              window.rapiderApi.findSWR('HrEmployee', {})
+            ]);
+            const cleanPatients = (Array.isArray(rawPatients) ? rawPatients : []).filter((r) => r && r.isDeleted !== true);
+            const cleanOrders = (Array.isArray(rawOrders) ? rawOrders : []).filter((r) => r && r.isDeleted !== true);
+            const cleanResults = (Array.isArray(rawResults) ? rawResults : []).filter((r) => r && r.isDeleted !== true);
+            const cleanEmployees = (Array.isArray(rawEmployees) ? rawEmployees : []).filter((r) => r && r.isDeleted !== true);
+            const cleanCalls = (Array.isArray(rawCalls) ? rawCalls : []).filter((r) => r && r.isDeleted !== true);
+
+            cleanPatients.forEach((p) => { state.patientsById[p.id] = p; if (p.mrn) state.patientsById[p.mrn] = p; });
+            cleanOrders.forEach((o) => { state.ordersById[o.id] = o; if (o.orderNumber) state.ordersById[o.orderNumber] = o; });
+            cleanResults.forEach((r) => {
+              const enriched = PREVIEW_RESULTS.find((pr) => pr.resultRef === r.resultRef);
+              const merged = enriched ? { ...enriched, ...r } : r;
+              state.resultsById[r.id] = merged;
+              if (r.resultRef) state.resultsById[r.resultRef] = merged;
+            });
+            cleanEmployees.forEach((e) => { state.employeesById[e.id] = e; });
+
+            if (cleanCalls.length > 0) {
+              state.calls = cleanCalls.map(normalizeBackendCall);
+              state.liveMode = true;
+            }
+          } catch (err) {
+            console.warn('SWR load fell back to preview hydration:', err);
+          }
+        }
+
+        if (!state.calls.length) {
+          state.calls = PREVIEW_CALL_LOGS.map((c) => ({ ...c, attempts: c.attempts.map((a) => ({ ...a })) }));
+        }
+
+        // Select most urgent open call by default
+        const sorted = getFilteredAndSortedCalls();
+        state.selectedId = sorted.length ? sorted[0].id : null;
+        populateNewCallModalOptions();
+        renderAll();
+      }
+
+      /* =====================================================================
+       * 6. SLA Timing & Computed Metrics
+       * ===================================================================== */
+      function getSlaStats(call) {
+        const flaggedMs = Date.parse(call.flaggedAt);
+        const dueMs = Date.parse(call.slaDueAt);
+        const totalMs = Math.max(60000, dueMs - flaggedMs);
+
+        if (call.status === 'OPEN_SLA_ACTIVE') {
+          const nowMs = getSimulatedNowMs();
+          const remainingMs = dueMs - nowMs;
+          const elapsedMs = Math.max(0, nowMs - flaggedMs);
+          const breached = remainingMs <= 0;
+          const absSec = Math.floor(Math.abs(remainingMs) / 1000);
+          const mins = Math.floor(absSec / 60);
+          const secs = absSec % 60;
+          const pctUsed = Math.min(100, Math.max(4, Math.round((elapsedMs / totalMs) * 100)));
+          return {
+            isOpen: true,
+            breached,
+            remainingMs,
+            elapsedMinutes: Math.round(elapsedMs / 60000),
+            pctUsed,
+            ringTone: breached ? 'crit' : remainingMs < 300000 ? 'crit' : 'warn',
+            label: breached ? `BREACHED +${mins}m ${String(secs).padStart(2, '0')}s` : `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s left`,
+            shortLabel: breached ? `+${mins}m` : `${mins}:${String(secs).padStart(2, '0')}`
+          };
+        }
+
+        const notifiedMs = call.notifiedAt ? Date.parse(call.notifiedAt) : dueMs;
+        const durationMin = Math.max(1, Math.round((notifiedMs - flaggedMs) / 60000));
+        const isBreach = call.status === 'ESCALATED_BREACH' || notifiedMs > dueMs;
+        return {
+          isOpen: false,
+          breached: isBreach,
+          remainingMs: dueMs - notifiedMs,
+          elapsedMinutes: durationMin,
+          pctUsed: Math.min(100, Math.round((durationMin / 15) * 100)),
+          ringTone: isBreach ? 'warn' : 'ok',
+          label: isBreach ? `Resolved in ${durationMin}m (Breach +${Math.max(1, durationMin - 15)}m)` : `Closed in ${durationMin} min (On-Time)`,
+          shortLabel: isBreach ? `${durationMin}m T${call.escalationTier}` : `${durationMin}m`
+        };
+      }
+
+      function computeShiftMetrics() {
+        const openCalls = state.calls.filter((c) => c.status === 'OPEN_SLA_ACTIVE');
+        const completedOnTime = state.calls.filter((c) => c.status === 'COMPLETED_READBACK');
+        const escalatedBreaches = state.calls.filter((c) => c.status === 'ESCALATED_BREACH');
+
+        const closedDurations = completedOnTime.map((c) => getSlaStats(c).elapsedMinutes).sort((a, b) => a - b);
+        let medianMin = 0;
+        if (closedDurations.length) {
+          const mid = Math.floor(closedDurations.length / 2);
+          medianMin = closedDurations.length % 2 !== 0
+            ? closedDurations[mid]
+            : (closedDurations[mid - 1] + closedDurations[mid]) / 2;
+        }
+        const totalClosed = completedOnTime.length + escalatedBreaches.length;
+        const onTimePct = totalClosed ? Math.round((completedOnTime.length / totalClosed) * 100) : 100;
+
+        return {
+          openCount: openCalls.length,
+          openRefs: openCalls.map((c) => c.callLogRef).join(', ') || 'None pending',
+          completedCount: completedOnTime.length,
+          completedDetail: completedOnTime.map((c) => `${c.callLogRef} (${getSlaStats(c).elapsedMinutes}m)`).join(' · ') || 'None yet',
+          breachCount: escalatedBreaches.length,
+          breachDetail: escalatedBreaches.map((c) => `${c.callLogRef} (${getSlaStats(c).elapsedMinutes}m Tier ${c.escalationTier})`).join(' · ') || 'Zero breaches',
+          medianMin: medianMin.toFixed(1),
+          onTimePct
+        };
+      }
+
+      function getFilteredAndSortedCalls() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.calls.filter((c) => {
+          if (state.statusFilter !== 'ALL' && c.status !== state.statusFilter) return false;
+          if (state.tierFilter !== 'ALL' && String(c.escalationTier) !== String(state.tierFilter)) return false;
+          if (q) {
+            const hay = `${c.callLogRef} ${c.patientName} ${c.patientMrn} ${c.orderNumber} ${c.criticalValueSummary} ${c.orderingPractitionerName} ${c.recipientName}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.sortBy === 'RECENT') {
+            return Date.parse(b.flaggedAt) - Date.parse(a.flaggedAt);
+          }
+          const rank = { OPEN_SLA_ACTIVE: 0, ESCALATED_BREACH: 1, COMPLETED_READBACK: 2 };
+          const ra = rank[a.status] ?? 9;
+          const rb = rank[b.status] ?? 9;
+          if (ra !== rb) return ra - rb;
+          if (a.status === 'OPEN_SLA_ACTIVE') {
+            return Date.parse(a.slaDueAt) - Date.parse(b.slaDueAt);
+          }
+          return Date.parse(b.flaggedAt) - Date.parse(a.flaggedAt);
+        });
+        return list;
+      }
+
+      function resolvePatient(call) {
+        return state.patientsById[call.patientId] || state.patientsById[call.patientMrn] || {
+          mrn: call.patientMrn,
+          legalFirstName: (call.patientName || '').split(' ')[0] || '',
+          legalLastName: (call.patientName || '').split(' ').slice(1).join(' ') || '',
+          dateOfBirth: '1965-01-01',
+          administrativeSex: 'UNKNOWN',
+          codeStatus: 'FULL_CODE'
+        };
+      }
+
+      function resolveOrder(call) {
+        return state.ordersById[call.labOrderId] || state.ordersById[call.orderNumber] || {
+          id: call.labOrderId || call.orderNumber,
+          orderNumber: call.orderNumber,
+          priority: 'STAT',
+          icd10Codes: [],
+          clinicalHistoryNote: ''
+        };
+      }
+
+      function resolveResult(call) {
+        return state.resultsById[call.labResultId] || PREVIEW_RESULTS.find((r) => r.orderNumber === call.orderNumber && call.criticalValueSummary.toLowerCase().includes(r.testName.split(',')[0].toLowerCase())) || null;
+      }
+
+      function resolveCallerName(call) {
+        const emp = state.employeesById[call.callerUserId];
+        return emp ? emp.preferredName : 'Priya Nair, MLS(ASCP)';
+      }
+
+      /* =====================================================================
+       * 7. Renderers
+       * ===================================================================== */
+      function renderFlagTag(flag) {
+        if (flag === 'CRITICAL_HIGH') return `<span class="tag tag-crit">▲ HH! CRITICAL_HIGH</span>`;
+        if (flag === 'CRITICAL_LOW') return `<span class="tag tag-crit">▼ LL! CRITICAL_LOW</span>`;
+        if (flag === 'ABNORMAL_QUAL') return `<span class="tag tag-abn">◆ ABN REPORTABLE</span>`;
+        return `<span class="tag tag-warn">! CRITICAL</span>`;
+      }
+
+      function renderStatusTag(status) {
+        if (status === 'OPEN_SLA_ACTIVE') return `<span class="tag tag-crit">OPEN · SLA ACTIVE</span>`;
+        if (status === 'ESCALATED_BREACH') return `<span class="tag tag-warn">ESCALATED · BREACH</span>`;
+        return `<span class="tag tag-ok">✓ COMPLETED READ-BACK</span>`;
+      }
+
+      function renderSlaRingSvg(pctUsed, tone) {
+        const r = 7;
+        const c = 2 * Math.PI * r;
+        const offset = c * (1 - Math.min(100, Math.max(5, pctUsed)) / 100);
+        const color = tone === 'crit' ? '#dc2626' : tone === 'warn' ? '#d97706' : '#059669';
+        return `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="9" cy="9" r="${r}" fill="none" stroke="rgba(23,33,55,0.12)" stroke-width="2.2"></circle>
+          <circle cx="9" cy="9" r="${r}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"
+            stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 9 9)"></circle>
+        </svg>`;
+      }
+
+      function renderSlaStrip() {
+        const m = computeShiftMetrics();
+        const navBadge = document.getElementById('navPanicBadge');
+        if (navBadge) {
+          navBadge.textContent = String(m.openCount);
+          navBadge.className = `nav-badge ${m.openCount > 0 ? 'crit' : 'ok'}`;
+        }
+        const strip = document.getElementById('slaMetricStrip');
+        strip.innerHTML = `
+          <div class="sla-card urgent-border ${state.statusFilter === 'OPEN_SLA_ACTIVE' ? 'active-filter' : ''}" data-filter-status="OPEN_SLA_ACTIVE" role="button" tabindex="0">
+            <div class="sla-card-top">
+              <span class="sla-label">Active Open Panics</span>
+              ${m.openCount > 0 ? '<span class="pulse-dot" aria-hidden="true"></span>' : '<span class="tag tag-ok">CLEAR</span>'}
+            </div>
+            <div class="sla-value-row">
+              <span class="sla-value tabular ${m.openCount > 0 ? 'crit' : 'ok'}">${m.openCount}</span>
+              <span class="tag ${m.openCount > 0 ? 'tag-crit' : 'tag-ok'}">15-Min CLIA SLA</span>
+            </div>
+            <div class="sla-sub">${esc(m.openRefs)}</div>
+          </div>
+
+          <div class="sla-card ok-border ${state.statusFilter === 'COMPLETED_READBACK' ? 'active-filter' : ''}" data-filter-status="COMPLETED_READBACK" role="button" tabindex="0">
+            <div class="sla-card-top">
+              <span class="sla-label">Completed On-Time</span>
+              <span class="tag tag-ok">&lt;= 15m</span>
+            </div>
+            <div class="sla-value-row">
+              <span class="sla-value tabular ok">${m.completedCount}</span>
+              <span class="tag tag-neutral tabular">${m.onTimePct}% On-Time</span>
+            </div>
+            <div class="sla-sub">${esc(m.completedDetail)}</div>
+          </div>
+
+          <div class="sla-card warn-border ${state.statusFilter === 'ESCALATED_BREACH' ? 'active-filter' : ''}" data-filter-status="ESCALATED_BREACH" role="button" tabindex="0">
+            <div class="sla-card-top">
+              <span class="sla-label">Escalated SLA Breaches</span>
+              <span class="tag tag-warn">Tier 2/3</span>
+            </div>
+            <div class="sla-value-row">
+              <span class="sla-value tabular ${m.breachCount > 0 ? 'warn' : 'ok'}">${m.breachCount}</span>
+              <span class="tag tag-neutral">Home WorkItem</span>
+            </div>
+            <div class="sla-sub">${esc(m.breachDetail)}</div>
+          </div>
+
+          <div class="sla-card primary-border ${state.statusFilter === 'ALL' ? 'active-filter' : ''}" data-filter-status="ALL" role="button" tabindex="0">
+            <div class="sla-card-top">
+              <span class="sla-label">Median Read-Back Time</span>
+              <span class="tag tag-primary">Target &lt;= 15m</span>
+            </div>
+            <div class="sla-value-row">
+              <span class="sla-value tabular primary">${esc(m.medianMin)} min</span>
+              <svg width="74" height="22" viewBox="0 0 74 22" aria-label="Read-back response sparkline">
+                <polyline fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2,16 18,12 34,15 50,8 70,10"></polyline>
+                <circle cx="70" cy="10" r="3" fill="#059669"></circle>
+              </svg>
+            </div>
+            <div class="sla-sub">CLIA '88 §493.1291(g) Verbatim Audit Active</div>
+          </div>
+        `;
+
+        strip.querySelectorAll('[data-filter-status]').forEach((el) => {
+          const activate = () => {
+            state.statusFilter = el.getAttribute('data-filter-status');
+            ensureValidSelection();
+            renderAll();
+          };
+          el.addEventListener('click', activate);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activate();
+            }
+          });
+        });
+      }
+
+      function renderStatusTabs() {
+        const counts = {
+          ALL: state.calls.length,
+          OPEN_SLA_ACTIVE: state.calls.filter((c) => c.status === 'OPEN_SLA_ACTIVE').length,
+          ESCALATED_BREACH: state.calls.filter((c) => c.status === 'ESCALATED_BREACH').length,
+          COMPLETED_READBACK: state.calls.filter((c) => c.status === 'COMPLETED_READBACK').length
+        };
+        const defs = [
+          { key: 'ALL', label: 'All Panics' },
+          { key: 'OPEN_SLA_ACTIVE', label: 'Open SLA Active' },
+          { key: 'ESCALATED_BREACH', label: 'Escalated Breach' },
+          { key: 'COMPLETED_READBACK', label: 'Completed Read-Back' }
+        ];
+        const tabsEl = document.getElementById('statusTabs');
+        tabsEl.innerHTML = defs.map((d) => `
+          <button type="button" role="tab" aria-selected="${state.statusFilter === d.key}" class="tab-pill ${state.statusFilter === d.key ? 'active' : ''}" data-status-tab="${d.key}">
+            <span>${esc(d.label)}</span>
+            <span class="tab-count">${counts[d.key]}</span>
+          </button>
+        `).join('');
+
+        tabsEl.querySelectorAll('[data-status-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.statusFilter = btn.getAttribute('data-status-tab');
+            ensureValidSelection();
+            renderAll();
+          });
+        });
+      }
+
+      function renderActiveFilterTags() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const chipsEl = document.getElementById('activeFilterChips');
+        const chips = [];
+        if (state.statusFilter !== 'ALL') {
+          chips.push({ key: 'status', label: `Status: ${state.statusFilter}` });
+        }
+        if (state.tierFilter !== 'ALL') {
+          chips.push({ key: 'tier', label: `Escalation Tier: Tier ${state.tierFilter}` });
+        }
+        if (state.searchQuery.trim()) {
+          chips.push({ key: 'search', label: `Search: "${state.searchQuery.trim()}"` });
+        }
+        if (!chips.length) {
+          bar.classList.remove('visible');
+          chipsEl.innerHTML = '';
+          return;
+        }
+        bar.classList.add('visible');
+        chipsEl.innerHTML = chips.map((ch) => `
+          <span class="filter-chip">
+            <span>${esc(ch.label)}</span>
+            <button type="button" data-remove-filter="${ch.key}" aria-label="Remove ${esc(ch.label)}">&times;</button>
+          </span>
+        `).join('');
+
+        chipsEl.querySelectorAll('[data-remove-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-remove-filter');
+            if (k === 'status') state.statusFilter = 'ALL';
+            if (k === 'tier') {
+              state.tierFilter = 'ALL';
+              document.getElementById('tierFilterSelect').value = 'ALL';
+            }
+            if (k === 'search') {
+              state.searchQuery = '';
+              document.getElementById('searchInput').value = '';
+            }
+            ensureValidSelection();
+            renderAll();
+          });
+        });
+      }
+
+      function renderQueueList() {
+        const filtered = getFilteredAndSortedCalls();
+        const openCount = state.calls.filter((c) => c.status === 'OPEN_SLA_ACTIVE').length;
+        document.getElementById('queueCountTag').textContent = String(filtered.length);
+        const pulseDot = document.getElementById('queuePulseDot');
+        if (pulseDot) pulseDot.style.display = openCount > 0 ? 'inline-block' : 'none';
+
+        const listEl = document.getElementById('queueList');
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div style="padding:28px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px;">
+              <div style="font-size:13.5px;font-weight:700;color:var(--ink);">No critical call logs match current filters</div>
+              <div style="font-size:12.5px;">Clear active search or status filters to inspect all CLIA panic records.</div>
+              <button type="button" class="btn btn-sm" id="btnQueueResetFilters">Reset Filters</button>
+            </div>
+          `;
+          const resetBtn = document.getElementById('btnQueueResetFilters');
+          if (resetBtn) resetBtn.addEventListener('click', clearAllFilters);
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((call) => {
+          const sla = getSlaStats(call);
+          const statusCls = call.status === 'OPEN_SLA_ACTIVE' ? 'status-open' : call.status === 'ESCALATED_BREACH' ? 'status-breach' : 'status-done';
+          const selectedCls = call.id === state.selectedId ? 'selected' : '';
+          const wiChip = call.status === 'OPEN_SLA_ACTIVE'
+            ? `<span class="wi-chip active">${esc(call.workItemRef || 'WI')} Active · Tier ${call.escalationTier}</span>`
+            : call.status === 'ESCALATED_BREACH'
+              ? `<span class="wi-chip escalated">Tier ${call.escalationTier} Escalated · Closed</span>`
+              : `<span class="wi-chip closed">CLIA Loop Closed</span>`;
+
+          return `
+            <button type="button" role="option" aria-selected="${call.id === state.selectedId}" class="queue-card ${statusCls} ${selectedCls}" data-select-call="${esc(call.id)}">
+              <div class="q-row-top">
+                <div class="q-ref-wrap">
+                  <span class="q-ref tabular">${esc(call.callLogRef)}</span>
+                  <span class="tag tag-neutral tabular">${esc(call.orderNumber)}</span>
+                </div>
+                <span class="sla-ring-pill ${sla.ringTone}" data-sla-pill="${esc(call.id)}">
+                  ${renderSlaRingSvg(sla.pctUsed, sla.ringTone)}
+                  <span>${esc(sla.shortLabel)}</span>
+                </span>
+              </div>
+              <div class="q-headline">
+                <span class="q-value-title">${esc(call.headlineAnalyte)} · <span class="tabular">${esc(call.headlineValue)}</span></span>
+                ${renderFlagTag(call.wcagFlag)}
+              </div>
+              <div class="q-patient">
+                <strong>${esc(call.patientName)}</strong>
+                <span>·</span>
+                <span class="tabular">${esc(call.patientMrn)}</span>
+                <span>·</span>
+                <span>${esc(call.orderingPractitionerName)}</span>
+              </div>
+              <div class="q-meta-foot">
+                ${wiChip}
+                ${call.qcHoldWarning ? '<span class="tag tag-warn">QC 1_3s Hold</span>' : `<span style="font-size:11px;color:var(--muted);" class="tabular">${esc(formatShortStamp(call.flaggedAt))}</span>`}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-select-call]').forEach((card) => {
+          card.addEventListener('click', () => {
+            state.selectedId = card.getAttribute('data-select-call');
+            renderQueueList();
+            renderDetailCanvas();
+          });
+        });
+      }
+
+      function renderPanicScaleSvg(scale) {
+        if (!scale) return '';
+        const span = Math.max(0.1, scale.max - scale.min);
+        const pct = (v) => Math.max(0, Math.min(100, ((v - scale.min) / span) * 100));
+        const pCritLow = pct(scale.critLow);
+        const pLow = pct(scale.low);
+        const pHigh = pct(scale.high);
+        const pCritHigh = pct(scale.critHigh);
+        const pVal = pct(scale.val);
+
+        return `
+          <div class="range-viz-wrap">
+            <div class="range-viz-head">
+              <span>Physiological Reference &amp; Panic Cutoffs (${esc(scale.unit)})</span>
+              <span class="tabular" style="color:var(--crit);">Measured: ${esc(scale.val)} ${esc(scale.unit)}</span>
+            </div>
+            <svg width="100%" height="44" viewBox="0 0 500 44" role="img" aria-label="Panic range scale showing measured value ${esc(scale.val)} ${esc(scale.unit)}">
+              <!-- Critical Low Zone -->
+              <rect x="0" y="14" width="${(pCritLow * 5).toFixed(1)}" height="10" rx="4" fill="#fecaca"></rect>
+              <!-- Low Zone -->
+              <rect x="${(pCritLow * 5).toFixed(1)}" y="14" width="${Math.max(0, (pLow - pCritLow) * 5).toFixed(1)}" height="10" fill="#bfdbfe"></rect>
+              <!-- Normal Zone -->
+              <rect x="${(pLow * 5).toFixed(1)}" y="14" width="${Math.max(4, (pHigh - pLow) * 5).toFixed(1)}" height="10" fill="#a7f3d0"></rect>
+              <!-- High Zone -->
+              <rect x="${(pHigh * 5).toFixed(1)}" y="14" width="${Math.max(0, (pCritHigh - pHigh) * 5).toFixed(1)}" height="10" fill="#fde68a"></rect>
+              <!-- Critical High Zone -->
+              <rect x="${(pCritHigh * 5).toFixed(1)}" y="14" width="${Math.max(4, (100 - pCritHigh) * 5).toFixed(1)}" height="10" rx="4" fill="#fca5a5"></rect>
+
+              <!-- Threshold Ticks -->
+              <line x1="${(pLow * 5).toFixed(1)}" y1="10" x2="${(pLow * 5).toFixed(1)}" y2="28" stroke="#059669" stroke-width="1.5"></line>
+              <line x1="${(pHigh * 5).toFixed(1)}" y1="10" x2="${(pHigh * 5).toFixed(1)}" y2="28" stroke="#059669" stroke-width="1.5"></line>
+              <line x1="${(pCritHigh * 5).toFixed(1)}" y1="8" x2="${(pCritHigh * 5).toFixed(1)}" y2="30" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="2,2"></line>
+
+              <!-- Patient Measured Marker -->
+              <circle cx="${(pVal * 5).toFixed(1)}" cy="19" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2"></circle>
+
+              <!-- Axis Labels -->
+              <text x="${(pLow * 5).toFixed(1)}" y="41" text-anchor="middle" font-size="10" fill="#059669" font-weight="600">${esc(scale.low)}</text>
+              <text x="${(pHigh * 5).toFixed(1)}" y="41" text-anchor="middle" font-size="10" fill="#059669" font-weight="600">${esc(scale.high)}</text>
+              <text x="${Math.min(480, Math.max(20, pCritHigh * 5)).toFixed(1)}" y="41" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="700">Panic ${esc(scale.critHigh)}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderDetailCanvas() {
+        const canvas = document.getElementById('detailCanvas');
+        const filtered = getFilteredAndSortedCalls();
+        const openCount = state.calls.filter((c) => c.status === 'OPEN_SLA_ACTIVE').length;
+
+        // Special CLIA Compliance Shield when OPEN_SLA_ACTIVE hits 0
+        if (state.statusFilter === 'OPEN_SLA_ACTIVE' && openCount === 0) {
+          canvas.innerHTML = `
+            <div class="shield-empty">
+              <div class="shield-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+              </div>
+              <h2>Zero Active Panic Values Pending — 100% Current Shift Read-Back Loop Closed</h2>
+              <p>All critical laboratory values for this shift have documented licensed clinician verbatim read-back attestation per CLIA '88 §493.1291(g).</p>
+              <button type="button" class="btn btn-primary" id="btnShieldShowAll" style="color:#ffffff !important;">Inspect Completed Read-Back Audit Ledger</button>
+            </div>
+          `;
+          document.getElementById('btnShieldShowAll').addEventListener('click', () => {
+            state.statusFilter = 'ALL';
+            ensureValidSelection();
+            renderAll();
+          });
+          return;
+        }
+
+        const call = filtered.find((c) => c.id === state.selectedId) || filtered[0];
+        if (!call) {
+          canvas.innerHTML = `
+            <div class="panel-card" style="text-align:center;padding:40px 24px;">
+              <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink);">Select a Critical Read-Back Case</h3>
+              <p style="margin:0;color:var(--muted);font-size:13px;">Choose a record from the urgency queue on the left or reset your active filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        state.selectedId = call.id;
+        const patient = resolvePatient(call);
+        const order = resolveOrder(call);
+        const result = resolveResult(call);
+        const sla = getSlaStats(call);
+        const draft = getFormDraft(call);
+
+        const fillBarColor = sla.ringTone === 'crit' ? '#ef4444' : sla.ringTone === 'warn' ? '#f59e0b' : '#10b981';
+        const isOpen = call.status === 'OPEN_SLA_ACTIVE';
+        const isFormValid = draft.recipientName.trim().length > 0 && draft.readBackConfirmedVerbatim === true && Boolean(draft.recipientCredential);
+
+        const tiers = [
+          { tier: 1, window: '0–10 min', role: 'Ordering Clinician', name: call.orderingPractitionerName || 'Dr. Nathan Brooks, MD', cred: 'MD', phone: call.recipientPhone || '+16175550192' },
+          { tier: 2, window: '10–15 min', role: 'On-Call Hospitalist', name: 'Dr. David Patel, DO', cred: 'DO', phone: '+16175550177' },
+          { tier: 3, window: '>15 min Breach', role: 'CLIA Lab Medical Director', name: 'Dr. Evelyn Vance, MD, FCAP', cred: 'MD', phone: '+16175550101' }
+        ];
+
+        const nextTier = Math.min(3, (call.escalationTier || 1) + 1);
+
+        canvas.innerHTML = `
+          <!-- A. Patient Two-Identifier Safety Hero (#252840) -->
+          <article class="hero-case" aria-label="Patient Two-Identifier Safety Header">
+            <div class="hero-top">
+              <div>
+                <div class="hero-ref-row">
+                  <span class="hero-code tabular">${esc(call.callLogRef)}</span>
+                  ${renderStatusTag(call.status)}
+                  ${call.workItemRef ? `<span class="hero-code">Home WorkItem: ${esc(call.workItemRef)}</span>` : ''}
+                </div>
+                <div style="margin-top:8px;font-size:18px;font-weight:700;letter-spacing:-0.3px;">
+                  ${esc(call.patientName)} <span style="font-weight:500;color:#cbd5e1;font-size:14px;">· Two-Identifier Verification Required</span>
+                </div>
+              </div>
+              <div class="hero-sla-box">
+                <div>
+                  <div class="hero-sla-digits tabular ${sla.ringTone}" id="heroSlaDigits">${esc(sla.label)}</div>
+                  <div class="hero-sla-meta tabular">Flagged ${esc(formatClockTime(call.flaggedAt))} · Due ${esc(formatClockTime(call.slaDueAt))}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-ghost-dark" id="btnOpenScriptQuick" style="color:#ffffff !important;">
+                  <span>Call Script</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sla-progress-track" aria-label="15-minute SLA elapsed meter">
+              <div class="sla-progress-fill" id="heroSlaBar" style="width:${sla.pctUsed}%;background:${fillBarColor};"></div>
+            </div>
+
+            <div class="ppid-grid">
+              <div class="ppid-cell">
+                <div class="ppid-label">Legal Name</div>
+                <div class="ppid-val">${esc(call.patientName)}</div>
+              </div>
+              <div class="ppid-cell">
+                <div class="ppid-label">MRN (ID #1)</div>
+                <div class="ppid-val tabular">${esc(call.patientMrn)}</div>
+              </div>
+              <div class="ppid-cell">
+                <div class="ppid-label">DOB / Sex (ID #2)</div>
+                <div class="ppid-val tabular">${esc(patient.dateOfBirth)} (${esc(computeAgeYears(patient.dateOfBirth))} · ${esc(patient.administrativeSex)})</div>
+              </div>
+              <div class="ppid-cell">
+                <div class="ppid-label">Code Status</div>
+                <div class="ppid-val" style="color:${patient.codeStatus === 'DNR' ? '#fcd34d' : '#6ee7b7'};">${esc(patient.codeStatus || 'FULL_CODE')}</div>
+              </div>
+              <div class="ppid-cell">
+                <div class="ppid-label">Requisition Order</div>
+                <div class="ppid-val">
+                  <a href="#/lab-order-detail/${encodeURIComponent(order.id || call.labOrderId)}" class="order-link-dark tabular" data-open-order="${esc(order.id || call.labOrderId)}">
+                    <span>${esc(call.orderNumber)}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- B. Critical Result & Pre-Analytical Verification Callout -->
+          <article class="panel-card" aria-label="Critical Value and Pre-Analytical Verification">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Critical Value &amp; Pre-Analytical Verification</h2>
+                <p class="panel-sub">Verify hemolysis clearance, specimen integrity, and historical delta before clinician verbal read-back.</p>
+              </div>
+              ${renderFlagTag(call.wcagFlag)}
+            </div>
+
+            <div class="crit-callout-grid">
+              <div class="crit-value-box ${call.wcagFlag === 'ABNORMAL_QUAL' ? 'qual' : ''}">
+                <div class="crit-analyte-name">
+                  <span>${esc(result ? result.testName : call.headlineAnalyte)}</span>
+                  <span class="tag tag-neutral tabular">${esc(result ? result.resultRef : call.callLogRef)}</span>
+                </div>
+                <div class="crit-big-num tabular">${esc(call.headlineValue)}</div>
+                <div class="crit-summary-note">${esc(call.criticalValueSummary)}</div>
+              </div>
+
+              <div class="preanalytical-grid">
+                <div class="meta-tile">
+                  <div class="meta-tile-label">Reference Interval</div>
+                  <div class="meta-tile-val tabular">${esc(result ? result.referenceRangeText : 'See Panic Summary')}</div>
+                </div>
+                <div class="meta-tile">
+                  <div class="meta-tile-label">72h Historical Delta</div>
+                  <div class="meta-tile-val tabular" style="color:${result && result.deltaFlagTriggered ? 'var(--delta)' : 'var(--ink)'};">
+                    ${result && result.deltaFlagTriggered ? 'Δ ' : ''}${esc(result ? result.priorValueText : 'No prior result')}
+                  </div>
+                </div>
+                <div class="meta-tile">
+                  <div class="meta-tile-label">Specimen &amp; Draw Site</div>
+                  <div class="meta-tile-val">${esc(result ? `${result.accessionBarcode} · ${result.specimenDetail}` : 'Verified Primary Specimen')}</div>
+                </div>
+                <div class="meta-tile">
+                  <div class="meta-tile-label">Pre-Analytical Check</div>
+                  <div class="meta-tile-val" style="color:${call.qcHoldWarning ? '#b45309' : 'var(--ok)'};">
+                    ${esc(result ? result.hemolysisStatus : 'Hemolysis Index 0 — Clear')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            ${result && result.scale ? renderPanicScaleSvg(result.scale) : ''}
+
+            ${call.qcHoldWarning ? `
+              <div class="qc-hold-banner" role="alert">
+                <div class="qc-hold-left">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  <div class="qc-hold-text">
+                    <strong>Westgard 1_3s QC Confirmation Pending (${esc(result && result.qcLockoutRef ? result.qcLockoutRef : 'QC-2026-703')}):</strong>
+                    Communicate as a <em>preliminary critical alert</em> only; final quantitative release remains hard-blocked until fresh IN_CONTROL QC passes and repeat aliquot analysis completes.
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnOpenQcWestgard">Inspect Westgard QC &rarr;</button>
+              </div>
+            ` : ''}
+          </article>
+
+          <!-- C. Clinician Direct Dialer & Home WorkItem Escalation Ladder -->
+          <article class="panel-card" aria-label="Clinician Direct Dialer and Escalation Chain">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Clinician Direct Dialer &amp; Escalation Chain</h2>
+                <p class="panel-sub">Click any tier to load callback coordinates into the dialer, log outbound attempts, or escalate via Home WorkItem.</p>
+              </div>
+              <span class="tag ${call.escalationTier >= 2 ? 'tag-warn' : 'tag-primary'}">Active Tier ${call.escalationTier} of 3</span>
+            </div>
+
+            <div class="ladder" role="group" aria-label="Clinician escalation ladder">
+              ${tiers.map((t) => {
+                const isActive = call.escalationTier === t.tier;
+                const cls = isActive ? (t.tier >= 2 ? 'breached-tier' : 'active-tier') : '';
+                return `
+                  <button type="button" class="ladder-step ${cls}" data-pick-tier="${t.tier}" data-tier-name="${esc(t.name)}" data-tier-cred="${esc(t.cred)}" data-tier-phone="${esc(t.phone)}">
+                    <div class="ladder-tier-label">
+                      <span>Tier ${t.tier} · ${esc(t.window)}</span>
+                      ${isActive ? '<span class="tag tag-primary">Current</span>' : ''}
+                    </div>
+                    <div class="ladder-name">${esc(t.name)}</div>
+                    <div class="ladder-role">${esc(t.role)}</div>
+                    <div class="ladder-phone tabular">${esc(formatPhonePretty(t.phone))}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="dialer-box">
+              <div class="dialer-field">
+                <label for="clinicianPhoneInput">Clinician Callback Number (&lt;rapider-phone-input&gt;)</label>
+                <rapider-phone-input id="clinicianPhoneInput" default-country="US"></rapider-phone-input>
+              </div>
+              <div class="dialer-actions">
+                <button type="button" class="btn" id="btnLogDialAttempt">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <span>Log Dial Attempt</span>
+                </button>
+                ${isOpen && call.escalationTier < 3 ? `
+                  <button type="button" class="btn btn-danger" id="btnOpenEscalateModal" style="color:#ffffff !important;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Escalate to Tier ${nextTier} Home WorkItem</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="attempt-log" aria-label="Call attempt and audit timeline">
+              ${(call.attempts || []).map((a) => {
+                const dotColor = a.type === 'CLOSED' ? '#059669' : a.type === 'ESCALATE' ? '#dc2626' : a.type === 'DIAL' ? '#6854df' : '#64748b';
+                return `
+                  <div class="attempt-item">
+                    <div class="attempt-left">
+                      <span class="attempt-dot" style="background:${dotColor};"></span>
+                      <span>${esc(a.text)}</span>
+                    </div>
+                    <span class="attempt-time tabular">${esc(formatShortStamp(a.at))}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </article>
+
+          <!-- D. CLIA Verbatim Read-Back Attestation Form (or Closed-Loop Audit Certificate) -->
+          <article class="panel-card" aria-label="CLIA Verbatim Read-Back Attestation">
+            ${isOpen ? `
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">CLIA Verbatim Read-Back Attestation</h2>
+                  <p class="panel-sub">Guarded command <code>hlt.lab.recordCriticalReadBack</code> requires licensed recipient name, credential, and verbatim confirmation.</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnOpenReadbackModal">Open Confirmation Modal</button>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="recipientNameInput">
+                    <span>Receiving Licensed Clinician Full Name *</span>
+                    <button type="button" class="quick-fill-link" id="btnQuickFillClinician">Fill ${esc(call.orderingPractitionerName.split(',')[0])}</button>
+                  </label>
+                  <input type="text" id="recipientNameInput" class="text-input" placeholder="e.g., Dr. Nathan Brooks" value="${esc(draft.recipientName)}" autocomplete="off">
+                </div>
+
+                <div class="field-group">
+                  <label>Licensed Credential *</label>
+                  <div class="cred-segmented" role="group" aria-label="Recipient credential">
+                    ${['MD', 'DO', 'NP', 'PA', 'RN'].map((cred) => `
+                      <button type="button" class="cred-btn ${draft.recipientCredential === cred ? 'active' : ''}" data-cred-pick="${cred}">${cred}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:12px;">
+                <label for="readbackNoteInput">Clinical Read-Back &amp; Action Notes (Optional)</label>
+                <input type="text" id="readbackNoteInput" class="text-input" placeholder="e.g., Clinician acknowledged peaked T-waves; calcium gluconate & insulin/D50 ordered." value="${esc(draft.readBackNote)}">
+              </div>
+
+              <label class="verbatim-check-box ${draft.readBackConfirmedVerbatim ? 'checked' : ''}" for="chkReadBackVerbatim" id="verbatimCheckLabel">
+                <input type="checkbox" id="chkReadBackVerbatim" ${draft.readBackConfirmedVerbatim ? 'checked' : ''}>
+                <div>
+                  <div class="verbatim-text">I confirm the receiving licensed clinician read back the patient's two identifiers (${esc(call.patientName)}, ${esc(call.patientMrn)}), test name, exact value (${esc(call.headlineValue)}), and units verbatim.</div>
+                  <div class="verbatim-sub">Mandatory CLIA '88 §493.1291(g) attestation · Caller: ${esc(resolveCallerName(call))} · Closes Home WorkItem ${esc(call.workItemRef || 'WI')}</div>
+                </div>
+              </label>
+
+              <div class="attest-footer">
+                <div class="validation-hint ${isFormValid ? 'ready' : ''}" id="attestValidationHint">
+                  ${isFormValid
+                    ? '✓ Ready for CLIA tamper-evident read-back closure'
+                    : !draft.recipientName.trim()
+                      ? 'Required: Enter receiving clinician name and confirm verbatim read-back'
+                      : 'Required: Check the verbatim read-back attestation box to unlock closure'}
+                </div>
+                <button type="button" class="btn btn-primary" id="btnConfirmReadbackInline" style="color:#ffffff !important;" ${isFormValid ? '' : 'disabled'}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>Confirm Verbatim Read-Back &amp; Close SLA</span>
+                </button>
+              </div>
+            ` : `
+              <div class="closed-cert ${call.status === 'ESCALATED_BREACH' ? 'breach' : ''}">
+                <div class="cert-head">
+                  <div class="cert-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                    <span>CLIA '88 Closed-Loop Verbatim Read-Back Certificate</span>
+                  </div>
+                  <span class="tag ${call.status === 'ESCALATED_BREACH' ? 'tag-warn' : 'tag-ok'} tabular">${esc(sla.label)}</span>
+                </div>
+
+                <div class="cert-grid">
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Receiving Clinician</div>
+                    <div class="meta-tile-val">${esc(call.recipientName)}, ${esc(call.recipientCredential)}</div>
+                  </div>
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Verified Callback Phone</div>
+                    <div class="meta-tile-val tabular">${esc(formatPhonePretty(call.recipientPhone))}</div>
+                  </div>
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Verbatim Read-Back</div>
+                    <div class="meta-tile-val" style="color:var(--ok);">✓ Confirmed Verbatim</div>
+                  </div>
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Notified Timestamp</div>
+                    <div class="meta-tile-val tabular">${esc(formatShortStamp(call.notifiedAt))}</div>
+                  </div>
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Escalation Tier</div>
+                    <div class="meta-tile-val">Tier ${call.escalationTier} · Rev v${call.version || 2}</div>
+                  </div>
+                  <div class="cert-kv">
+                    <div class="meta-tile-label">Calling Technologist</div>
+                    <div class="meta-tile-val">${esc(resolveCallerName(call))}</div>
+                  </div>
+                </div>
+
+                ${call.readBackNote ? `
+                  <div style="font-size:12.5px;color:var(--ink);background:rgba(255,255,255,0.8);border-radius:8px;padding:10px 12px;border:1px solid rgba(23,33,55,0.08);">
+                    <strong>Clinical Documentation:</strong> ${esc(call.readBackNote)}
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </article>
+        `;
+
+        // Bind <rapider-phone-input> value
+        const phoneEl = document.getElementById('clinicianPhoneInput');
+        if (phoneEl) {
+          phoneEl.value = call.recipientPhone || '+16175550192';
+          phoneEl.addEventListener('change', () => {
+            call.recipientPhone = phoneEl.value || call.recipientPhone;
+          });
+        }
+
+        // Bind Order Link (host-safe path routing)
+        canvas.querySelectorAll('[data-open-order]').forEach((a) => {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToRoute('lab-order-detail', a.getAttribute('data-open-order'));
+          });
+        });
+
+        // Bind Westgard QC Link
+        const qcBtn = document.getElementById('btnOpenQcWestgard');
+        if (qcBtn) {
+          qcBtn.addEventListener('click', () => navigateToRoute('qc-westgard'));
+        }
+
+        // Bind Quick Script Drawer button
+        const scriptBtn = document.getElementById('btnOpenScriptQuick');
+        if (scriptBtn) {
+          scriptBtn.addEventListener('click', openAiDrawer);
+        }
+
+        // Bind Escalation Tier Picker
+        canvas.querySelectorAll('[data-pick-tier]').forEach((step) => {
+          step.addEventListener('click', () => {
+            const name = step.getAttribute('data-tier-name');
+            const cred = step.getAttribute('data-tier-cred');
+            const phone = step.getAttribute('data-tier-phone');
+            if (phoneEl) phoneEl.value = phone;
+            call.recipientPhone = phone;
+            if (isOpen) {
+              draft.recipientName = name.split(',')[0].trim();
+              draft.recipientCredential = cred;
+              const nameInp = document.getElementById('recipientNameInput');
+              if (nameInp) nameInp.value = draft.recipientName;
+              canvas.querySelectorAll('[data-cred-pick]').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-cred-pick') === cred);
+              });
+              syncInlineAttestValidation(call);
+            }
+            toast(`Dialer loaded with ${name} (${formatPhonePretty(phone)})`, 'info');
+          });
+        });
+
+        // Bind Log Dial Attempt
+        const dialBtn = document.getElementById('btnLogDialAttempt');
+        if (dialBtn) {
+          dialBtn.addEventListener('click', () => {
+            const dialed = phoneEl ? (phoneEl.value || call.recipientPhone) : call.recipientPhone;
+            call.recipientPhone = dialed;
+            const nowIso = new Date(getSimulatedNowMs()).toISOString();
+            call.attempts = call.attempts || [];
+            call.attempts.push({
+              at: nowIso,
+              type: 'DIAL',
+              text: `${resolveCallerName(call)} dialed ${formatPhonePretty(dialed)} (Tier ${call.escalationTier}) — outbound attempt logged.`
+            });
+            renderDetailCanvas();
+            toast(`Outbound dial attempt logged to ${formatPhonePretty(dialed)}`, 'info');
+          });
+        }
+
+        // Bind Escalate Modal trigger
+        const escBtn = document.getElementById('btnOpenEscalateModal');
+        if (escBtn) {
+          escBtn.addEventListener('click', () => openEscalateModal(call));
+        }
+
+        // Bind Inline Attestation Form
+        if (isOpen) {
+          const nameInp = document.getElementById('recipientNameInput');
+          const noteInp = document.getElementById('readbackNoteInput');
+          const chk = document.getElementById('chkReadBackVerbatim');
+          const quickFill = document.getElementById('btnQuickFillClinician');
+          const openModalBtn = document.getElementById('btnOpenReadbackModal');
+          const confirmBtn = document.getElementById('btnConfirmReadbackInline');
+
+          if (nameInp) {
+            nameInp.addEventListener('input', () => {
+              draft.recipientName = nameInp.value;
+              syncInlineAttestValidation(call);
+            });
+          }
+          if (noteInp) {
+            noteInp.addEventListener('input', () => {
+              draft.readBackNote = noteInp.value;
+            });
+          }
+          if (quickFill) {
+            quickFill.addEventListener('click', () => {
+              draft.recipientName = (call.orderingPractitionerName || 'Dr. Nathan Brooks').split(',')[0].trim();
+              if (nameInp) nameInp.value = draft.recipientName;
+              syncInlineAttestValidation(call);
+            });
+          }
+          canvas.querySelectorAll('[data-cred-pick]').forEach((b) => {
+            b.addEventListener('click', () => {
+              draft.recipientCredential = b.getAttribute('data-cred-pick');
+              canvas.querySelectorAll('[data-cred-pick]').forEach((x) => x.classList.toggle('active', x === b));
+              syncInlineAttestValidation(call);
+            });
+          });
+          if (chk) {
+            chk.addEventListener('change', () => {
+              draft.readBackConfirmedVerbatim = chk.checked;
+              const lbl = document.getElementById('verbatimCheckLabel');
+              if (lbl) lbl.classList.toggle('checked', chk.checked);
+              syncInlineAttestValidation(call);
+            });
+          }
+          if (openModalBtn) {
+            openModalBtn.addEventListener('click', () => openReadbackModal(call));
+          }
+          if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => executeReadbackClosure(call, confirmBtn));
+          }
+        }
+      }
+
+      function syncInlineAttestValidation(call) {
+        const draft = getFormDraft(call);
+        const valid = draft.recipientName.trim().length > 0 && draft.readBackConfirmedVerbatim === true && Boolean(draft.recipientCredential);
+        const btn = document.getElementById('btnConfirmReadbackInline');
+        const hint = document.getElementById('attestValidationHint');
+        if (btn) btn.disabled = !valid;
+        if (hint) {
+          hint.classList.toggle('ready', valid);
+          hint.textContent = valid
+            ? '✓ Ready for CLIA tamper-evident read-back closure'
+            : !draft.recipientName.trim()
+              ? 'Required: Enter receiving clinician name and confirm verbatim read-back'
+              : 'Required: Check the verbatim read-back attestation box to unlock closure';
+        }
+      }
+
+      /* =====================================================================
+       * 8. Guarded Mutations (Record Read-Back, Escalate Tier, Flag New Call)
+       * ===================================================================== */
+      async function executeReadbackClosure(call, triggerBtn) {
+        const draft = getFormDraft(call);
+        if (!draft.recipientName.trim() || !draft.readBackConfirmedVerbatim) {
+          toast('CLIA Guard: Recipient name and verbatim read-back checkbox are mandatory.', 'warn');
+          return;
+        }
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = 'Recording CLIA Attestation...';
+        }
+        try {
+          const nowMs = getSimulatedNowMs();
+          const nowIso = new Date(nowMs).toISOString();
+          const breached = nowMs > Date.parse(call.slaDueAt);
+          const nextStatus = breached ? 'ESCALATED_BREACH' : 'COMPLETED_READBACK';
+          const nextVersion = (call.version || 1) + 1;
+
+          const patch = {
+            recipientName: draft.recipientName.trim(),
+            recipientCredential: draft.recipientCredential || 'MD',
+            recipientPhone: call.recipientPhone,
+            readBackConfirmedVerbatim: true,
+            notifiedAt: nowIso,
+            status: nextStatus,
+            version: nextVersion
+          };
+
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function' && state.liveMode) {
+            await window.rapiderApi.updateById('HltLabCriticalCallLog', call.id, patch);
+            clearSwrCache();
+          }
+
+          Object.assign(call, patch, {
+            readBackNote: draft.readBackNote.trim(),
+            workItemRef: null
+          });
+          const elapsedMin = getSlaStats(call).elapsedMinutes;
+          call.attempts = call.attempts || [];
+          call.attempts.push({
+            at: nowIso,
+            type: 'CLOSED',
+            text: `Verbatim read-back confirmed by ${call.recipientName}, ${call.recipientCredential} (${formatPhonePretty(call.recipientPhone)}) in ${elapsedMin} min. CLIA loop & Home WorkItem closed.`
+          });
+
+          closeModal('readbackModal');
+          renderAll();
+          toast(`${call.callLogRef} closed in ${elapsedMin} min — Verbatim read-back attested by ${call.recipientName}, ${call.recipientCredential}.`, 'ok');
+        } catch (err) {
+          toast(`Failed to record read-back: ${err && err.message ? err.message : 'Unexpected error'}`, 'crit');
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.innerHTML = origHtml;
+            triggerBtn.disabled = false;
+          }
+        }
+      }
+
+      function openReadbackModal(call) {
+        const draft = getFormDraft(call);
+        const body = document.getElementById('readbackModalBody');
+        const confirmBtn = document.getElementById('btnModalConfirmReadback');
+        body.innerHTML = `
+          <div style="background:var(--crit-soft);border:1px solid var(--crit-border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--crit);text-transform:uppercase;">Patient Two-Identifier &amp; Panic Summary</div>
+            <div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:3px;">${esc(call.patientName)} (${esc(call.patientMrn)}) · ${esc(call.headlineAnalyte)}: ${esc(call.headlineValue)}</div>
+            <div style="font-size:12px;color:#475569;margin-top:2px;">${esc(call.criticalValueSummary)}</div>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:0;">
+            <div class="field-group">
+              <label for="modalRecipientName">Receiving Clinician Name *</label>
+              <input type="text" id="modalRecipientName" class="text-input" value="${esc(draft.recipientName)}" placeholder="e.g., Dr. Nathan Brooks">
+            </div>
+            <div class="field-group">
+              <label for="modalRecipientCred">Credential *</label>
+              <select id="modalRecipientCred" class="select-input">
+                ${['MD', 'DO', 'NP', 'PA', 'RN'].map((c) => `<option value="${c}" ${draft.recipientCredential === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <label class="verbatim-check-box ${draft.readBackConfirmedVerbatim ? 'checked' : ''}" for="modalChkVerbatim" id="modalVerbatimLbl" style="margin-bottom:0;">
+            <input type="checkbox" id="modalChkVerbatim" ${draft.readBackConfirmedVerbatim ? 'checked' : ''}>
+            <div class="verbatim-text">I confirm the receiving licensed clinician read back the patient's two identifiers, test name, exact critical value (${esc(call.headlineValue)}), and units verbatim.</div>
+          </label>
+        `;
+
+        const mName = document.getElementById('modalRecipientName');
+        const mCred = document.getElementById('modalRecipientCred');
+        const mChk = document.getElementById('modalChkVerbatim');
+
+        const syncModal = () => {
+          draft.recipientName = mName.value;
+          draft.recipientCredential = mCred.value;
+          draft.readBackConfirmedVerbatim = mChk.checked;
+          document.getElementById('modalVerbatimLbl').classList.toggle('checked', mChk.checked);
+          confirmBtn.disabled = !(draft.recipientName.trim() && draft.readBackConfirmedVerbatim);
+        };
+        mName.addEventListener('input', syncModal);
+        mCred.addEventListener('change', syncModal);
+        mChk.addEventListener('change', syncModal);
+        syncModal();
+
+        confirmBtn.onclick = () => executeReadbackClosure(call, confirmBtn);
+        document.getElementById('readbackModal').classList.add('open');
+      }
+
+      function openEscalateModal(call) {
+        const nextTier = Math.min(3, (call.escalationTier || 1) + 1);
+        const target = nextTier === 2
+          ? { name: 'Dr. David Patel, DO', role: 'On-Call Hospitalist', phone: '+16175550177' }
+          : { name: 'Dr. Evelyn Vance, MD, FCAP', role: 'CLIA Laboratory Medical Director', phone: '+16175550101' };
+
+        const body = document.getElementById('escalateModalBody');
+        body.innerHTML = `
+          <div style="background:var(--warn-soft);border:1px solid var(--warn-border);border-radius:10px;padding:12px 14px;font-size:13px;color:#78350f;">
+            <strong>Workflow Trigger:</strong> <code>labCriticalPanicReadBackEscalationWorkflow</code><br>
+            Escalating <strong>${esc(call.callLogRef)}</strong> (${esc(call.patientName)}) from Tier ${call.escalationTier} to <strong>Tier ${nextTier}: ${esc(target.name)}</strong> (${esc(target.role)}, ${esc(formatPhonePretty(target.phone))}) via urgent Rapider Home WorkItem &amp; pager alert.
+          </div>
+          <div class="field-group">
+            <label for="escReasonSelect">CLIA Escalation Reason</label>
+            <select id="escReasonSelect" class="select-input">
+              <option value="No Answer After 2 Direct Dial Attempts">No Answer After 2 Direct Dial Attempts</option>
+              <option value="Voicemail Only — Unacceptable for Critical Panic Value">Voicemail Only — Unacceptable for Critical Panic Value</option>
+              <option value="Ordering Clinician In Procedure / Unavailable">Ordering Clinician In Procedure / Unavailable</option>
+              <option value="Approaching 15-Minute CLIA SLA Ceiling">Approaching 15-Minute CLIA SLA Ceiling</option>
+            </select>
+          </div>
+        `;
+
+        const btn = document.getElementById('btnConfirmEscalate');
+        btn.onclick = async () => {
+          const reason = document.getElementById('escReasonSelect').value;
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Dispatching WorkItem...';
+          try {
+            const nowIso = new Date(getSimulatedNowMs()).toISOString();
+            const patch = {
+              escalationTier: nextTier,
+              recipientPhone: target.phone,
+              version: (call.version || 1) + 1
+            };
+            if (window.rapiderApi && state.liveMode) {
+              if (typeof window.rapiderApi.updateById === 'function') {
+                await window.rapiderApi.updateById('HltLabCriticalCallLog', call.id, patch);
+              }
+              if (typeof window.rapiderApi.startWorkflow === 'function') {
+                try {
+                  await window.rapiderApi.startWorkflow('labCriticalPanicReadBackEscalationWorkflow', {
+                    callLogId: call.id,
+                    callLogRef: call.callLogRef,
+                    escalationTier: nextTier,
+                    targetClinician: target.name,
+                    reason
+                  });
+                } catch (_) {}
+              }
+              clearSwrCache();
+            }
+            Object.assign(call, patch, { workItemRef: `WI-${call.callLogRef.slice(-3)}-T${nextTier}` });
+            call.attempts = call.attempts || [];
+            call.attempts.push({
+              at: nowIso,
+              type: 'ESCALATE',
+              text: `Escalated to Tier ${nextTier} (${target.name}, ${formatPhonePretty(target.phone)}) via Home WorkItem ${call.workItemRef}. Reason: ${reason}.`
+            });
+            closeModal('escalateModal');
+            renderAll();
+            toast(`Escalated ${call.callLogRef} to Tier ${nextTier} (${target.name}) & dispatched Home WorkItem.`, 'warn');
+          } catch (err) {
+            toast(`Escalation error: ${err && err.message ? err.message : 'Unable to escalate'}`, 'crit');
+          } finally {
+            btn.textContent = origText;
+            btn.disabled = false;
+          }
+        };
+
+        document.getElementById('escalateModal').classList.add('open');
+      }
+
+      function populateNewCallModalOptions() {
+        const sel = document.getElementById('ncPatientSelect');
+        if (!sel) return;
+        const orders = Object.values(state.ordersById).filter((o, idx, arr) => o && o.orderNumber && arr.findIndex((x) => x.orderNumber === o.orderNumber) === idx);
+        sel.innerHTML = orders.map((o) => `<option value="${esc(o.id)}">${esc(o.patientName)} (${esc(o.patientMrn)}) · ${esc(o.orderNumber)}</option>`).join('');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      /* =====================================================================
+       * 9. Grounded AI Verbal Call Script Drawer (Ask Rapider)
+       * ===================================================================== */
+      function buildGroundedVerbalScript(call) {
+        const patient = resolvePatient(call);
+        const result = resolveResult(call);
+        const qcCaveat = call.qcHoldWarning
+          ? ` Please note this is a preliminary alert while we complete a Westgard 1_3s QC repeat confirmation on ${result && result.qcLockoutRef ? result.qcLockoutRef : 'QC-2026-703'}.`
+          : '';
+        return `"Hello ${call.orderingPractitionerName || 'Doctor'}, this is ${resolveCallerName(call)} calling from Beacon Health Core Clinical Laboratory with a CLIA critical panic value (${call.callLogRef}). Could you please confirm your full name and credential? I am calling regarding ${call.patientName}, MRN ${call.patientMrn}, Date of Birth ${patient.dateOfBirth}. On ${call.orderNumber}, specimen ${result ? result.accessionBarcode : 'primary tube'} (${result ? result.hemolysisStatus : 'Hemolysis Index 0 — Clear'}), ${call.headlineAnalyte} resulted at ${call.headlineValue} — flagged ${call.wcagFlag} against reference ${result ? result.referenceRangeText : 'panic threshold'}${result && result.priorValueText ? `, compared to prior ${result.priorValueText}` : ''}.${qcCaveat} For CLIA documentation, could you please read back the patient's two identifiers, test name, exact value, and units verbatim?"`;
+      }
+
+      function openAiDrawer() {
+        const call = state.calls.find((c) => c.id === state.selectedId) || state.calls[0];
+        const drawer = document.getElementById('aiDrawer');
+        renderAiDrawer(call);
+        drawer.classList.add('open');
+      }
+
+      function renderAiDrawer(call) {
+        const body = document.getElementById('aiDrawerBody');
+        if (!call) return;
+        const scriptText = buildGroundedVerbalScript(call);
+        const defaultPrompt = `Draft the exact verbal critical-value call script for ${call.callLogRef} (${call.patientName}, ${call.headlineAnalyte} ${call.headlineValue}) including two patient identifiers, hemolysis check, and historical delta context.`;
+
+        body.innerHTML = `
+          <div class="script-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);">CLIA Verbal Read-Back Script · ${esc(call.callLogRef)}</span>
+              <button type="button" class="btn btn-sm" id="btnCopyScript">Copy Script</button>
+            </div>
+            <div class="script-quote" id="scriptQuoteText">${esc(scriptText)}</div>
+            <div style="font-size:11px;color:var(--muted);">Grounded citations: ${esc(call.callLogRef)}, ${esc(call.orderNumber)}, ${esc(call.patientMrn)}${call.qcHoldWarning ? ', QC-2026-703' : ''}</div>
+          </div>
+
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-ai-prompt="${esc(defaultPrompt)}">Draft verbal call script for ${esc(call.callLogRef)}</button>
+            <button type="button" class="prompt-chip" data-ai-prompt="Check pre-analytical EDTA/hemolysis contamination and Westgard QC status for ${esc(call.callLogRef)}">Verify hemolysis &amp; Westgard QC gate</button>
+            <button type="button" class="prompt-chip" data-ai-prompt="Summarize today's 15-minute CLIA panic SLA compliance and any Tier-2 escalations">Summarize shift SLA &amp; breaches</button>
+          </div>
+
+          <div id="aiThreadMessages" style="display:flex;flex-direction:column;gap:10px;">
+            ${state.aiMessages.map((m) => `<div class="ai-msg ${m.role}">${esc(m.text)}</div>`).join('')}
+          </div>
+        `;
+
+        document.getElementById('btnCopyScript').addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(scriptText).then(() => toast('Verbal read-back script copied to clipboard.', 'ok')).catch(() => toast('Script ready to read aloud.', 'info'));
+          } else {
+            toast('Script ready to read aloud.', 'info');
+          }
+        });
+
+        body.querySelectorAll('[data-ai-prompt]').forEach((btn) => {
+          btn.addEventListener('click', () => submitAiQuery(btn.getAttribute('data-ai-prompt'), call));
+        });
+      }
+
+      function submitAiQuery(promptText, call) {
+        const q = String(promptText || '').trim();
+        if (!q) return;
+        state.aiMessages.push({ role: 'user', text: q });
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'medical-laboratory-information-management',
+              route: 'critical-readbacks',
+              recordId: call ? call.id : null,
+              recordSummary: call ? `${call.callLogRef}: ${call.patientName} (${call.headlineValue})` : '',
+              prompt: q
+            });
+          } catch (_) {}
+        }
+
+        const m = computeShiftMetrics();
+        const result = call ? resolveResult(call) : null;
+        let reply = '';
+        if (/script|verbal|read-back/i.test(q) && call) {
+          reply = `Prepared CLIA §493.1291(g) verbal script for ${call.callLogRef} (${call.patientName}, ${call.patientMrn}): Read aloud the quoted script above, verify both identifiers (${call.patientName} + DOB), state ${call.headlineAnalyte} = ${call.headlineValue}, and require verbatim clinician read-back before clicking Confirm.`;
+        } else if (/hemolysis|qc|westgard|edta/i.test(q) && call) {
+          reply = call.qcHoldWarning
+            ? `QC Lockout Active on ${call.callLogRef}: ${result ? result.resultRef : 'RES-2026-9004'} is held by WESTGARD_1_3S_LOCKOUT_HOLD (QC-2026-703 at +3.40 SD on AST-CHEM-01). Notify Dr. Nathan Brooks as a preliminary heads-up while Supervisor Marcus Chen swaps reagent lot LOT-TNT-2609X and reruns fresh QC.`
+            : `Pre-Analytical Check Passed for ${call.callLogRef}: ${result ? result.accessionBarcode : 'ACC-2026-8802'} collected via non-IV venipuncture with Hemolysis Index 0 (clear plasma), ruling out spurious pseudohyperkalemia. Prior 18h delta (+56.8%) is clinically consistent with ECG peaked T-waves.`;
+        } else {
+          reply = `Shift CLIA Panic SLA Summary: ${m.openCount} active open panics (${m.openRefs}), ${m.completedCount} completed on-time (median ${m.medianMin} min vs 15.0 min ceiling), and ${m.breachCount} escalated breach (${m.breachDetail}). All closed cases carry verified verbatim attestation.`;
+        }
+        state.aiMessages.push({ role: 'assistant', text: reply });
+        renderAiDrawer(call);
+      }
+
+      /* =====================================================================
+       * 10. Coordination, Live 1s Clock & Event Bindings
+       * ===================================================================== */
+      function ensureValidSelection() {
+        const filtered = getFilteredAndSortedCalls();
+        if (!filtered.some((c) => c.id === state.selectedId)) {
+          state.selectedId = filtered.length ? filtered[0].id : null;
+        }
+      }
+
+      function clearAllFilters() {
+        state.statusFilter = 'ALL';
+        state.tierFilter = 'ALL';
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('tierFilterSelect').value = 'ALL';
+        ensureValidSelection();
+        renderAll();
+      }
+      window.clearAllFilters = clearAllFilters;
+
+      function renderAll() {
+        renderSlaStrip();
+        renderStatusTabs();
+        renderActiveFilterTags();
+        renderQueueList();
+        renderDetailCanvas();
+      }
+
+      function tickLiveClocks() {
+        const now = new Date(getSimulatedNowMs());
+        const clockEl = document.getElementById('clockText');
+        if (clockEl) {
+          const hh = String(now.getUTCHours()).padStart(2, '0');
+          const mm = String(now.getUTCMinutes()).padStart(2, '0');
+          const ss = String(now.getUTCSeconds()).padStart(2, '0');
+          clockEl.textContent = `${hh}:${mm}:${ss} UTC`;
+        }
+        // Lightweight in-place countdown updates (without re-rendering inputs)
+        state.calls.forEach((c) => {
+          if (c.status !== 'OPEN_SLA_ACTIVE') return;
+          const sla = getSlaStats(c);
+          const pill = document.querySelector(`[data-sla-pill="${CSS.escape(c.id)}"]`);
+          if (pill) {
+            const span = pill.querySelector('span');
+            if (span) span.textContent = sla.shortLabel;
+          }
+          if (c.id === state.selectedId) {
+            const digits = document.getElementById('heroSlaDigits');
+            const bar = document.getElementById('heroSlaBar');
+            if (digits) {
+              digits.textContent = sla.label;
+              digits.className = `hero-sla-digits tabular ${sla.ringTone}`;
+            }
+            if (bar) bar.style.width = `${sla.pctUsed}%`;
+          }
+        });
+      }
+
+      function bindGlobalEvents() {
+        // Sidebar navigation links (host-safe)
+        document.querySelectorAll('.sidebar .nav-link[data-route]').forEach((a) => {
+          a.addEventListener('click', (e) => {
+            const route = a.getAttribute('data-route');
+            if (route === 'critical-readbacks') {
+              e.preventDefault();
+              return;
+            }
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute(route);
+            }
+          });
+        });
+
+        // Mobile sidebar drawer
+        const sidebar = document.getElementById('suiteSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        const toggleMobile = (open) => {
+          sidebar.classList.toggle('open', open);
+          backdrop.classList.toggle('open', open);
+        };
+        document.getElementById('btnMobileMenu').addEventListener('click', () => toggleMobile(!sidebar.classList.contains('open')));
+        backdrop.addEventListener('click', () => toggleMobile(false));
+
+        // Search, Tier, Sort, Clear All
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          ensureValidSelection();
+          renderAll();
+        });
+        document.getElementById('tierFilterSelect').addEventListener('change', (e) => {
+          state.tierFilter = e.target.value;
+          ensureValidSelection();
+          renderAll();
+        });
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderQueueList();
+        });
+        document.getElementById('btnClearAllFilters').addEventListener('click', clearAllFilters);
+
+        // Ask Rapider drawer
+        document.getElementById('btnAskRapider').addEventListener('click', openAiDrawer);
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', () => {
+          document.getElementById('aiDrawer').classList.remove('open');
+        });
+        document.getElementById('aiDrawer').addEventListener('click', (e) => {
+          if (e.target.id === 'aiDrawer') e.target.classList.remove('open');
+        });
+        document.getElementById('aiPromptForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('aiPromptInput');
+          const call = state.calls.find((c) => c.id === state.selectedId) || state.calls[0];
+          submitAiQuery(inp.value, call);
+          inp.value = '';
+        });
+
+        // New Critical Call Modal
+        document.getElementById('btnNewCriticalCall').addEventListener('click', () => {
+          const phoneEl = document.getElementById('ncPhoneInput');
+          if (phoneEl) phoneEl.value = '+16175550192';
+          document.getElementById('newCallModal').classList.add('open');
+        });
+        document.getElementById('newCallForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const submitBtn = document.getElementById('btnSubmitNewCall');
+          const orig = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Starting 15-Min SLA...';
+          try {
+            const orderId = document.getElementById('ncPatientSelect').value;
+            const order = state.ordersById[orderId] || PREVIEW_ORDERS[0];
+            const flag = document.getElementById('ncFlagSelect').value;
+            const analyte = document.getElementById('ncAnalyteInput').value.trim();
+            const valText = document.getElementById('ncValueInput').value.trim();
+            const clinician = document.getElementById('ncClinicianInput').value.trim();
+            const phoneEl = document.getElementById('ncPhoneInput');
+            const phone = (phoneEl && phoneEl.value) ? phoneEl.value : '+16175550192';
+            const preNote = document.getElementById('ncPreAnalyticalNote').value.trim();
+
+            const nextSeq = 306 + state.calls.length;
+            const callLogRef = `CALL-2026-${nextSeq}`;
+            const nowMs = getSimulatedNowMs();
+            const flaggedAt = new Date(nowMs).toISOString();
+            const slaDueAt = new Date(nowMs + 15 * 60000).toISOString();
+
+            const payload = {
+              callLogRef,
+              labOrderId: order.id,
+              orderNumber: order.orderNumber,
+              patientId: order.patientId,
+              patientName: order.patientName,
+              patientMrn: order.patientMrn,
+              orderingPractitionerName: clinician,
+              criticalValueSummary: `${analyte}: ${valText} (${flag}; ${preNote})`,
+              flaggedAt,
+              slaDueAt,
+              notifiedAt: null,
+              recipientName: '',
+              recipientCredential: 'MD',
+              recipientPhone: phone,
+              readBackConfirmedVerbatim: false,
+              escalationTier: 1,
+              callerUserId: 'emp-103',
+              status: 'OPEN_SLA_ACTIVE',
+              version: 1
+            };
+
+            let createdId = `call-${nextSeq}`;
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function' && state.liveMode) {
+              const res = await window.rapiderApi.create('HltLabCriticalCallLog', payload);
+              if (res && res.id) createdId = res.id;
+              clearSwrCache();
+            }
+
+            const newCall = normalizeBackendCall({
+              ...payload,
+              id: createdId,
+              wcagFlag: flag,
+              headlineAnalyte: analyte,
+              headlineValue: valText.split('(')[0].trim(),
+              workItemRef: `WI-${nextSeq}`,
+              attempts: [
+                { at: flaggedAt, type: 'SYSTEM', text: `Manual critical value flagged (${analyte} ${valText}); 15-min CLIA SLA started & Home WorkItem WI-${nextSeq} dispatched.` }
+              ]
+            });
+
+            state.calls.unshift(newCall);
+            state.statusFilter = 'ALL';
+            state.selectedId = newCall.id;
+            closeModal('newCallModal');
+            document.getElementById('newCallForm').reset();
+            renderAll();
+            toast(`${callLogRef} created — 15-minute CLIA panic clock & Home WorkItem active.`, 'crit');
+          } catch (err) {
+            toast(`Unable to create critical call log: ${err && err.message ? err.message : 'Error'}`, 'crit');
+          } finally {
+            submitBtn.textContent = orig;
+            submitBtn.disabled = false;
+          }
+        });
+
+        // Generic modal close buttons & backdrop clicks
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+          bg.addEventListener('click', (e) => {
+            if (e.target === bg) bg.classList.remove('open');
+          });
+        });
+
+        // Keyboard queue navigation (ArrowUp / ArrowDown when not typing in an input)
+        document.addEventListener('keydown', (e) => {
+          const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (e.key === 'Escape') {
+            ['readbackModal', 'escalateModal', 'newCallModal'].forEach(closeModal);
+            document.getElementById('aiDrawer').classList.remove('open');
+            return;
+          }
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          const list = getFilteredAndSortedCalls();
+          if (!list.length) return;
+          const idx = list.findIndex((c) => c.id === state.selectedId);
+          const nextIdx = e.key === 'ArrowDown'
+            ? (idx + 1) % list.length
+            : (idx - 1 + list.length) % list.length;
+          e.preventDefault();
+          state.selectedId = list[nextIdx].id;
+          renderQueueList();
+          renderDetailCanvas();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        ensurePhoneInputFallback();
+        bindGlobalEvents();
+        hydrateData();
+        setInterval(tickLiveClocks, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
