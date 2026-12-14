@@ -1,0 +1,4033 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assay &amp; Reference Range Detail — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.13);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-hover: #b91c1c;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --delta: #ea580c;
+      --delta-soft: #fff7ed;
+      --delta-border: #fed7aa;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --abn-border: #ddd6fe;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font-family: inherit; font-size: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Outer Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-link.active svg { opacity: 1; }
+    .nav-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .nav-badge.crit { background: var(--crit-soft); color: var(--crit); border: 1px solid var(--crit-border); }
+    .nav-badge.warn { background: var(--warn-soft); color: #b45309; border: 1px solid var(--warn-border); }
+
+    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .clia-chip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clia-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .clia-chip-meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main { min-width: 0; width: 100%; box-sizing: border-box; }
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 28px 48px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    /* Top Strip */
+    .top-nav-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .top-nav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .top-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .assay-switcher-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 36px;
+    }
+    .assay-switcher-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .assay-switcher {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      max-width: 340px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #c5cde0; }
+    .btn:active:not(:disabled) { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--crit-hover);
+      border-color: var(--crit-hover);
+      color: #ffffff !important;
+    }
+    .btn-icon-danger {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn-icon-danger:hover {
+      background: var(--crit-soft);
+      border-color: var(--crit-border);
+      color: var(--crit);
+    }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+    .btn-xs { height: 26px; padding: 0 8px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Semantic Tags (5px radius, WCAG 2.2 AA) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-soft); color: #b45309; border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); font-weight: 700; }
+    .tag-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-delta { background: var(--delta-soft); color: var(--delta); border-color: var(--delta-border); font-weight: 700; }
+    .tag-abn { background: var(--abn-soft); color: var(--abn); border-color: var(--abn-border); }
+    .tag-neutral { background: #f1f3f8; color: #47546b; border-color: #dde2ee; }
+    .tag-dark { background: rgba(255, 255, 255, 0.11); color: #f8fafc; border-color: rgba(255, 255, 255, 0.2); }
+    .tag-dark-crit { background: rgba(220, 38, 38, 0.24); color: #fecaca; border-color: rgba(248, 113, 113, 0.45); font-weight: 700; }
+    .tag-dark-ok { background: rgba(5, 150, 105, 0.22); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.42); }
+    .tag-dark-warn { background: rgba(217, 119, 6, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.42); }
+
+    .dirty-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #b45309;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .dirty-pill.visible { display: inline-flex; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+
+    /* Dark Editorial Assay Hero (#252840) */
+    .assay-hero {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #1d2036;
+    }
+    .assay-hero-stripe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-left: 6px;
+    }
+    .hero-identity { display: flex; align-items: flex-start; gap: 16px; min-width: 0; flex: 1; }
+    .tube-emblem {
+      width: 52px;
+      height: 58px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 3px;
+    }
+    .tube-cap-bar {
+      width: 24px;
+      height: 8px;
+      border-radius: 3px 3px 1px 1px;
+    }
+    .tube-glass {
+      width: 18px;
+      height: 26px;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-top: 0;
+      border-radius: 0 0 9px 9px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tube-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58%;
+      opacity: 0.75;
+    }
+
+    .hero-eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hero-code {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(104, 84, 223, 0.36);
+      border: 1px solid rgba(167, 154, 245, 0.45);
+      padding: 2px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+    h1.assay-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #c7cee3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-sub-dot { color: rgba(255, 255, 255, 0.35); }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+      padding-left: 6px;
+    }
+    .hero-meta-tile {
+      background: var(--hero-elevated);
+      border: 1px solid var(--hero-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .hero-meta-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #a6b0cc;
+      margin-bottom: 3px;
+    }
+    .hero-meta-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-meta-sub {
+      font-size: 11px;
+      color: #b7c0d9;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 5-Card Assay Spec KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-value.accent { color: var(--primary); }
+    .kpi-value.ok { color: var(--ok); }
+    .kpi-value.crit { color: var(--crit); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-title-wrap { min-width: 0; flex: 1; }
+    .panel-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.25px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .panel-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-body { padding: 18px 20px 20px; }
+
+    /* Invariant Guardrail Banner */
+    .invariant-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: #065f46;
+    }
+    .invariant-bar.invalid {
+      border-color: var(--crit-border);
+      background: var(--crit-soft);
+      color: #991b1b;
+    }
+    .invariant-left { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+    .wcag-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Interactive Probe Bar for SVG Range Visualizer */
+    .probe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+    .probe-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 240px; }
+    .probe-label { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .probe-input {
+      width: 96px;
+      height: 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 0 9px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface);
+      outline: none;
+    }
+    .probe-input:focus { border-color: var(--primary); }
+    .probe-slider {
+      flex: 1;
+      min-width: 140px;
+      max-width: 300px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .probe-readout { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* SVG Reference Band Stage */
+    .svg-band-stage {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .svg-band-stage svg { display: block; width: 100%; height: auto; min-width: 680px; }
+
+    /* Qualitative Governance Banner (for Micro / PCR / AP / Tox) */
+    .qualitative-stage {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .qual-main { flex: 1; min-width: 260px; }
+    .qual-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+    .qual-criterion {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* Stratified Interval Cards Grid (Non-Table!) */
+    .strata-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stratum-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+      cursor: pointer;
+    }
+    .stratum-card:hover { border-color: var(--primary-border); }
+    .stratum-card.selected {
+      border-color: var(--primary);
+      background: #faf9ff;
+    }
+    .stratum-card.invalid {
+      border-color: var(--crit);
+      background: #fffafa;
+    }
+    .stratum-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stratum-title { font-size: 13.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stratum-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .stratum-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .bounds-matrix {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bound-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+    .bound-cell.is-norm { background: var(--ok-soft); border-color: var(--ok-border); }
+    .bound-cell.is-crit { background: var(--crit-soft); border-color: var(--crit-border); }
+    .bound-cell-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bound-cell.is-norm .bound-cell-lbl { color: #047857; }
+    .bound-cell.is-crit .bound-cell-lbl { color: #b91c1c; }
+    .bound-cell-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .stratum-foot {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Lower 50/50 Split Workspace */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Left: Delta-Check & What-If Simulator */
+    .formula-box {
+      background: #1d2138;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .formula-code { font-size: 12.5px; color: #c4b5fd; font-weight: 600; }
+
+    .delta-config-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .preset-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .preset-chip:hover { background: #e6e1ff; }
+
+    .sim-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gate-toggles-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12.5px;
+    }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-inline input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+    .sim-verdict {
+      border-radius: 11px;
+      padding: 14px 16px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      margin-bottom: 12px;
+    }
+    .sim-verdict.blocked {
+      border-color: var(--crit-border);
+      background: var(--crit-soft);
+    }
+    .sim-verdict.warn {
+      border-color: var(--delta-border);
+      background: var(--delta-soft);
+    }
+    .sim-verdict-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .sim-verdict-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .sim-verdict-desc { font-size: 12.5px; color: #334155; margin: 0; }
+
+    .sim-gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sim-gate-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sim-gate-name { font-weight: 600; color: var(--ink); }
+
+    .delta-spark-wrap {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* Right: Visual Node-Flow Reflex Cascade Builder & Governance */
+    .reflex-list { display: flex; flex-direction: column; gap: 12px; }
+    .reflex-flow-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .reflex-flow-diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .flow-node {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .flow-node.trigger { border-left: 3.5px solid var(--warn); }
+    .flow-node.target { border-left: 3.5px solid var(--primary); }
+    .flow-node.elr { border-left: 3.5px solid var(--crit); }
+    .flow-node-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .flow-node-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .flow-node-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .flow-node-link:hover { color: var(--primary-hover); }
+    .flow-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .reflex-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .reflex-desc { font-size: 12px; color: var(--muted); flex: 1; min-width: 180px; }
+
+    .empty-dashed {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 24px 18px;
+      text-align: center;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .empty-dashed-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .empty-dashed-sub { font-size: 12px; color: var(--muted); max-width: 380px; }
+
+    /* Panel Composition & Send-Out Governance Sub-Cards */
+    .gov-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gov-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gov-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0; }
+    .child-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .child-assay-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .child-assay-chip a { color: var(--primary); }
+    .child-assay-chip a:hover { text-decoration: underline; }
+    .chip-remove {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .chip-remove:hover { color: var(--crit); }
+
+    .vendor-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vendor-meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .part2-toggle-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .part2-toggle-card.active {
+      border-color: var(--crit-border);
+      background: var(--crit-soft);
+    }
+    .switch-btn {
+      width: 44px;
+      height: 24px;
+      border-radius: 12px;
+      border: 0;
+      background: #cbd5e1;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .switch-btn[aria-checked="true"] { background: var(--crit); }
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.16s ease;
+    }
+    .switch-btn[aria-checked="true"] .switch-knob { transform: translateX(20px); }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #3f4b63;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+    .input, .select { height: 36px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { min-height: 76px; resize: vertical; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    /* Modals & Slide-Over Drawers */
+    .modal-overlay, .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .drawer-overlay.open { display: flex; justify-content: flex-end; align-items: stretch; padding: 0; }
+
+    .modal-card {
+      width: 600px;
+      max-width: 100%;
+      max-height: 92vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(23, 33, 55, 0.22);
+    }
+    .drawer-panel {
+      width: 490px;
+      max-width: 100%;
+      height: 100%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(23, 33, 55, 0.2);
+    }
+    .overlay-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .overlay-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .overlay-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay-close:hover { background: var(--canvas); color: var(--ink); }
+    .overlay-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .overlay-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .validation-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: #065f46;
+    }
+    .validation-banner.error {
+      border-color: var(--crit-border);
+      background: var(--crit-soft);
+      color: #991b1b;
+    }
+
+    .swatch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch-btn.active { border-color: var(--ink); transform: scale(1.08); }
+
+    /* AI Drawer Cards */
+    .ai-msg {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #243047;
+      line-height: 1.55;
+    }
+    .ai-msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+    .toast-item {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(23, 33, 55, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--ok); }
+    .toast-item.error .toast-dot { background: var(--crit); }
+    .toast-item.warn .toast-dot { background: var(--warn); }
+
+    /* Responsive Breakpoints (1440px, 768px, 390px) */
+    @media (max-width: 1220px) {
+      .hero-meta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: minmax(0, 1fr) !important; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 244px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-backdrop.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .page { padding: 16px 16px 36px; }
+      .strata-grid { grid-template-columns: minmax(0, 1fr); }
+      .bounds-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .hero-meta-grid, .kpi-strip, .sim-inputs-grid, .sim-gates-grid, .form-grid-2, .form-grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .delta-config-row { grid-template-columns: minmax(0, 1fr); }
+      .reflex-flow-diagram { grid-template-columns: minmax(0, 1fr); }
+      h1.assay-title { font-size: 20px; }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Persistent Clinical LIS Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality &amp; Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title"><span class="clia-dot"></span><span>CLIA Director Authority</span></div>
+          <div class="clia-chip-meta">Dr. Evelyn Vance, MD, FCAP<br>Decimal128 Bounds Governed</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Assay Configuration Studio -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Top Navigation & Compendium Control Strip -->
+        <header class="top-nav-strip">
+          <div class="top-nav-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <button type="button" class="btn" id="btnGoBack">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <span>Back to Test &amp; Panel Directory</span>
+            </button>
+            <div class="assay-switcher-wrap">
+              <span class="assay-switcher-label">Assay</span>
+              <select id="assaySwitcher" class="assay-switcher" aria-label="Switch Compendium Assay"></select>
+            </div>
+            <span class="dirty-pill" id="dirtyPill"><span class="dirty-dot"></span><span>Unsaved draft changes</span></span>
+          </div>
+
+          <div class="top-nav-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn" id="btnEditAssayMeta">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Edit Assay Metadata</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnSaveVersion" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              <span id="saveVersionLabel">Save Compendium Version</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dark Editorial Assay Hero (#252840) -->
+        <section class="assay-hero" id="assayHero" aria-label="Assay Clinical Compendium Summary"></section>
+
+        <!-- 5-Card Assay Specification KPI Strip -->
+        <section class="kpi-strip" id="assayKpiStrip" aria-label="Assay Key Parameters"></section>
+
+        <!-- Studio Section 1: Visual Stratified Reference Range & Panic Bound Studio (LIM-002) -->
+        <section class="panel" aria-label="Stratified Reference Range and Panic Bound Studio">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <div class="panel-eyebrow">LIM-002 · Decimal128 Physiological Bounds &amp; Analytical Linearity</div>
+              <h2 class="panel-title">
+                <span>Stratified Reference Range &amp; Panic Bound Visualizer</span>
+                <span class="tag tag-primary tabular" id="strataCountTag">0 Strata</span>
+              </h2>
+              <p class="panel-desc">Interactive proportional range bands validating age, biological sex, and gestational bounds against CLIA panic cutoffs and analytical linearity.</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary" id="btnAddStratum" style="color:#ffffff !important;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Age/Sex/Gestational Stratum</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <!-- Live Invariant Validator & WCAG 2.2 AA Symbol Legend -->
+            <div class="invariant-bar" id="invariantBar"></div>
+
+            <!-- Quantitative Interactive Probe + SVG Band Visualizer OR Qualitative Criteria Card -->
+            <div id="rangeVisualizerContainer"></div>
+
+            <!-- Editable Decimal128 Stratified Interval Cards -->
+            <div class="strata-grid" id="strataCardsGrid"></div>
+          </div>
+        </section>
+
+        <!-- Studio Section 2: Lower 50/50 Split — Delta-Check Simulator + Reflex Cascade & Governance -->
+        <div class="split-grid">
+          <!-- Left 50%: Delta-Check Formula & What-If Auto-Verification Simulator (LIM-018) -->
+          <section class="panel" aria-label="Delta-Check Formula and Auto-Verification Simulator">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <div class="panel-eyebrow">LIM-018 · Deterministic Auto-Verification Gate</div>
+                <h2 class="panel-title">Delta-Check Formula &amp; What-If Simulator</h2>
+                <p class="panel-desc">Test historical shift thresholds, panic triggers, and QC lockouts against live auto-verification safety gates.</p>
+              </div>
+              <div class="panel-actions">
+                <span class="tag tag-delta tabular" id="deltaHeaderBadge">Δ 0% / 0h</span>
+              </div>
+            </div>
+            <div class="panel-body" id="deltaSimulatorBody"></div>
+          </section>
+
+          <!-- Right 50%: Visual Node-Flow Reflex Cascade Builder (LIM-003), Panel & Send-Out Governance (LIM-004, LIM-024) -->
+          <section class="panel" aria-label="Reflex Cascade Builder and Compendium Governance">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <div class="panel-eyebrow">LIM-003 · LIM-004 · LIM-024 · Cascades &amp; Routing</div>
+                <h2 class="panel-title">Reflex Cascade Builder &amp; Send-Out Governance</h2>
+                <p class="panel-desc">Visual node-flow standing order add-ons, panel component mapping, reference lab routing, and 42 CFR Part 2 ACLs.</p>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddReflex" style="color:#ffffff !important;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Add Reflex Rule</span>
+                </button>
+              </div>
+            </div>
+            <div class="panel-body" id="reflexAndGovBody"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Add / Edit Stratified Decimal128 Reference Interval -->
+  <div class="modal-overlay" id="stratumModal" role="dialog" aria-modal="true" aria-labelledby="stratumModalTitle">
+    <div class="modal-card">
+      <div class="overlay-head">
+        <h3 class="overlay-title" id="stratumModalTitle">Configure Stratified Reference Interval</h3>
+        <button type="button" class="overlay-close" data-close-overlay="stratumModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="stratumForm">
+        <div class="overlay-body">
+          <div class="preset-strip" style="margin-bottom:0;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">Quick Demographic Presets:</span>
+            <button type="button" class="preset-chip" data-stratum-preset="adult">Adult (18–120y)</button>
+            <button type="button" class="preset-chip" data-stratum-preset="infant">Infant (0–1y)</button>
+            <button type="button" class="preset-chip" data-stratum-preset="gest_t1">Female Gestational T1</button>
+            <button type="button" class="preset-chip" data-stratum-preset="male_adult">Adult Male</button>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="stSex">Biological Sex</label>
+              <select id="stSex" class="select">
+                <option value="ALL">ALL (Universal)</option>
+                <option value="FEMALE">FEMALE</option>
+                <option value="MALE">MALE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stContext">Clinical / Gestational Context</label>
+              <input id="stContext" class="input" type="text" placeholder="e.g. GESTATIONAL_T1, FASTING">
+            </div>
+            <div class="field">
+              <label for="stAnalyte">Component Analyte (Optional)</label>
+              <input id="stAnalyte" class="input" type="text" placeholder="e.g. Glucose, Hemoglobin">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="stMinAge">Min Age (Days)</label>
+              <input id="stMinAge" class="input tabular" type="number" min="0" step="1" required>
+            </div>
+            <div class="field">
+              <label for="stMaxAge">Max Age (Days)</label>
+              <input id="stMaxAge" class="input tabular" type="number" min="1" step="1" required>
+            </div>
+          </div>
+
+          <div id="quantBoundsFields">
+            <div class="form-grid-3" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="stLinMin">Linearity Min (Decimal128)</label>
+                <input id="stLinMin" class="input mono tabular" type="text" inputmode="decimal" placeholder="0.005">
+              </div>
+              <div class="field">
+                <label for="stCritLow">Critical Low LL! (Decimal128)</label>
+                <input id="stCritLow" class="input mono tabular" type="text" inputmode="decimal" placeholder="0.01">
+              </div>
+              <div class="field">
+                <label for="stLow">Normal Low (Decimal128)</label>
+                <input id="stLow" class="input mono tabular" type="text" inputmode="decimal" placeholder="0.40">
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="stHigh">Normal High (Decimal128)</label>
+                <input id="stHigh" class="input mono tabular" type="text" inputmode="decimal" placeholder="4.50">
+              </div>
+              <div class="field">
+                <label for="stCritHigh">Critical High HH! (Decimal128)</label>
+                <input id="stCritHigh" class="input mono tabular" type="text" inputmode="decimal" placeholder="50.00">
+              </div>
+              <div class="field">
+                <label for="stLinMax">Linearity Max (Decimal128)</label>
+                <input id="stLinMax" class="input mono tabular" type="text" inputmode="decimal" placeholder="100.0">
+              </div>
+            </div>
+          </div>
+
+          <div id="qualBoundsFields" style="display:none;">
+            <div class="field">
+              <label for="stQualNormal">Qualitative Normal / Interpretive Criterion</label>
+              <textarea id="stQualNormal" class="textarea" placeholder="e.g. No significant growth (<10,000 CFU/mL)"></textarea>
+            </div>
+          </div>
+
+          <div class="validation-banner" id="stratumValidationMsg">
+            Invariant Check: linearityMin &le; critLow &le; low &lt; high &le; critHigh &le; linearityMax
+          </div>
+        </div>
+        <div class="overlay-foot">
+          <button type="button" class="btn" data-close-overlay="stratumModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveStratum" style="color:#ffffff !important;">Apply Stratum</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Reflex Cascade Rule (LIM-003) -->
+  <div class="modal-overlay" id="reflexModal" role="dialog" aria-modal="true" aria-labelledby="reflexModalTitle">
+    <div class="modal-card">
+      <div class="overlay-head">
+        <h3 class="overlay-title" id="reflexModalTitle">Configure Deterministic Reflex Rule</h3>
+        <button type="button" class="overlay-close" data-close-overlay="reflexModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="reflexForm">
+        <div class="overlay-body">
+          <div class="field">
+            <label for="rxCondition">Trigger Condition Expression</label>
+            <input id="rxCondition" class="input mono" type="text" required placeholder="e.g. numericValue < 0.40 || numericValue > 4.50">
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="rxActionMode">Cascade Action Type</label>
+              <select id="rxActionMode" class="select">
+                <option value="SPAWN_TEST">Auto-Spawn Child Assay (Standing Order)</option>
+                <option value="QUEUE_ELR_HL7_251">Queue Public Health ELR (HL7 2.5.1)</option>
+              </select>
+            </div>
+            <div class="field" id="rxTargetWrap">
+              <label for="rxTargetCode">Spawn Target Assay</label>
+              <select id="rxTargetCode" class="select"></select>
+            </div>
+          </div>
+          <div class="field" id="rxCustomCodeWrap" style="display:none;">
+            <label for="rxCustomCode">Custom Target Test Code</label>
+            <input id="rxCustomCode" class="input mono" type="text" placeholder="e.g. PERIPH_SMEAR_PATH">
+          </div>
+          <label class="check-inline">
+            <input type="checkbox" id="rxReuseTube" checked>
+            <span>Reuse existing parent specimen tube (no patient redraw required)</span>
+          </label>
+          <div class="field">
+            <label for="rxDesc">Standing Order / Clinical Rationale</label>
+            <textarea id="rxDesc" class="textarea" required placeholder="Explain deterministic reflex trigger and specimen handling rule..."></textarea>
+          </div>
+        </div>
+        <div class="overlay-foot">
+          <button type="button" class="btn" data-close-overlay="reflexModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveReflex" style="color:#ffffff !important;">Save Reflex Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Edit Assay Metadata (LIM-001) -->
+  <div class="drawer-overlay" id="metaDrawer" role="dialog" aria-modal="true" aria-labelledby="metaDrawerTitle">
+    <div class="drawer-panel">
+      <div class="overlay-head">
+        <h3 class="overlay-title" id="metaDrawerTitle">Edit Assay &amp; Compendium Metadata</h3>
+        <button type="button" class="overlay-close" data-close-overlay="metaDrawer" aria-label="Close drawer">&times;</button>
+      </div>
+      <form id="metaForm" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="overlay-body">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="mdCode">Test Code</label>
+              <input id="mdCode" class="input mono" type="text" required>
+            </div>
+            <div class="field">
+              <label for="mdDept">Department</label>
+              <select id="mdDept" class="select">
+                <option value="CHEMISTRY">CHEMISTRY</option>
+                <option value="HEMATOLOGY">HEMATOLOGY</option>
+                <option value="COAGULATION">COAGULATION</option>
+                <option value="URINALYSIS">URINALYSIS</option>
+                <option value="MICROBIOLOGY">MICROBIOLOGY</option>
+                <option value="MOLECULAR">MOLECULAR</option>
+                <option value="ANATOMIC_PATHOLOGY">ANATOMIC_PATHOLOGY</option>
+                <option value="SEND_OUT">SEND_OUT</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="mdName">Assay / Panel Display Name</label>
+            <input id="mdName" class="input" type="text" required>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="mdLoinc">LOINC Code</label>
+              <input id="mdLoinc" class="input mono" type="text" required>
+            </div>
+            <div class="field">
+              <label for="mdSnomed">SNOMED Specimen</label>
+              <input id="mdSnomed" class="input mono" type="text" required>
+            </div>
+            <div class="field">
+              <label for="mdCpt">CPT Billing Code</label>
+              <input id="mdCpt" class="input mono" type="text" required>
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="mdClia">CLIA Complexity</label>
+              <select id="mdClia" class="select">
+                <option value="WAIVED">WAIVED</option>
+                <option value="MODERATE">MODERATE</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mdUnit">UCUM Unit</label>
+              <input id="mdUnit" class="input mono" type="text" required>
+            </div>
+            <div class="field">
+              <label for="mdFee">Fee Schedule (USD)</label>
+              <input id="mdFee" class="input mono tabular" type="text" inputmode="decimal" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="mdContainer">Collection Container</label>
+              <input id="mdContainer" class="input" type="text" required>
+            </div>
+            <div class="field">
+              <label for="mdMinVol">Min Volume (mL)</label>
+              <input id="mdMinVol" class="input mono tabular" type="text" inputmode="decimal" required>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tube-Cap Visual Color Stripe</label>
+            <div class="swatch-row" id="tubeColorSwatches"></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="mdStatTat">STAT TAT (mins)</label>
+              <input id="mdStatTat" class="input tabular" type="number" min="5" required>
+            </div>
+            <div class="field">
+              <label for="mdRoutineTat">Routine TAT (mins)</label>
+              <input id="mdRoutineTat" class="input tabular" type="number" min="15" required>
+            </div>
+            <div class="field">
+              <label for="mdStatus">Status</label>
+              <select id="mdStatus" class="select">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-inline">
+            <input type="checkbox" id="mdIsPanel">
+            <span>Multi-analyte orderable panel (enables component child test mapping)</span>
+          </label>
+        </div>
+        <div class="overlay-foot">
+          <button type="button" class="btn" data-close-overlay="metaDrawer">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveMeta" style="color:#ffffff !important;">Apply Metadata Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Ask Rapider Compendium & Bounds AI Assistant -->
+  <div class="drawer-overlay" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="overlay-head">
+        <h3 class="overlay-title" id="aiDrawerTitle">Ask Rapider — Compendium Bounds Validator</h3>
+        <button type="button" class="overlay-close" data-close-overlay="aiDrawer" aria-label="Close drawer">&times;</button>
+      </div>
+      <div class="overlay-body" id="aiDrawerBody"></div>
+      <div class="overlay-foot" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <input type="text" id="aiPromptInput" class="input" style="flex:1;min-width:220px;" placeholder="Ask about reference bounds, delta checks, or reflex rules...">
+        <button type="button" class="btn btn-primary" id="btnRunAiQuery" style="color:#ffffff !important;">Run Analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Zero Native confirm/alert) -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card" style="width:440px;">
+      <div class="overlay-head">
+        <h3 class="overlay-title" id="confirmModalTitle">Confirm Removal</h3>
+        <button type="button" class="overlay-close" data-close-overlay="confirmModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="overlay-body">
+        <p id="confirmModalMessage" style="margin:0;color:#334155;font-size:13.5px;"></p>
+      </div>
+      <div class="overlay-foot">
+        <button type="button" class="btn" data-close-overlay="confirmModal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Safe Escaping & Toast Helpers (Exposed on window) ---------- */
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        var tone = type || 'success';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try {
+            window.rapiderApi.showNotification({ type: tone === 'warn' ? 'warning' : tone, message: message });
+          } catch (e) {}
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var el = document.createElement('div');
+        el.className = 'toast-item ' + (tone === 'error' ? 'error' : tone === 'warn' ? 'warn' : '');
+        el.innerHTML = '<span class="toast-dot"></span><span>' + esc(message) + '</span>';
+        stack.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3600);
+      }
+      window.toast = toast;
+
+      function invalidateSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach(function (k) {
+            if (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (e) {}
+      }
+
+      /* ---------- Authentic Preview Hydration Dataset (Aligned with sample-data.json, Non-Zero Preview IDs) ---------- */
+      var PREVIEW_SUPPLIERS = [
+        {
+          id: 'sup-roche',
+          supplierCode: 'SUP-ROCHE',
+          name: 'Roche Diagnostics North America',
+          city: 'Indianapolis',
+          country: 'US',
+          phone: '+18004285074',
+          paymentTerms: 'NET_30',
+          categories: 'CHEMISTRY_REAGENTS,IMMUNOASSAY_PACKS',
+          status: 'ACTIVE'
+        },
+        {
+          id: 'sup-biorad',
+          supplierCode: 'SUP-BIORAD',
+          name: 'Bio-Rad Laboratories Clinical Diagnostics',
+          city: 'Hercules',
+          country: 'US',
+          phone: '+18002246723',
+          paymentTerms: 'NET_30',
+          categories: 'WESTGARD_QC_CONTROLS,CALIBRATORS',
+          status: 'ACTIVE'
+        },
+        {
+          id: 'sup-mayo',
+          supplierCode: 'SUP-MAYO',
+          name: 'Mayo Clinic Laboratories',
+          city: 'Rochester',
+          country: 'US',
+          phone: '+18005331710',
+          paymentTerms: 'NET_45',
+          categories: 'ESOTERIC_REFERENCE_LAB,TOXICOLOGY_LCMS',
+          status: 'ACTIVE'
+        },
+        {
+          id: 'sup-cepheid',
+          supplierCode: 'SUP-CEPHEID',
+          name: 'Cepheid Molecular Diagnostics',
+          city: 'Sunnyvale',
+          country: 'US',
+          phone: '+18888383222',
+          paymentTerms: 'NET_30',
+          categories: 'PCR_REAGENTS,MOLECULAR_PLATES',
+          status: 'ACTIVE'
+        }
+      ];
+
+      var PREVIEW_TESTS = [
+        {
+          id: 'td-tsh-reflex',
+          testCode: 'TSH_REFLEX',
+          name: 'Thyroid Stimulating Hormone (TSH) w/ Reflex Free T4',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '3016-3',
+          snomedSpecimenCode: '119364003',
+          cptCode: '84443',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mIU/L',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '1.5',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.40', high: '4.50', critLow: '0.01', critHigh: '50.00', linearityMin: '0.005', linearityMax: '100.0' },
+            { sex: 'FEMALE', clinicalContext: 'GESTATIONAL_T1', minAgeDays: 5475, maxAgeDays: 18250, low: '0.10', high: '2.50', critLow: '0.01', critHigh: '20.00', linearityMin: '0.005', linearityMax: '100.0' }
+          ],
+          deltaCheckPct: '40.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [
+            { condition: 'numericValue < 0.40 || numericValue > 4.50', spawnTestId: 'td-ft4', spawnTestCode: 'FT4', useParentSpecimen: true, description: 'Automatically spawn Free T4 on existing SST specimen when TSH falls outside 0.40–4.50 mIU/L.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '34.00',
+          status: 'ACTIVE',
+          version: 3
+        },
+        {
+          id: 'td-trop-t-hs',
+          testCode: 'TROP_T_HS',
+          name: 'High-Sensitivity Cardiac Troponin T (Gen 5 STAT)',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '67151-1',
+          snomedSpecimenCode: '119361006',
+          cptCode: '84484',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ng/L',
+          containerType: 'Mint Green Lithium Heparin',
+          tubeColorHex: '#10b981',
+          minVolumeMl: '1.5',
+          statTatMinutes: 30,
+          routineTatMinutes: 90,
+          referenceRangesJson: [
+            { sex: 'MALE', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '22.0', critLow: '0.0', critHigh: '52.0', linearityMin: '6.0', linearityMax: '10000.0' },
+            { sex: 'FEMALE', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '14.0', critLow: '0.0', critHigh: '52.0', linearityMin: '6.0', linearityMax: '10000.0' }
+          ],
+          deltaCheckPct: '20.0',
+          deltaWindowHours: 24,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '58.00',
+          status: 'ACTIVE',
+          version: 2
+        },
+        {
+          id: 'td-k-serum',
+          testCode: 'K_SERUM',
+          name: 'Potassium, Serum / Lithium Heparin Plasma',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '2823-3',
+          snomedSpecimenCode: '119361006',
+          cptCode: '84132',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mmol/L',
+          containerType: 'Mint Green Lithium Heparin / Gold SST',
+          tubeColorHex: '#10b981',
+          minVolumeMl: '1.0',
+          statTatMinutes: 30,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '3.5', high: '5.1', critLow: '2.8', critHigh: '6.2', linearityMin: '1.5', linearityMax: '10.0' },
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 365, low: '3.7', high: '5.9', critLow: '2.8', critHigh: '6.5', linearityMin: '1.5', linearityMax: '10.0' }
+          ],
+          deltaCheckPct: '15.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '14.50',
+          status: 'ACTIVE',
+          version: 4
+        },
+        {
+          id: 'td-cmp',
+          testCode: 'CMP',
+          name: 'Comprehensive Metabolic Panel (14 Analytes)',
+          isPanel: true,
+          department: 'CHEMISTRY',
+          loincCode: '24323-8',
+          snomedSpecimenCode: '119364003',
+          cptCode: '80053',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'panel',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '3.0',
+          statTatMinutes: 45,
+          routineTatMinutes: 180,
+          referenceRangesJson: [
+            { analyte: 'Glucose', sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '70.0', high: '99.0', critLow: '45.0', critHigh: '450.0', linearityMin: '2.0', linearityMax: '750.0', unit: 'mg/dL' }
+          ],
+          deltaCheckPct: '25.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: ['td-k-serum'],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '42.00',
+          status: 'ACTIVE',
+          version: 3
+        },
+        {
+          id: 'td-cbc-diff',
+          testCode: 'CBC_DIFF',
+          name: 'Complete Blood Count with Automated Differential',
+          isPanel: true,
+          department: 'HEMATOLOGY',
+          loincCode: '57021-8',
+          snomedSpecimenCode: '119297000',
+          cptCode: '85025',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'g/dL',
+          containerType: 'Lavender K2-EDTA',
+          tubeColorHex: '#8b5cf6',
+          minVolumeMl: '2.0',
+          statTatMinutes: 35,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { analyte: 'Hemoglobin', sex: 'FEMALE', minAgeDays: 6570, maxAgeDays: 43800, low: '12.0', high: '15.5', critLow: '7.0', critHigh: '20.0', linearityMin: '1.0', linearityMax: '25.0' },
+            { analyte: 'Hemoglobin', sex: 'MALE', minAgeDays: 6570, maxAgeDays: 43800, low: '13.5', high: '17.5', critLow: '7.0', critHigh: '20.0', linearityMin: '1.0', linearityMax: '25.0' }
+          ],
+          deltaCheckPct: '15.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [
+            { condition: 'BLASTS_FLAG == true', spawnTestCode: 'PERIPH_SMEAR_PATH', useParentSpecimen: true, description: 'Auto-reflex manual peripheral blood smear review by Pathologist.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '28.00',
+          status: 'ACTIVE',
+          version: 5
+        },
+        {
+          id: 'td-ft4',
+          testCode: 'FT4',
+          name: 'Free Thyroxine (Free T4)',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '3024-7',
+          snomedSpecimenCode: '119364003',
+          cptCode: '84439',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ng/dL',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '1.0',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.82', high: '1.77', critLow: '0.30', critHigh: '5.00', linearityMin: '0.04', linearityMax: '7.77' }
+          ],
+          deltaCheckPct: '30.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '31.00',
+          status: 'ACTIVE',
+          version: 2
+        },
+        {
+          id: 'td-lipid',
+          testCode: 'LIPID',
+          name: 'Fasting Lipid Panel (Chol, Trig, HDL, Calc LDL)',
+          isPanel: true,
+          department: 'CHEMISTRY',
+          loincCode: '57698-3',
+          snomedSpecimenCode: '119364003',
+          cptCode: '80061',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mg/dL',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '2.0',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { analyte: 'LDL Cholesterol', sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '129.0', critLow: '0.0', critHigh: '500.0', linearityMin: '10.0', linearityMax: '800.0' }
+          ],
+          deltaCheckPct: '30.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '36.50',
+          status: 'ACTIVE',
+          version: 2
+        },
+        {
+          id: 'td-pt-inr',
+          testCode: 'PT_INR',
+          name: 'Prothrombin Time & International Normalized Ratio (INR)',
+          isPanel: false,
+          department: 'COAGULATION',
+          loincCode: '5902-2',
+          snomedSpecimenCode: '119361006',
+          cptCode: '85610',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ratio',
+          containerType: 'Light Blue 3.2% Sodium Citrate',
+          tubeColorHex: '#38bdf8',
+          minVolumeMl: '2.7',
+          statTatMinutes: 40,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.85', high: '1.15', critLow: '0.50', critHigh: '5.00', linearityMin: '0.50', linearityMax: '12.00' }
+          ],
+          deltaCheckPct: '35.0',
+          deltaWindowHours: 48,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '19.50',
+          status: 'ACTIVE',
+          version: 2
+        },
+        {
+          id: 'td-urine-cult',
+          testCode: 'URINE_CULT',
+          name: 'Urine Culture, Colony Count & CLSI Susceptibility (MIC/S-I-R)',
+          isPanel: false,
+          department: 'MICROBIOLOGY',
+          loincCode: '630-4',
+          snomedSpecimenCode: '122575003',
+          cptCode: '87086',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'CFU/mL',
+          containerType: 'Gray Boric Acid Preservative Tube',
+          tubeColorHex: '#64748b',
+          minVolumeMl: '4.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 2880,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'No significant growth (<10,000 CFU/mL)' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: 'colonyCount >= 100000', spawnTestCode: 'CLSI_AST_MIC', useParentSpecimen: true, description: 'Automatically reflex VITEK 2 CLSI MIC/S-I-R antibiogram with cascade suppression.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '48.00',
+          status: 'ACTIVE',
+          version: 4
+        },
+        {
+          id: 'td-enteric-pcr',
+          testCode: 'ENTERIC_PCR',
+          name: 'GI Enteric Pathogen 96-Well Multiplex RT-PCR Panel',
+          isPanel: true,
+          department: 'MOLECULAR',
+          loincCode: '82195-9',
+          snomedSpecimenCode: '119339001',
+          cptCode: '87505',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'Ct',
+          containerType: 'Cary-Blair Stool Transport Vial',
+          tubeColorHex: '#f97316',
+          minVolumeMl: '2.0',
+          statTatMinutes: 180,
+          routineTatMinutes: 480,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'NOT DETECTED (Internal Control Ct <= 34.0)' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: "pathogen == 'Salmonella enterica'", action: 'QUEUE_ELR_HL7_251', useParentSpecimen: false, description: 'Auto-queue statutory Public Health ELR HL7 2.5.1 submission.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '195.00',
+          status: 'ACTIVE',
+          version: 2
+        },
+        {
+          id: 'td-surg-bx-l4',
+          testCode: 'SURG_BX_L4',
+          name: 'Surgical Pathology Biopsy — Level IV (Gross -> Cassette -> Slide + CAP Synoptic)',
+          isPanel: false,
+          department: 'ANATOMIC_PATHOLOGY',
+          loincCode: '22034-3',
+          snomedSpecimenCode: '119376003',
+          cptCode: '88305',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'synoptic',
+          containerType: '10% Neutral Buffered Formalin Jar',
+          tubeColorHex: '#ec4899',
+          minVolumeMl: '20.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 4320,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'CAP Synoptic Protocol & Board-Certified Pathologist Sign-Out Required' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: "diagnosis == 'INVASIVE_CARCINOMA'", spawnTestCode: 'IHC_ER_PR_HER2', useParentSpecimen: true, description: 'Auto-reflex ER/PR/HER2 Immunohistochemistry stain slides.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '385.00',
+          status: 'ACTIVE',
+          version: 6
+        },
+        {
+          id: 'td-udox-part2',
+          testCode: 'UDOX_PART2',
+          name: 'Comprehensive Urine Drug Confirmation LC-MS/MS (42 CFR Part 2)',
+          isPanel: true,
+          department: 'SEND_OUT',
+          loincCode: '19295-5',
+          snomedSpecimenCode: '122575003',
+          cptCode: '80307',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'ng/mL',
+          containerType: 'Tamper-Evident Split Urine Cup',
+          tubeColorHex: '#ef4444',
+          minVolumeMl: '30.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 4320,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 4380, maxAgeDays: 43800, qualitativeNormal: 'Negative below SAMHSA LC-MS/MS cutoff' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: 'sup-mayo',
+          is42CfrPart2Sensitive: true,
+          feeScheduleUsd: '165.00',
+          status: 'ACTIVE',
+          version: 1
+        }
+      ];
+
+      var TUBE_SWATCHES = [
+        { hex: '#eab308', label: 'Gold SST' },
+        { hex: '#10b981', label: 'Mint Heparin' },
+        { hex: '#8b5cf6', label: 'Lavender EDTA' },
+        { hex: '#38bdf8', label: 'Light Blue Citrate' },
+        { hex: '#64748b', label: 'Gray Boric' },
+        { hex: '#f97316', label: 'Cary-Blair' },
+        { hex: '#ec4899', label: 'Formalin Pink' },
+        { hex: '#ef4444', label: '42 CFR Part 2 Red' }
+      ];
+
+      var DEFAULT_PROBES = {
+        TSH_REFLEX: 9.82,
+        TROP_T_HS: 84.5,
+        K_SERUM: 6.9,
+        CMP: 92.0,
+        CBC_DIFF: 8.9,
+        FT4: 0.68,
+        LIPID: 108.0,
+        PT_INR: 1.05
+      };
+
+      var SIM_PRESETS = {
+        TSH_REFLEX: [
+          { label: 'Margaret Holloway: 2.10 → 9.82 (48h)', prior: 2.10, current: 9.82, hours: 48, qcOk: true, flagsClean: true },
+          { label: 'Routine Stable: 2.10 → 2.45 (36h)', prior: 2.10, current: 2.45, hours: 36, qcOk: true, flagsClean: true },
+          { label: 'Gestational T1 Low: 1.40 → 0.08 (24h)', prior: 1.40, current: 0.08, hours: 24, qcOk: true, flagsClean: true }
+        ],
+        TROP_T_HS: [
+          { label: 'Arthur Pendelton ED: 14.2 → 84.5 (24h)', prior: 14.2, current: 84.5, hours: 24, qcOk: false, flagsClean: true },
+          { label: 'Rule-Out Stable: 9.0 → 9.8 (3h)', prior: 9.0, current: 9.8, hours: 3, qcOk: true, flagsClean: true },
+          { label: 'Acute Rise (QC Pass): 14.2 → 84.5 (6h)', prior: 14.2, current: 84.5, hours: 6, qcOk: true, flagsClean: true }
+        ],
+        K_SERUM: [
+          { label: 'Arthur Panic K+: 4.4 → 6.9 (18h)', prior: 4.4, current: 6.9, hours: 18, qcOk: true, flagsClean: true },
+          { label: 'Hemolyzed Tube: 4.2 → 5.6 (12h)', prior: 4.2, current: 5.6, hours: 12, qcOk: true, flagsClean: false },
+          { label: 'Normal Auto-Verify: 4.1 → 4.3 (24h)', prior: 4.1, current: 4.3, hours: 24, qcOk: true, flagsClean: true }
+        ],
+        CBC_DIFF: [
+          { label: 'Eleanor IV Dilution: 11.8 → 8.9 (36h)', prior: 11.8, current: 8.9, hours: 36, qcOk: true, flagsClean: true },
+          { label: 'Routine Stable: 13.8 → 13.5 (48h)', prior: 13.8, current: 13.5, hours: 48, qcOk: true, flagsClean: true }
+        ],
+        CMP: [
+          { label: 'Sofia Reyes Fasting: 89.0 → 92.0 (45d)', prior: 89.0, current: 92.0, hours: 1080, qcOk: true, flagsClean: true },
+          { label: 'Hyperglycemia Shift: 94.0 → 168.0 (12h)', prior: 94.0, current: 168.0, hours: 12, qcOk: true, flagsClean: true }
+        ],
+        FT4: [
+          { label: 'Margaret Reflex FT4: 1.15 → 0.68 (48h)', prior: 1.15, current: 0.68, hours: 48, qcOk: true, flagsClean: true },
+          { label: 'Euthyroid Stable: 1.18 → 1.24 (72h)', prior: 1.18, current: 1.24, hours: 72, qcOk: true, flagsClean: true }
+        ]
+      };
+
+      /* ---------- Application State ---------- */
+      var state = {
+        tests: [],
+        suppliers: [],
+        activeId: null,
+        selectedStratumIdx: 0,
+        dirty: false,
+        probeValue: 9.82,
+        sim: { stratumIdx: 0, prior: 2.10, current: 9.82, hours: 48, qcOk: true, flagsClean: true },
+        editingStratumIdx: -1,
+        editingReflexIdx: -1,
+        selectedTubeHex: '#eab308',
+        pendingConfirmFn: null,
+        aiHistory: []
+      };
+
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      function normalizeArrayField(val) {
+        if (Array.isArray(val)) return val;
+        if (typeof val === 'string' && val.trim()) {
+          try {
+            var parsed = JSON.parse(val);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      function normalizeTestRecord(rec) {
+        var c = cloneObj(rec);
+        c.referenceRangesJson = normalizeArrayField(c.referenceRangesJson);
+        c.reflexRulesJson = normalizeArrayField(c.reflexRulesJson);
+        c.panelChildTestIds = normalizeArrayField(c.panelChildTestIds);
+        c.tubeColorHex = c.tubeColorHex || '#6854df';
+        c.version = Number(c.version) || 1;
+        return c;
+      }
+
+      function getActiveTest() {
+        for (var i = 0; i < state.tests.length; i++) {
+          if (state.tests[i].id === state.activeId) return state.tests[i];
+        }
+        return state.tests[0] || null;
+      }
+
+      function findTestByIdOrCode(ref) {
+        if (!ref) return null;
+        for (var i = 0; i < state.tests.length; i++) {
+          if (state.tests[i].id === ref || state.tests[i].testCode === ref) return state.tests[i];
+        }
+        return null;
+      }
+
+      function isQuantitativeStratum(st) {
+        return st && st.low !== undefined && st.high !== undefined && !st.qualitativeNormal;
+      }
+
+      function isQuantitativeAssay(test) {
+        if (!test || !test.referenceRangesJson || !test.referenceRangesJson.length) return false;
+        return test.referenceRangesJson.some(isQuantitativeStratum);
+      }
+
+      function toNum(v) {
+        if (v === '' || v === null || v === undefined) return NaN;
+        return Number(v);
+      }
+
+      /* ---------- Mathematical Invariant Validation (Decimal128 Bounds) ---------- */
+      function validateStratum(st) {
+        if (!st) return { valid: false, errors: ['Empty stratum record.'] };
+        var errors = [];
+        var minAge = Number(st.minAgeDays);
+        var maxAge = Number(st.maxAgeDays);
+        if (isNaN(minAge) || isNaN(maxAge) || minAge < 0 || maxAge <= minAge) {
+          errors.push('maxAgeDays must be greater than minAgeDays (>= 0).');
+        }
+        if (isQuantitativeStratum(st)) {
+          var low = toNum(st.low);
+          var high = toNum(st.high);
+          var cLow = st.critLow !== undefined && st.critLow !== '' ? toNum(st.critLow) : low;
+          var cHigh = st.critHigh !== undefined && st.critHigh !== '' ? toNum(st.critHigh) : high;
+          var lMin = st.linearityMin !== undefined && st.linearityMin !== '' ? toNum(st.linearityMin) : NaN;
+          var lMax = st.linearityMax !== undefined && st.linearityMax !== '' ? toNum(st.linearityMax) : NaN;
+
+          if (isNaN(low) || isNaN(high) || isNaN(cLow) || isNaN(cHigh)) {
+            errors.push('All numeric bounds (critLow, low, high, critHigh) must be valid Decimal128 numbers.');
+          } else {
+            if (cLow > low) errors.push('critLow (' + st.critLow + ') exceeds normal low (' + st.low + ').');
+            if (low >= high) errors.push('normal low (' + st.low + ') must be strictly less than normal high (' + st.high + ').');
+            if (high > cHigh) errors.push('normal high (' + st.high + ') exceeds critHigh (' + st.critHigh + ').');
+            if (!isNaN(lMax) && cHigh > lMax) errors.push('critHigh (' + st.critHigh + ') exceeds linearityMax (' + st.linearityMax + ').');
+            if (!isNaN(lMin) && !isNaN(lMax) && lMin >= lMax) errors.push('linearityMin must be less than linearityMax.');
+          }
+        } else if (!st.qualitativeNormal || !String(st.qualitativeNormal).trim()) {
+          errors.push('Qualitative normal criterion text is required.');
+        }
+        return { valid: errors.length === 0, errors: errors };
+      }
+
+      function validateAssay(test) {
+        var issues = [];
+        if (!test.isPanel) {
+          if (!test.loincCode || !String(test.loincCode).trim()) issues.push('Non-panel assay requires canonical LOINC code.');
+          if (!test.ucumUnit || !String(test.ucumUnit).trim()) issues.push('Non-panel assay requires UCUM unit.');
+        }
+        (test.referenceRangesJson || []).forEach(function (st, idx) {
+          var v = validateStratum(st);
+          if (!v.valid) {
+            v.errors.forEach(function (e) { issues.push('Stratum #' + (idx + 1) + ': ' + e); });
+          }
+        });
+        return { valid: issues.length === 0, issues: issues };
+      }
+
+      function formatAgeSpan(minDays, maxDays) {
+        var minD = Number(minDays) || 0;
+        var maxD = Number(maxDays) || 43800;
+        if (maxD <= 365) {
+          return minD + '–' + Math.round(maxD / 30.4) + ' mos (' + minD + '–' + maxD + 'd)';
+        }
+        var minY = Math.round(minD / 365);
+        var maxY = Math.round(maxD / 365);
+        return minY + '–' + maxY + ' yrs (' + minD.toLocaleString() + '–' + maxD.toLocaleString() + 'd)';
+      }
+
+      function evaluateFlagForValue(val, st) {
+        if (!isQuantitativeStratum(st) || isNaN(val)) {
+          return { code: 'QUAL', label: 'Qualitative', tagClass: 'tag-abn', isCritical: false, isAbnormal: false, outOfLinearity: false };
+        }
+        var low = toNum(st.low);
+        var high = toNum(st.high);
+        var cLow = toNum(st.critLow);
+        var cHigh = toNum(st.critHigh);
+        var lMin = toNum(st.linearityMin);
+        var lMax = toNum(st.linearityMax);
+        var outLin = (!isNaN(lMin) && val < lMin) || (!isNaN(lMax) && val > lMax);
+
+        if (!isNaN(cLow) && val <= cLow && cLow < low) {
+          return { code: 'LL!', label: 'CRITICAL_LOW', tagClass: 'tag-crit', isCritical: true, isAbnormal: true, outOfLinearity: outLin };
+        }
+        if (!isNaN(cHigh) && val >= cHigh) {
+          return { code: 'HH!', label: 'CRITICAL_HIGH', tagClass: 'tag-crit', isCritical: true, isAbnormal: true, outOfLinearity: outLin };
+        }
+        if (val < low) {
+          return { code: 'L', label: 'LOW', tagClass: 'tag-info', isCritical: false, isAbnormal: true, outOfLinearity: outLin };
+        }
+        if (val > high) {
+          return { code: 'H', label: 'HIGH', tagClass: 'tag-warn', isCritical: false, isAbnormal: true, outOfLinearity: outLin };
+        }
+        return { code: 'N', label: 'NORMAL', tagClass: 'tag-ok', isCritical: false, isAbnormal: false, outOfLinearity: outLin };
+      }
+
+      function checkReflexTriggered(test, val) {
+        var triggered = [];
+        (test.reflexRulesJson || []).forEach(function (rule) {
+          var cond = String(rule.condition || '');
+          if (cond.indexOf('numericValue') >= 0 && !isNaN(val)) {
+            var ltMatch = cond.match(/numericValue\s*<\s*([0-9.]+)/);
+            var gtMatch = cond.match(/numericValue\s*>\s*([0-9.]+)/);
+            var hit = false;
+            if (ltMatch && val < parseFloat(ltMatch[1])) hit = true;
+            if (gtMatch && val > parseFloat(gtMatch[1])) hit = true;
+            if (hit) triggered.push(rule);
+          }
+        });
+        return triggered;
+      }
+
+      /* ---------- Route Resolution & Navigation ---------- */
+      function resolveRouteEntityId() {
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.getRouteParam === 'function') {
+            var p = window.rapiderApi.getRouteParam('id');
+            if (p) return decodeURIComponent(p);
+          }
+        } catch (e) {}
+        var hash = window.location.hash || '';
+        var m = hash.match(/#\/test-definition-detail\/([^/?#]+)/);
+        if (m && m[1]) return decodeURIComponent(m[1]);
+        var sp = new URLSearchParams(window.location.search);
+        return sp.get('testCode') || null;
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            window.rapiderApi.navigate(entityId ? [route, entityId] : [route]);
+            return;
+          } catch (e) {}
+        }
+        window.location.hash = entityId ? '#/' + route + '/' + encodeURIComponent(entityId) : '#/' + route;
+      }
+
+      function syncAssaySelection(testId, updateHash) {
+        var found = findTestByIdOrCode(testId) || state.tests[0];
+        if (!found) return;
+        state.activeId = found.id;
+        state.selectedStratumIdx = 0;
+        state.dirty = false;
+
+        // Initialize probe & simulator defaults for this assay
+        if (isQuantitativeAssay(found)) {
+          var st0 = found.referenceRangesJson.find(isQuantitativeStratum);
+          var defProbe = DEFAULT_PROBES[found.testCode];
+          state.probeValue = defProbe !== undefined ? defProbe : ((toNum(st0.low) + toNum(st0.high)) / 2);
+          var presets = SIM_PRESETS[found.testCode];
+          if (presets && presets.length) {
+            state.sim = {
+              stratumIdx: 0,
+              prior: presets[0].prior,
+              current: presets[0].current,
+              hours: presets[0].hours,
+              qcOk: presets[0].qcOk,
+              flagsClean: presets[0].flagsClean
+            };
+          } else {
+            var mid = Number(((toNum(st0.low) + toNum(st0.high)) / 2).toFixed(2));
+            state.sim = { stratumIdx: 0, prior: mid, current: Number((mid * 1.06).toFixed(2)), hours: 24, qcOk: true, flagsClean: true };
+          }
+        }
+
+        if (updateHash) {
+          try {
+            var targetHash = '#/test-definition-detail/' + encodeURIComponent(found.id);
+            if (window.location.hash !== targetHash) {
+              history.replaceState(null, '', targetHash);
+            }
+          } catch (e) {}
+        }
+        renderAll();
+      }
+
+      /* ---------- Rendering Functions ---------- */
+      function renderAssaySwitcher() {
+        var sel = document.getElementById('assaySwitcher');
+        if (!sel) return;
+        sel.innerHTML = state.tests.map(function (t) {
+          var badge = t.is42CfrPart2Sensitive ? ' [42 CFR Pt 2]' : (t.reflexRulesJson && t.reflexRulesJson.length ? ' [⚡ Reflex]' : '');
+          return '<option value="' + esc(t.id) + '"' + (t.id === state.activeId ? ' selected' : '') + '>' +
+            esc(t.testCode + ' — ' + t.name + badge) + '</option>';
+        }).join('');
+      }
+
+      function renderDirtyState() {
+        var pill = document.getElementById('dirtyPill');
+        var lbl = document.getElementById('saveVersionLabel');
+        var t = getActiveTest();
+        if (pill) pill.classList.toggle('visible', !!state.dirty);
+        if (lbl && t) {
+          lbl.textContent = state.dirty ? ('Save Compendium v' + (t.version + 1)) : ('Save Compendium Version (v' + t.version + ')');
+        }
+      }
+
+      function renderHero(t) {
+        var hero = document.getElementById('assayHero');
+        if (!hero || !t) return;
+        var unitDisp = t.ucumUnit || 'unit';
+        var cliaTone = t.cliaComplexity === 'HIGH' ? 'tag-dark-warn' : 'tag-dark-ok';
+        var part2Badge = t.is42CfrPart2Sensitive
+          ? '<span class="tag tag-dark-crit">🔒 42 CFR Part 2 Segmented</span>'
+          : '';
+        var vendor = state.suppliers.find(function (s) { return s.id === t.referenceVendorId; });
+        var sendoutBadge = vendor
+          ? '<span class="tag tag-dark">✈ Send-Out: ' + esc(vendor.name) + '</span>'
+          : '';
+        var reflexBadge = (t.reflexRulesJson && t.reflexRulesJson.length)
+          ? '<span class="tag tag-dark">⚡ ' + t.reflexRulesJson.length + ' Reflex Rule' + (t.reflexRulesJson.length > 1 ? 's' : '') + '</span>'
+          : '';
+
+        hero.innerHTML =
+          '<div class="assay-hero-stripe" style="background:' + esc(t.tubeColorHex) + ';"></div>' +
+          '<div class="hero-top-row">' +
+            '<div class="hero-identity">' +
+              '<div class="tube-emblem" title="' + esc(t.containerType) + '">' +
+                '<span class="tube-cap-bar" style="background:' + esc(t.tubeColorHex) + ';"></span>' +
+                '<span class="tube-glass"><span class="tube-fill" style="background:' + esc(t.tubeColorHex) + ';"></span></span>' +
+              '</div>' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div class="hero-eyebrow-row">' +
+                  '<span class="hero-code mono">' + esc(t.testCode) + '</span>' +
+                  '<span class="tag tag-dark">' + esc(t.department) + '</span>' +
+                  '<span class="tag tag-dark">' + (t.isPanel ? 'Orderable Panel' : 'Single Assay') + '</span>' +
+                  '<span class="tag ' + cliaTone + '">CLIA ' + esc(t.cliaComplexity) + '</span>' +
+                  reflexBadge +
+                  sendoutBadge +
+                  part2Badge +
+                  '<span class="tag tag-dark-ok">v' + esc(t.version) + ' · ' + esc(t.status) + '</span>' +
+                '</div>' +
+                '<h1 class="assay-title">' + esc(t.name) + '</h1>' +
+                '<p class="hero-sub">' +
+                  '<span>Container: <strong>' + esc(t.containerType) + '</strong></span>' +
+                  '<span class="hero-sub-dot">•</span>' +
+                  '<span>Min Volume: <strong class="tabular">' + esc(t.minVolumeMl) + ' mL</strong></span>' +
+                  '<span class="hero-sub-dot">•</span>' +
+                  '<span>Fee Schedule (Zero-PHI CPT): <strong class="tabular">$' + esc(t.feeScheduleUsd) + ' USD</strong></span>' +
+                '</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hero-meta-grid">' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">LOINC Code</div>' +
+              '<div class="hero-meta-val mono">' + esc(t.loincCode || '—') + '</div>' +
+              '<div class="hero-meta-sub">FHIR Observation Code</div>' +
+            '</div>' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">SNOMED Specimen</div>' +
+              '<div class="hero-meta-val mono">' + esc(t.snomedSpecimenCode || '—') + '</div>' +
+              '<div class="hero-meta-sub">Canonical Matrix</div>' +
+            '</div>' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">CPT Billing Code</div>' +
+              '<div class="hero-meta-val mono">' + esc(t.cptCode || '—') + '</div>' +
+              '<div class="hero-meta-sub tabular">$' + esc(t.feeScheduleUsd) + ' · #154 Sanitized</div>' +
+            '</div>' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">CLIA Complexity</div>' +
+              '<div class="hero-meta-val">' + esc(t.cliaComplexity) + '</div>' +
+              '<div class="hero-meta-sub">' + (t.cliaComplexity === 'HIGH' ? 'LrnCredential Gate Active' : 'MLS / Core Bench Cleared') + '</div>' +
+            '</div>' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">TAT SLA Target</div>' +
+              '<div class="hero-meta-val tabular">' + esc(t.statTatMinutes) + 'm / ' + esc(t.routineTatMinutes) + 'm</div>' +
+              '<div class="hero-meta-sub">STAT vs Routine</div>' +
+            '</div>' +
+            '<div class="hero-meta-tile">' +
+              '<div class="hero-meta-label">UCUM Unit</div>' +
+              '<div class="hero-meta-val mono">' + esc(unitDisp) + '</div>' +
+              '<div class="hero-meta-sub">Decimal128 Precision</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderKpiStrip(t) {
+        var el = document.getElementById('assayKpiStrip');
+        if (!el || !t) return;
+        var valCheck = validateAssay(t);
+        var strataCount = (t.referenceRangesJson || []).length;
+        var reflexCount = (t.reflexRulesJson || []).length;
+        var deltaPct = Number(t.deltaCheckPct) || 0;
+        var deltaHrs = Number(t.deltaWindowHours) || 0;
+
+        el.innerHTML =
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">Stratified Intervals</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value tabular ' + (valCheck.valid ? 'ok' : 'crit') + '">' + strataCount + '</span>' +
+              '<span class="tag ' + (valCheck.valid ? 'tag-ok' : 'tag-crit') + '">' + (valCheck.valid ? 'Bounds Valid ✓' : 'Invariant Error') + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">Age / Sex / Gestational strata</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">Delta-Check Gate</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value tabular">' + (deltaPct > 0 ? ('±' + esc(t.deltaCheckPct) + '%') : 'N/A') + '</span>' +
+              '<span class="tag ' + (deltaPct > 0 ? 'tag-delta' : 'tag-neutral') + '">' + (deltaHrs > 0 ? (deltaHrs + 'h Window') : 'Qualitative') + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">Auto-verify shift ceiling</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">Reflex Cascades</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value tabular accent">' + reflexCount + '</span>' +
+              '<span class="tag ' + (reflexCount > 0 ? 'tag-primary' : 'tag-neutral') + '">' + (reflexCount > 0 ? '⚡ Standing Rule' : 'Manual Only') + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">' + (reflexCount > 0 ? esc(t.reflexRulesJson[0].spawnTestCode || t.reflexRulesJson[0].action || 'Active') : 'No auto-spawn rules') + '</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">TAT SLA Envelope</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value tabular">' + esc(t.statTatMinutes) + 'm</span>' +
+              '<span class="tag tag-info tabular">Routine ' + esc(t.routineTatMinutes) + 'm</span>' +
+            '</div>' +
+            '<div class="kpi-sub">In-lab receipt to verify</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">Compendium Version</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value tabular">v' + esc(t.version) + '</span>' +
+              '<span class="tag ' + (t.status === 'ACTIVE' ? 'tag-ok' : 'tag-neutral') + '">' + esc(t.status) + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">Optimistic concurrency lock</div>' +
+          '</div>';
+      }
+
+      /* ---------- Interactive SVG Stratified Reference Range Band Visualizer ---------- */
+      function renderRangeStudio(t) {
+        var strata = t.referenceRangesJson || [];
+        var countTag = document.getElementById('strataCountTag');
+        if (countTag) countTag.textContent = strata.length + (strata.length === 1 ? ' Stratum' : ' Strata');
+
+        var valCheck = validateAssay(t);
+        var invBar = document.getElementById('invariantBar');
+        if (invBar) {
+          invBar.className = 'invariant-bar' + (valCheck.valid ? '' : ' invalid');
+          invBar.innerHTML =
+            '<div class="invariant-left">' +
+              (valCheck.valid
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>' +
+                  '<span>CLIA Mathematical Invariant Verified: <span class="mono">critLow &le; low &lt; high &le; critHigh</span> across all ' + strata.length + ' strata</span>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>' +
+                  '<span>Invariant Conflict Blocking Save: ' + esc(valCheck.issues[0]) + '</span>') +
+            '</div>' +
+            '<div class="wcag-legend">' +
+              '<span class="tag tag-crit">LL! Crit Low</span>' +
+              '<span class="tag tag-info">L Low</span>' +
+              '<span class="tag tag-ok">N Normal</span>' +
+              '<span class="tag tag-warn">H High</span>' +
+              '<span class="tag tag-crit">HH! Crit High</span>' +
+            '</div>';
+        }
+
+        var viz = document.getElementById('rangeVisualizerContainer');
+        if (!viz) return;
+
+        if (!isQuantitativeAssay(t)) {
+          var q0 = strata[0] || {};
+          viz.innerHTML =
+            '<div class="qualitative-stage">' +
+              '<div class="qual-main">' +
+                '<h3 class="qual-title">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="m9 15 2 2 4-4"></path></svg>' +
+                  '<span>Qualitative / Synoptic Diagnostic Interpretive Gate (' + esc(t.department) + ')</span>' +
+                '</h3>' +
+                '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">This assay evaluates structured microbiology colony thresholds, RT-PCR Ct controls, CAP synoptic protocols, or LC-MS/MS cutoffs rather than linear numeric panic bands.</div>' +
+                '<div class="qual-criterion">Normal / Expected Criterion: ' + esc(q0.qualitativeNormal || 'Defined per stratum below') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">' +
+                '<span class="tag tag-abn">ABN Flag on Deviation</span>' +
+                '<span class="tag ' + (t.cliaComplexity === 'HIGH' ? 'tag-warn' : 'tag-info') + '">CLIA ' + esc(t.cliaComplexity) + ' Sign-Off</span>' +
+              '</div>' +
+            '</div>';
+        } else {
+          // Build interactive probe + proportional SVG visualizer
+          var quantStrata = strata.filter(isQuantitativeStratum);
+          var unit = (quantStrata[0] && quantStrata[0].unit) || t.ucumUnit || '';
+          var domainMin = Infinity;
+          var domainMax = -Infinity;
+          quantStrata.forEach(function (st) {
+            var vals = [toNum(st.linearityMin), toNum(st.critLow), toNum(st.low), toNum(st.high), toNum(st.critHigh)];
+            vals.forEach(function (v) {
+              if (!isNaN(v)) {
+                if (v < domainMin) domainMin = v;
+                if (v > domainMax) domainMax = v;
+              }
+            });
+          });
+          if (!isFinite(domainMin)) domainMin = 0;
+          if (!isFinite(domainMax) || domainMax <= domainMin) domainMax = domainMin + 10;
+          var span = domainMax - domainMin;
+          var axisMin = Math.max(0, domainMin - span * 0.08);
+          var axisMax = domainMax + span * 0.14;
+          var step = span > 100 ? 1 : (span > 20 ? 0.5 : (span > 5 ? 0.1 : 0.01));
+
+          // Evaluate probe on selected stratum
+          var activeSt = quantStrata[state.selectedStratumIdx] || quantStrata[0];
+          var probeFlag = evaluateFlagForValue(state.probeValue, activeSt);
+          var probeReflex = checkReflexTriggered(t, state.probeValue);
+
+          // Construct SVG with clean proportional tracks
+          var svgW = 920;
+          var leftLabelW = 210;
+          var rightBadgeW = 122;
+          var trackX = leftLabelW;
+          var trackW = svgW - leftLabelW - rightBadgeW;
+          var rowH = 68;
+          var headerH = 30;
+          var footerH = 26;
+          var svgH = headerH + quantStrata.length * rowH + footerH;
+
+          // Piecewise visual mapping so very wide ranges (like TSH 0.01..50 vs 0.40..4.50 or Troponin 0..52) stay crystal clear
+          function mapX(v) {
+            var clamped = Math.max(axisMin, Math.min(axisMax, v));
+            var useLog = (axisMax / Math.max(0.05, axisMin + 0.05)) > 25 && axisMax > 20;
+            if (useLog) {
+              var s = Math.log10(clamped - axisMin + 1) / Math.log10(axisMax - axisMin + 1);
+              return trackX + s * trackW;
+            }
+            return trackX + ((clamped - axisMin) / (axisMax - axisMin)) * trackW;
+          }
+
+          var svgParts = [];
+          svgParts.push('<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" role="img" aria-label="Stratified reference range bands for ' + esc(t.testCode) + '">');
+          svgParts.push('<defs><pattern id="linHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#cbd5e1" stroke-width="1.5"/></pattern></defs>');
+
+          // Header scale labels
+          svgParts.push('<text x="10" y="18" fill="#6e798f" font-size="10.5" font-weight="700" letter-spacing="0.06em">DEMOGRAPHIC STRATUM</text>');
+          svgParts.push('<text x="' + trackX + '" y="18" fill="#6e798f" font-size="10.5" font-weight="700" letter-spacing="0.06em">PHYSIOLOGICAL &amp; PANIC INTERVALS (' + esc(unit) + ')</text>');
+          svgParts.push('<text x="' + (svgW - rightBadgeW + 12) + '" y="18" fill="#6e798f" font-size="10.5" font-weight="700" letter-spacing="0.06em">PROBE CALL</text>');
+          svgParts.push('<line x1="0" y1="25" x2="' + svgW + '" y2="25" stroke="#e9ecf3" stroke-width="1"/>');
+
+          quantStrata.forEach(function (st, idx) {
+            var y0 = headerH + idx * rowH;
+            var bandY = y0 + 18;
+            var bandH = 22;
+            var isSel = idx === state.selectedStratumIdx;
+            var cLow = toNum(st.critLow);
+            var low = toNum(st.low);
+            var high = toNum(st.high);
+            var cHigh = toNum(st.critHigh);
+
+            var xStart = trackX;
+            var xEnd = trackX + trackW;
+            var xCL = mapX(cLow);
+            var xL = mapX(low);
+            var xH = mapX(high);
+            var xCH = mapX(cHigh);
+
+            var fl = evaluateFlagForValue(state.probeValue, st);
+            var lblMain = (st.analyte ? (st.analyte + ' · ') : '') + (st.sex === 'ALL' ? 'All Sexes' : st.sex) + (st.clinicalContext ? (' · ' + st.clinicalContext.replace(/_/g, ' ')) : '');
+            var lblSub = formatAgeSpan(st.minAgeDays, st.maxAgeDays);
+
+            if (isSel) {
+              svgParts.push('<rect x="2" y="' + (y0 + 3) + '" width="' + (svgW - 4) + '" height="' + (rowH - 6) + '" rx="9" fill="#f5f3ff" stroke="#d9d2fb" stroke-width="1"/>');
+            }
+
+            // Left label
+            svgParts.push('<text x="12" y="' + (y0 + 27) + '" fill="#172137" font-size="12" font-weight="700">' + esc(lblMain.slice(0, 28)) + '</text>');
+            svgParts.push('<text x="12" y="' + (y0 + 44) + '" fill="#6e798f" font-size="10.5">' + esc(lblSub) + '</text>');
+
+            // Base track
+            svgParts.push('<rect x="' + xStart + '" y="' + bandY + '" width="' + trackW + '" height="' + bandH + '" rx="5" fill="url(#linHatch)" stroke="#d7dce8" stroke-width="1"/>');
+
+            // Critical Low (LL!)
+            if (xCL > xStart + 1) {
+              svgParts.push('<rect x="' + xStart + '" y="' + bandY + '" width="' + Math.max(0, xCL - xStart) + '" height="' + bandH + '" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>');
+            }
+            // Low (L)
+            if (xL > xCL + 1) {
+              svgParts.push('<rect x="' + xCL + '" y="' + bandY + '" width="' + Math.max(0, xL - xCL) + '" height="' + bandH + '" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>');
+            }
+            // Normal (N) Emerald
+            if (xH > xL + 1) {
+              svgParts.push('<rect x="' + xL + '" y="' + bandY + '" width="' + Math.max(4, xH - xL) + '" height="' + bandH + '" fill="#10b981" fill-opacity="0.22" stroke="#059669" stroke-width="1.5"/>');
+            }
+            // High (H) Amber
+            if (xCH > xH + 1) {
+              svgParts.push('<rect x="' + xH + '" y="' + bandY + '" width="' + Math.max(0, xCH - xH) + '" height="' + bandH + '" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>');
+            }
+            // Critical High (HH!) Crimson
+            if (xEnd > xCH + 1) {
+              svgParts.push('<rect x="' + xCH + '" y="' + bandY + '" width="' + Math.max(0, xEnd - xCH) + '" height="' + bandH + '" rx="4" fill="#fee2e2" stroke="#f87171" stroke-width="1"/>');
+            }
+
+            // Cutpoint ticks & values
+            var ticks = [
+              { x: xCL, val: st.critLow, color: '#dc2626', tag: 'LL!' },
+              { x: xL, val: st.low, color: '#059669', tag: '' },
+              { x: xH, val: st.high, color: '#059669', tag: '' },
+              { x: xCH, val: st.critHigh, color: '#dc2626', tag: 'HH!' }
+            ];
+            var lastTickX = -999;
+            ticks.forEach(function (tk) {
+              svgParts.push('<line x1="' + tk.x.toFixed(1) + '" y1="' + (bandY - 2) + '" x2="' + tk.x.toFixed(1) + '" y2="' + (bandY + bandH + 4) + '" stroke="' + tk.color + '" stroke-width="1.6"/>');
+              if (tk.x - lastTickX > 36) {
+                svgParts.push('<text x="' + tk.x.toFixed(1) + '" y="' + (bandY + bandH + 16) + '" text-anchor="middle" fill="' + tk.color + '" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">' + esc(tk.val) + '</text>');
+                lastTickX = tk.x;
+              }
+            });
+
+            // Normal range label centered inside emerald band if wide enough
+            if (xH - xL > 68) {
+              svgParts.push('<text x="' + ((xL + xH) / 2).toFixed(1) + '" y="' + (bandY + 14.5) + '" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="700">N ' + esc(st.low + '–' + st.high) + '</text>');
+            }
+
+            // Right Probe Call pill
+            var pillFill = fl.code === 'N' ? '#ecfdf5' : (fl.isCritical ? '#fef2f2' : (fl.code === 'L' ? '#eff6ff' : '#fffbeb'));
+            var pillStroke = fl.code === 'N' ? '#a7f3d0' : (fl.isCritical ? '#fecaca' : (fl.code === 'L' ? '#bfdbfe' : '#fde68a'));
+            var pillText = fl.code === 'N' ? '#059669' : (fl.isCritical ? '#dc2626' : (fl.code === 'L' ? '#2563eb' : '#b45309'));
+            var bx = svgW - rightBadgeW + 12;
+            svgParts.push('<rect x="' + bx + '" y="' + (bandY + 1) + '" width="98" height="20" rx="5" fill="' + pillFill + '" stroke="' + pillStroke + '" stroke-width="1"/>');
+            svgParts.push('<text x="' + (bx + 49) + '" y="' + (bandY + 14.5) + '" text-anchor="middle" fill="' + pillText + '" font-size="10.5" font-weight="700">' + esc(fl.code + ' · ' + fl.label.replace('CRITICAL_', 'CRIT ')) + '</text>');
+          });
+
+          // Live Purple Probe Hairline across all strata
+          var px = mapX(state.probeValue);
+          svgParts.push('<line x1="' + px.toFixed(1) + '" y1="' + (headerH - 2) + '" x2="' + px.toFixed(1) + '" y2="' + (svgH - footerH + 4) + '" stroke="#6854df" stroke-width="2.2" stroke-dasharray="4 2"/>');
+          svgParts.push('<circle cx="' + px.toFixed(1) + '" cy="' + (headerH - 2) + '" r="4.5" fill="#6854df"/>');
+          svgParts.push('<text x="' + Math.min(svgW - rightBadgeW - 24, Math.max(trackX + 24, px)).toFixed(1) + '" y="' + (svgH - 6) + '" text-anchor="middle" fill="#6854df" font-size="11" font-weight="700">Probe: ' + esc(state.probeValue) + ' ' + esc(unit) + '</text>');
+
+          svgParts.push('</svg>');
+
+          viz.innerHTML =
+            '<div class="probe-bar">' +
+              '<div class="probe-controls">' +
+                '<span class="probe-label">Live Value Probe (' + esc(unit) + '):</span>' +
+                '<input type="number" id="probeNumInput" class="probe-input mono tabular" step="' + step + '" value="' + esc(state.probeValue) + '" aria-label="Probe numeric value">' +
+                '<input type="range" id="probeSlider" class="probe-slider" min="' + axisMin.toFixed(2) + '" max="' + axisMax.toFixed(2) + '" step="' + step + '" value="' + Math.min(axisMax, Math.max(axisMin, state.probeValue)) + '" aria-label="Slide probe value">' +
+              '</div>' +
+              '<div class="probe-readout">' +
+                '<span class="tag ' + probeFlag.tagClass + '">' + esc(probeFlag.code + ' · ' + probeFlag.label) + '</span>' +
+                (probeFlag.outOfLinearity ? '<span class="tag tag-abn">Outside Linearity — Dilute</span>' : '<span class="tag tag-neutral">Within Linearity</span>') +
+                (probeReflex.length ? '<span class="tag tag-primary">⚡ Triggers Reflex → ' + esc(probeReflex[0].spawnTestCode || probeReflex[0].action) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="svg-band-stage">' + svgParts.join('') + '</div>';
+
+          // Bind probe slider & input
+          var pIn = document.getElementById('probeNumInput');
+          var pSl = document.getElementById('probeSlider');
+          if (pIn) {
+            pIn.addEventListener('input', function () {
+              var v = parseFloat(pIn.value);
+              if (!isNaN(v)) {
+                state.probeValue = v;
+                renderRangeStudio(getActiveTest());
+              }
+            });
+          }
+          if (pSl) {
+            pSl.addEventListener('input', function () {
+              var v = parseFloat(pSl.value);
+              if (!isNaN(v)) {
+                state.probeValue = Number(v.toFixed(step < 0.1 ? 2 : 1));
+                renderRangeStudio(getActiveTest());
+              }
+            });
+          }
+        }
+
+        // Render Editable Decimal128 Stratified Interval Cards
+        var grid = document.getElementById('strataCardsGrid');
+        if (!grid) return;
+        if (!strata.length) {
+          grid.innerHTML =
+            '<div class="empty-dashed" style="grid-column:1 / -1;">' +
+              '<div class="empty-dashed-title">No Stratified Intervals Configured</div>' +
+              '<div class="empty-dashed-sub">Define age, biological sex, or gestational Decimal128 bounds before activating auto-verification.</div>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = strata.map(function (st, idx) {
+          var v = validateStratum(st);
+          var isSel = idx === state.selectedStratumIdx;
+          var unit = st.unit || t.ucumUnit || '';
+          var sexBadge = st.sex === 'FEMALE' ? 'tag-abn' : (st.sex === 'MALE' ? 'tag-info' : 'tag-neutral');
+
+          var bodyHtml = isQuantitativeStratum(st)
+            ? '<div class="bounds-matrix">' +
+                '<div class="bound-cell"><div class="bound-cell-lbl">Lin Min</div><div class="bound-cell-val mono tabular">' + esc(st.linearityMin || '—') + '</div></div>' +
+                '<div class="bound-cell is-crit"><div class="bound-cell-lbl">LL! Crit</div><div class="bound-cell-val mono tabular">' + esc(st.critLow) + '</div></div>' +
+                '<div class="bound-cell is-norm"><div class="bound-cell-lbl">Low</div><div class="bound-cell-val mono tabular">' + esc(st.low) + '</div></div>' +
+                '<div class="bound-cell is-norm"><div class="bound-cell-lbl">High</div><div class="bound-cell-val mono tabular">' + esc(st.high) + '</div></div>' +
+                '<div class="bound-cell is-crit"><div class="bound-cell-lbl">HH! Crit</div><div class="bound-cell-val mono tabular">' + esc(st.critHigh) + '</div></div>' +
+                '<div class="bound-cell"><div class="bound-cell-lbl">Lin Max</div><div class="bound-cell-val mono tabular">' + esc(st.linearityMax || '—') + '</div></div>' +
+              '</div>'
+            : '<div style="padding:10px 12px;border-radius:8px;background:var(--ok-soft);border:1px solid var(--ok-border);font-size:12.5px;font-weight:600;color:#065f46;">' +
+                esc(st.qualitativeNormal) +
+              '</div>';
+
+          return (
+            '<article class="stratum-card' + (isSel ? ' selected' : '') + (v.valid ? '' : ' invalid') + '" data-select-stratum="' + idx + '">' +
+              '<div class="stratum-head">' +
+                '<div>' +
+                  '<div class="stratum-title">' +
+                    '<span class="tag ' + sexBadge + '">' + esc(st.sex || 'ALL') + '</span>' +
+                    (st.analyte ? '<span>' + esc(st.analyte) + '</span>' : '<span>Stratum #' + (idx + 1) + '</span>') +
+                    (st.clinicalContext ? '<span class="tag tag-primary">' + esc(st.clinicalContext.replace(/_/g, ' ')) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="stratum-sub tabular">Age: ' + esc(formatAgeSpan(st.minAgeDays, st.maxAgeDays)) + (unit ? (' · Unit: ' + esc(unit)) : '') + '</div>' +
+                '</div>' +
+                '<div class="stratum-actions">' +
+                  '<button type="button" class="btn btn-sm" data-edit-stratum="' + idx + '">' +
+                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                    '<span>Edit</span>' +
+                  '</button>' +
+                  '<button type="button" class="btn-icon-danger" data-delete-stratum="' + idx + '" title="Delete Stratum" aria-label="Delete Stratum">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              bodyHtml +
+              '<div class="stratum-foot">' +
+                '<span>' + (v.valid ? '✓ critLow &le; low &lt; high &le; critHigh' : ('⚠ ' + esc(v.errors[0]))) + '</span>' +
+                '<span class="mono">Decimal128</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      /* ---------- Left Lower Panel: Delta-Check Formula & Live What-If Simulator (LIM-018) ---------- */
+      function renderDeltaSimulator(t) {
+        var hdrBadge = document.getElementById('deltaHeaderBadge');
+        var body = document.getElementById('deltaSimulatorBody');
+        if (!body || !t) return;
+
+        var pct = Number(t.deltaCheckPct) || 0;
+        var hrs = Number(t.deltaWindowHours) || 0;
+        if (hdrBadge) {
+          hdrBadge.textContent = pct > 0 ? ('Δ ±' + t.deltaCheckPct + '% / ' + hrs + 'h') : 'Δ N/A (Qualitative)';
+        }
+
+        var quantMode = isQuantitativeAssay(t);
+        var strata = (t.referenceRangesJson || []).filter(isQuantitativeStratum);
+        var activeSt = strata[state.sim.stratumIdx] || strata[0] || null;
+        var unit = (activeSt && activeSt.unit) || t.ucumUnit || '';
+        var presets = SIM_PRESETS[t.testCode] || [];
+
+        var configHtml =
+          '<div class="formula-box">' +
+            '<div>' +
+              '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;font-weight:700;margin-bottom:2px;">Deterministic Delta-Check Rule</div>' +
+              '<div class="formula-code mono">|New &minus; Prior| / |Prior| &times; 100 &gt; ' + esc(t.deltaCheckPct || '0.0') + '% within ' + esc(hrs) + 'h</div>' +
+            '</div>' +
+            '<span class="tag tag-dark">' + (pct > 0 ? 'Active Guard' : 'Disabled') + '</span>' +
+          '</div>' +
+          '<div class="delta-config-row">' +
+            '<div class="field">' +
+              '<label for="cfgDeltaPct">Delta Threshold % (Decimal128)</label>' +
+              '<input id="cfgDeltaPct" class="input mono tabular" type="text" inputmode="decimal" value="' + esc(t.deltaCheckPct || '0.0') + '">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="cfgDeltaHrs">Lookback Window (Hours)</label>' +
+              '<input id="cfgDeltaHrs" class="input tabular" type="number" min="0" max="720" value="' + esc(hrs) + '">' +
+            '</div>' +
+            '<button type="button" class="btn" id="btnApplyDeltaCfg">Update Rule</button>' +
+          '</div>';
+
+        if (!quantMode) {
+          body.innerHTML = configHtml +
+            '<div class="empty-dashed">' +
+              '<div class="empty-dashed-title">Quantitative Delta Simulator Not Applicable</div>' +
+              '<div class="empty-dashed-sub">This ' + esc(t.department) + ' assay is qualitative/synoptic and always routes to specialized ' + esc(t.cliaComplexity) + '-complexity manual or pathologist verification rather than numeric delta auto-release.</div>' +
+            '</div>';
+          bindDeltaConfigButton();
+          return;
+        }
+
+        // Compute What-If Auto-Verification outcome
+        var prior = Number(state.sim.prior);
+        var curr = Number(state.sim.current);
+        var elapsed = Number(state.sim.hours);
+        var absDiff = curr - prior;
+        var pctChange = prior !== 0 ? (Math.abs(absDiff) / Math.abs(prior)) * 100 : 0;
+        var withinWindow = hrs > 0 && elapsed <= hrs;
+        var deltaBreached = pct > 0 && withinWindow && pctChange > pct;
+        var flagObj = evaluateFlagForValue(curr, activeSt);
+        var reflexHits = checkReflexTriggered(t, curr);
+
+        var gateQc = !!state.sim.qcOk;
+        var gateInst = !!state.sim.flagsClean;
+        var gateBounds = !flagObj.isCritical && !flagObj.outOfLinearity && !flagObj.isAbnormal;
+        var gateDelta = !deltaBreached;
+        var autoVerifyPass = gateQc && gateInst && gateBounds && gateDelta;
+
+        var blockReasons = [];
+        if (!gateQc) blockReasons.push('Active Westgard QC is OUT_OF_CONTROL (Hard Lockout)');
+        if (!gateInst) blockReasons.push('Instrument interference flag (Hemolysis/Clot/Lipemia)');
+        if (flagObj.isCritical) blockReasons.push('Critical Panic Bound ' + flagObj.code + ' (Triggers 15-min CLIA Read-Back)');
+        else if (flagObj.outOfLinearity) blockReasons.push('Value outside analytical linearity (Dilution rerun required)');
+        else if (flagObj.isAbnormal) blockReasons.push('Abnormal result (' + flagObj.code + ' ' + flagObj.label + ') requires bench review');
+        if (!gateDelta) blockReasons.push('72h/Window Delta ' + pctChange.toFixed(1) + '% exceeds ±' + pct.toFixed(1) + '% ceiling');
+
+        var verdictClass = autoVerifyPass ? '' : (flagObj.isCritical || !gateQc ? ' blocked' : ' warn');
+        var verdictTitle = autoVerifyPass
+          ? 'AUTO_VERIFIED — Cleared for Instant EHR Release'
+          : 'MANUAL TECH QUEUE — Auto-Verification Blocked';
+        var verdictDesc = autoVerifyPass
+          ? 'All 4 CLIA auto-verification safety gates passed (' + (absDiff >= 0 ? '+' : '') + pctChange.toFixed(1) + '% shift in ' + elapsed + 'h; ' + flagObj.code + ' normal).'
+          : blockReasons.join(' • ');
+
+        // Mini SVG 2-point trajectory sparkline
+        var sLow = toNum(activeSt.low);
+        var sHigh = toNum(activeSt.high);
+        var yMin = Math.min(sLow, prior, curr) * 0.82;
+        var yMax = Math.max(sHigh, prior, curr) * 1.15;
+        if (yMax <= yMin) yMax = yMin + 10;
+        var mapY = function (v) { return 68 - ((v - yMin) / (yMax - yMin)) * 54; };
+        var yBandTop = mapY(sHigh);
+        var yBandBot = mapY(sLow);
+        var yP1 = mapY(prior);
+        var yP2 = mapY(curr);
+        var lineStroke = autoVerifyPass ? '#059669' : (flagObj.isCritical ? '#dc2626' : '#ea580c');
+
+        var sparkSvg =
+          '<svg viewBox="0 0 420 84" style="width:100%;height:auto;display:block;">' +
+            '<rect x="44" y="' + yBandTop.toFixed(1) + '" width="332" height="' + Math.max(4, yBandBot - yBandTop).toFixed(1) + '" fill="#10b981" fill-opacity="0.16" stroke="#a7f3d0" stroke-width="1"/>' +
+            '<text x="380" y="' + (yBandTop + 9).toFixed(1) + '" fill="#059669" font-size="9.5" font-weight="700">N ' + esc(activeSt.low + '–' + activeSt.high) + '</text>' +
+            '<line x1="78" y1="' + yP1.toFixed(1) + '" x2="320" y2="' + yP2.toFixed(1) + '" stroke="' + lineStroke + '" stroke-width="2.6"/>' +
+            '<circle cx="78" cy="' + yP1.toFixed(1) + '" r="5" fill="#6e798f"/>' +
+            '<circle cx="320" cy="' + yP2.toFixed(1) + '" r="5.5" fill="' + lineStroke + '"/>' +
+            '<text x="78" y="' + Math.max(12, yP1 - 8).toFixed(1) + '" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">Prior: ' + esc(prior) + '</text>' +
+            '<text x="320" y="' + Math.max(12, yP2 - 8).toFixed(1) + '" text-anchor="middle" fill="' + lineStroke + '" font-size="10.5" font-weight="700">New: ' + esc(curr) + ' (' + (absDiff >= 0 ? '+' : '-') + pctChange.toFixed(1) + '%)</text>' +
+            '<text x="200" y="79" text-anchor="middle" fill="#6e798f" font-size="10">' + esc(elapsed) + 'h elapsed vs ' + esc(hrs) + 'h delta window</text>' +
+          '</svg>';
+
+        body.innerHTML =
+          configHtml +
+          '<div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">What-If Auto-Verification &amp; Delta Tester</div>' +
+          (presets.length
+            ? '<div class="preset-strip">' +
+                presets.map(function (p, i) {
+                  return '<button type="button" class="preset-chip" data-sim-preset="' + i + '">' + esc(p.label) + '</button>';
+                }).join('') +
+              '</div>'
+            : '') +
+          '<div class="sim-inputs-grid">' +
+            '<div class="field">' +
+              '<label for="simPrior">Prior Value (' + esc(unit) + ')</label>' +
+              '<input id="simPrior" class="input mono tabular" type="number" step="any" value="' + esc(prior) + '">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="simCurrent">New Value (' + esc(unit) + ')</label>' +
+              '<input id="simCurrent" class="input mono tabular" type="number" step="any" value="' + esc(curr) + '">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="simHours">Hours Elapsed</label>' +
+              '<input id="simHours" class="input tabular" type="number" min="0" step="1" value="' + esc(elapsed) + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="gate-toggles-row">' +
+            '<label class="check-inline"><input type="checkbox" id="simQcOk"' + (gateQc ? ' checked' : '') + '><span>Westgard QC IN_CONTROL</span></label>' +
+            '<label class="check-inline"><input type="checkbox" id="simFlagsClean"' + (gateInst ? ' checked' : '') + '><span>Zero Instrument Interference Flags</span></label>' +
+          '</div>' +
+          '<div class="sim-verdict' + verdictClass + '">' +
+            '<div class="sim-verdict-head">' +
+              '<span class="sim-verdict-title">' + esc(verdictTitle) + '</span>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<span class="tag ' + flagObj.tagClass + '">' + esc(flagObj.code + ' ' + flagObj.label) + '</span>' +
+                (deltaBreached ? '<span class="tag tag-delta tabular">Δ ' + pctChange.toFixed(1) + '% BREACH</span>' : '<span class="tag tag-ok tabular">Δ ' + pctChange.toFixed(1) + '% OK</span>') +
+                (reflexHits.length ? '<span class="tag tag-primary">⚡ Spawn ' + esc(reflexHits[0].spawnTestCode) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<p class="sim-verdict-desc">' + esc(verdictDesc) + '</p>' +
+            '<div class="sim-gates-grid">' +
+              '<div class="sim-gate-tile"><span class="sim-gate-name">1. Westgard QC Gate</span><span class="tag ' + (gateQc ? 'tag-ok' : 'tag-crit') + '">' + (gateQc ? 'PASS' : 'LOCKED') + '</span></div>' +
+              '<div class="sim-gate-tile"><span class="sim-gate-name">2. Instrument Flags</span><span class="tag ' + (gateInst ? 'tag-ok' : 'tag-warn') + '">' + (gateInst ? 'CLEAN' : 'FLAGGED') + '</span></div>' +
+              '<div class="sim-gate-tile"><span class="sim-gate-name">3. Reference &amp; Panic</span><span class="tag ' + (gateBounds ? 'tag-ok' : (flagObj.isCritical ? 'tag-crit' : 'tag-warn')) + '">' + (gateBounds ? 'NORMAL' : flagObj.code) + '</span></div>' +
+              '<div class="sim-gate-tile"><span class="sim-gate-name">4. Historical Delta</span><span class="tag ' + (gateDelta ? 'tag-ok' : 'tag-delta') + '">' + (gateDelta ? 'PASS' : 'EXCEEDED') + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="delta-spark-wrap">' + sparkSvg + '</div>';
+
+        bindDeltaConfigButton();
+        var elPrior = document.getElementById('simPrior');
+        var elCurr = document.getElementById('simCurrent');
+        var elHrs = document.getElementById('simHours');
+        var elQc = document.getElementById('simQcOk');
+        var elFl = document.getElementById('simFlagsClean');
+
+        function onSimChange() {
+          var pVal = parseFloat(elPrior.value);
+          var cVal = parseFloat(elCurr.value);
+          var hVal = parseFloat(elHrs.value);
+          if (!isNaN(pVal)) state.sim.prior = pVal;
+          if (!isNaN(cVal)) state.sim.current = cVal;
+          if (!isNaN(hVal)) state.sim.hours = hVal;
+          state.sim.qcOk = elQc.checked;
+          state.sim.flagsClean = elFl.checked;
+          renderDeltaSimulator(getActiveTest());
+        }
+        if (elPrior) elPrior.addEventListener('change', onSimChange);
+        if (elCurr) elCurr.addEventListener('change', onSimChange);
+        if (elHrs) elHrs.addEventListener('change', onSimChange);
+        if (elQc) elQc.addEventListener('change', onSimChange);
+        if (elFl) elFl.addEventListener('change', onSimChange);
+
+        body.querySelectorAll('[data-sim-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = Number(btn.getAttribute('data-sim-preset'));
+            var pr = presets[idx];
+            if (pr) {
+              state.sim.prior = pr.prior;
+              state.sim.current = pr.current;
+              state.sim.hours = pr.hours;
+              state.sim.qcOk = pr.qcOk;
+              state.sim.flagsClean = pr.flagsClean;
+              state.probeValue = pr.current;
+              renderRangeStudio(getActiveTest());
+              renderDeltaSimulator(getActiveTest());
+            }
+          });
+        });
+      }
+
+      function bindDeltaConfigButton() {
+        var btn = document.getElementById('btnApplyDeltaCfg');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var t = getActiveTest();
+          if (!t) return;
+          var pctStr = (document.getElementById('cfgDeltaPct').value || '').trim();
+          var hrsVal = parseInt(document.getElementById('cfgDeltaHrs').value, 10);
+          if (isNaN(Number(pctStr)) || Number(pctStr) < 0) {
+            toast('Delta Check % must be a valid non-negative Decimal128 value.', 'error');
+            return;
+          }
+          if (isNaN(hrsVal) || hrsVal < 0) {
+            toast('Lookback window must be >= 0 hours.', 'error');
+            return;
+          }
+          t.deltaCheckPct = Number(pctStr).toFixed(1);
+          t.deltaWindowHours = hrsVal;
+          state.dirty = true;
+          renderAll();
+          toast('Updated delta-check threshold (±' + t.deltaCheckPct + '% / ' + hrsVal + 'h). Click Save Compendium Version to commit.', 'success');
+        });
+      }
+
+      /* ---------- Right Lower Panel: Visual Node-Flow Reflex Cascade Builder + Panel & Send-Out Governance ---------- */
+      function renderReflexAndGovernance(t) {
+        var body = document.getElementById('reflexAndGovBody');
+        if (!body || !t) return;
+        var rules = t.reflexRulesJson || [];
+
+        var rulesHtml = '';
+        if (!rules.length) {
+          rulesHtml =
+            '<div class="empty-dashed">' +
+              '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>' +
+              '<div class="empty-dashed-title">No Reflex Cascades Configured</div>' +
+              '<div class="empty-dashed-sub">Click <strong>+ Add Reflex Rule</strong> to define deterministic standing-order add-ons or statutory Public Health ELR triggers on ' + esc(t.testCode) + '.</div>' +
+            '</div>';
+        } else {
+          rulesHtml = '<div class="reflex-list">' + rules.map(function (rule, idx) {
+            var isElr = rule.action === 'QUEUE_ELR_HL7_251';
+            var targetAssay = !isElr ? findTestByIdOrCode(rule.spawnTestId || rule.spawnTestCode) : null;
+            var targetHref = targetAssay ? ('#/test-definition-detail/' + encodeURIComponent(targetAssay.id)) : '';
+            var targetHtml = isElr
+              ? '<div class="flow-node elr">' +
+                  '<div class="flow-node-eyebrow">Statutory Public Health ELR</div>' +
+                  '<div class="flow-node-title">Queue HL7 2.5.1 ELR Submission</div>' +
+                  '<div style="font-size:11px;color:var(--muted);margin-top:2px;">LIM-023 Mandatory Reportable Pathogen</div>' +
+                '</div>'
+              : '<div class="flow-node target">' +
+                  '<div class="flow-node-eyebrow">Auto-Spawn Child Assay</div>' +
+                  '<div class="flow-node-title">' +
+                    (targetAssay
+                      ? '<a href="' + targetHref + '" class="flow-node-link" data-jump-assay="' + esc(targetAssay.id) + '">' + esc(targetAssay.testCode + ' — ' + targetAssay.name) + '</a>'
+                      : '<span class="mono">' + esc(rule.spawnTestCode || 'CHILD_ASSAY') + '</span>') +
+                  '</div>' +
+                  '<div style="font-size:11px;color:var(--muted);margin-top:2px;">' +
+                    (targetAssay ? ('CPT ' + esc(targetAssay.cptCode) + ' · ' + esc(targetAssay.containerType)) : 'External / Pathologist Add-On') +
+                  '</div>' +
+                '</div>';
+
+            return (
+              '<div class="reflex-flow-card">' +
+                '<div class="reflex-flow-diagram">' +
+                  '<div class="flow-node trigger">' +
+                    '<div class="flow-node-eyebrow">Trigger Condition (IF)</div>' +
+                    '<div class="flow-node-title mono">' + esc(rule.condition) + '</div>' +
+                  '</div>' +
+                  '<div class="flow-connector">' +
+                    '<svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="8" x2="20" y2="8"></line><polyline points="14 3 20 8 14 13"></polyline></svg>' +
+                    '<span>' + (rule.useParentSpecimen === false ? 'Event' : 'Reuse Tube') + '</span>' +
+                  '</div>' +
+                  targetHtml +
+                '</div>' +
+                '<div class="reflex-card-foot">' +
+                  '<div class="reflex-desc">' + esc(rule.description || 'Deterministic standing order rule.') + '</div>' +
+                  '<div style="display:flex;align-items:center;gap:6px;">' +
+                    '<button type="button" class="btn btn-sm" data-edit-reflex="' + idx + '">' +
+                      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                      '<span>Edit</span>' +
+                    '</button>' +
+                    '<button type="button" class="btn-icon-danger" data-delete-reflex="' + idx + '" title="Delete Reflex Rule" aria-label="Delete Reflex Rule">' +
+                      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        }
+
+        // Panel Component Mapping Section
+        var parentPanels = state.tests.filter(function (other) {
+          return other.id !== t.id && (other.panelChildTestIds || []).indexOf(t.id) >= 0;
+        });
+        var childTests = (t.panelChildTestIds || []).map(findTestByIdOrCode).filter(Boolean);
+        var availableChildren = state.tests.filter(function (cand) {
+          return cand.id !== t.id && !cand.isPanel && (t.panelChildTestIds || []).indexOf(cand.id) < 0;
+        });
+
+        var panelHtml = '<div class="gov-section">' +
+          '<div class="gov-subhead">' +
+            '<h3 class="gov-title">' + (t.isPanel ? 'Panel Component Assays &amp; CMS Billing Collapse' : 'Parent Panel Membership') + '</h3>' +
+            '<span class="tag tag-neutral">' + (t.isPanel ? (childTests.length + ' Linked Component' + (childTests.length === 1 ? '' : 's')) : (parentPanels.length + ' Parent Panel' + (parentPanels.length === 1 ? '' : 's'))) + '</span>' +
+          '</div>';
+
+        if (t.isPanel) {
+          panelHtml +=
+            '<div class="child-chip-list">' +
+              (childTests.length
+                ? childTests.map(function (ch) {
+                    return '<span class="child-assay-chip">' +
+                      '<a href="#/test-definition-detail/' + encodeURIComponent(ch.id) + '" data-jump-assay="' + esc(ch.id) + '" class="mono">' + esc(ch.testCode) + '</a>' +
+                      '<span>' + esc(ch.name) + '</span>' +
+                      '<button type="button" class="chip-remove" data-remove-child="' + esc(ch.id) + '" title="Unlink component" aria-label="Unlink ' + esc(ch.testCode) + '">&times;</button>' +
+                    '</span>';
+                  }).join('')
+                : '<span style="font-size:12px;color:var(--muted);">No individual child assays explicitly linked yet.</span>') +
+            '</div>' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+              '<select id="selAddPanelChild" class="select" style="flex:1;min-width:200px;">' +
+                '<option value="">Link an individual child assay to ' + esc(t.testCode) + '...</option>' +
+                availableChildren.map(function (c) {
+                  return '<option value="' + esc(c.id) + '">' + esc(c.testCode + ' — ' + c.name + ' (CPT ' + c.cptCode + ')') + '</option>';
+                }).join('') +
+              '</select>' +
+              '<button type="button" class="btn btn-sm" id="btnAddPanelChild">Link Assay</button>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);">Sanitized charge handoff (<span class="mono">LIM-021</span>) automatically collapses linked components into Panel CPT <strong class="mono">' + esc(t.cptCode) + '</strong> with zero clinical PHI sent to FIN.</div>';
+        } else {
+          panelHtml += '<div class="child-chip-list">' +
+            (parentPanels.length
+              ? parentPanels.map(function (pp) {
+                  return '<span class="child-assay-chip"><a href="#/test-definition-detail/' + encodeURIComponent(pp.id) + '" data-jump-assay="' + esc(pp.id) + '" class="mono">' + esc(pp.testCode) + '</a><span>' + esc(pp.name) + ' (CPT ' + esc(pp.cptCode) + ')</span></span>';
+                }).join('')
+              : '<span style="font-size:12px;color:var(--muted);">Standalone orderable assay — not currently bundled inside a multi-analyte panel.</span>') +
+          '</div>';
+        }
+        panelHtml += '</div>';
+
+        // Reference Lab Send-Out Routing (LIM-004) & 42 CFR Part 2 Toggle (LIM-024)
+        var selVendor = state.suppliers.find(function (s) { return s.id === t.referenceVendorId; });
+        var govHtml =
+          '<div class="gov-section">' +
+            '<div class="gov-subhead">' +
+              '<h3 class="gov-title">Reference Lab Send-Out &amp; 42 CFR Part 2 Segmentation</h3>' +
+              '<span class="tag ' + (selVendor ? 'tag-info' : 'tag-ok') + '">' + (selVendor ? '✈ HL7 ORM Send-Out' : 'In-House Performing Lab') + '</span>' +
+            '</div>' +
+            '<div class="vendor-box">' +
+              '<div class="field">' +
+                '<label for="selSendoutVendor">Performing Reference Laboratory (OpsSupplierProfile)</label>' +
+                '<select id="selSendoutVendor" class="select">' +
+                  '<option value="">In-House — Beacon Health Core &amp; Molecular Lab</option>' +
+                  state.suppliers.map(function (s) {
+                    return '<option value="' + esc(s.id) + '"' + (s.id === t.referenceVendorId ? ' selected' : '') + '>' +
+                      esc(s.name + ' (' + (s.supplierCode || 'VENDOR') + ' · ' + (s.city || '') + ')') + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              (selVendor
+                ? '<div class="vendor-meta-line">' +
+                    '<span class="tag tag-info">HL7 ORM Manifest Auto-Generated</span>' +
+                    '<span>Vendor: <strong>' + esc(selVendor.name) + '</strong></span>' +
+                    '<span>Terms: <strong class="mono">' + esc(selVendor.paymentTerms || 'NET_30') + '</strong></span>' +
+                    '<span>Client Support: <strong class="mono">' + esc(selVendor.phone || '—') + '</strong></span>' +
+                  '</div>'
+                : '<div class="vendor-meta-line"><span>Performed internally on Beacon Health CLIA #22D0894122 analyzers with direct ASTM/HL7 middleware capture.</span></div>') +
+            '</div>' +
+            '<div class="part2-toggle-card' + (t.is42CfrPart2Sensitive ? ' active' : '') + '">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="font-size:13px;font-weight:700;color:' + (t.is42CfrPart2Sensitive ? '#991b1b' : 'var(--ink)') + ';margin-bottom:3px;">' +
+                  '🔒 42 CFR Part 2 Substance-Use Disorder ACL Segmentation' +
+                '</div>' +
+                '<div style="font-size:12px;color:' + (t.is42CfrPart2Sensitive ? '#7f1d1d' : 'var(--muted)') + ';">' +
+                  'Forces <span class="mono">is42CfrPart2Segmented = true</span> on every requisition containing ' + esc(t.testCode) + ', requiring granular re-disclosure consent and masking results from unauthorized staff and FIN.' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="switch-btn" id="btnTogglePart2" role="switch" aria-checked="' + (t.is42CfrPart2Sensitive ? 'true' : 'false') + '" aria-label="Toggle 42 CFR Part 2 sensitivity"><span class="switch-knob"></span></button>' +
+            '</div>' +
+          '</div>';
+
+        body.innerHTML = rulesHtml + panelHtml + govHtml;
+
+        // Bind events inside right panel
+        body.querySelectorAll('[data-jump-assay]').forEach(function (a) {
+          a.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var targetId = a.getAttribute('data-jump-assay');
+            syncAssaySelection(targetId, true);
+          });
+        });
+
+        var btnAddChild = document.getElementById('btnAddPanelChild');
+        if (btnAddChild) {
+          btnAddChild.addEventListener('click', function () {
+            var sel = document.getElementById('selAddPanelChild');
+            if (!sel || !sel.value) return;
+            var active = getActiveTest();
+            if (!active.panelChildTestIds) active.panelChildTestIds = [];
+            if (active.panelChildTestIds.indexOf(sel.value) < 0) {
+              active.panelChildTestIds.push(sel.value);
+              state.dirty = true;
+              renderAll();
+              toast('Linked component assay to ' + active.testCode + '.', 'success');
+            }
+          });
+        }
+
+        body.querySelectorAll('[data-remove-child]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cid = btn.getAttribute('data-remove-child');
+            var active = getActiveTest();
+            active.panelChildTestIds = (active.panelChildTestIds || []).filter(function (id) { return id !== cid; });
+            state.dirty = true;
+            renderAll();
+            toast('Unlinked component assay from panel.', 'info');
+          });
+        });
+
+        var selVendorEl = document.getElementById('selSendoutVendor');
+        if (selVendorEl) {
+          selVendorEl.addEventListener('change', function () {
+            var active = getActiveTest();
+            active.referenceVendorId = selVendorEl.value || null;
+            state.dirty = true;
+            renderAll();
+            toast(active.referenceVendorId ? 'Configured reference lab send-out routing.' : 'Switched assay to In-House performance.', 'success');
+          });
+        }
+
+        var btnPart2 = document.getElementById('btnTogglePart2');
+        if (btnPart2) {
+          btnPart2.addEventListener('click', function () {
+            var active = getActiveTest();
+            active.is42CfrPart2Sensitive = !active.is42CfrPart2Sensitive;
+            state.dirty = true;
+            renderAll();
+            toast(active.is42CfrPart2Sensitive
+              ? 'Enabled 42 CFR Part 2 ACL segmentation for ' + active.testCode + '.'
+              : 'Disabled 42 CFR Part 2 segmentation for ' + active.testCode + '.', active.is42CfrPart2Sensitive ? 'warn' : 'info');
+          });
+        }
+      }
+
+      function renderAll() {
+        var t = getActiveTest();
+        if (!t) return;
+        renderAssaySwitcher();
+        renderDirtyState();
+        renderHero(t);
+        renderKpiStrip(t);
+        renderRangeStudio(t);
+        renderDeltaSimulator(t);
+        renderReflexAndGovernance(t);
+      }
+
+      /* ---------- Overlay Management ---------- */
+      function openOverlay(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+      function closeOverlay(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close-overlay]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeOverlay(btn.getAttribute('data-close-overlay'));
+        });
+      });
+
+      ['stratumModal', 'reflexModal', 'metaDrawer', 'aiDrawer', 'confirmModal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', function (ev) {
+            if (ev.target === el) closeOverlay(id);
+          });
+        }
+      });
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        state.pendingConfirmFn = onConfirm;
+        openOverlay('confirmModal');
+      }
+
+      document.getElementById('rapiderConfirmOkBtn').addEventListener('click', function () {
+        var fn = state.pendingConfirmFn;
+        state.pendingConfirmFn = null;
+        closeOverlay('confirmModal');
+        if (typeof fn === 'function') fn();
+      });
+
+      /* ---------- Stratum Editor Modal Logic ---------- */
+      function liveValidateStratumModal() {
+        var t = getActiveTest();
+        var quant = isQuantitativeAssay(t) || !(t.referenceRangesJson && t.referenceRangesJson.length && t.referenceRangesJson[0].qualitativeNormal);
+        var draft = {
+          sex: document.getElementById('stSex').value,
+          clinicalContext: document.getElementById('stContext').value.trim(),
+          analyte: document.getElementById('stAnalyte').value.trim(),
+          minAgeDays: Number(document.getElementById('stMinAge').value),
+          maxAgeDays: Number(document.getElementById('stMaxAge').value)
+        };
+        if (quant) {
+          draft.linearityMin = document.getElementById('stLinMin').value.trim();
+          draft.critLow = document.getElementById('stCritLow').value.trim();
+          draft.low = document.getElementById('stLow').value.trim();
+          draft.high = document.getElementById('stHigh').value.trim();
+          draft.critHigh = document.getElementById('stCritHigh').value.trim();
+          draft.linearityMax = document.getElementById('stLinMax').value.trim();
+        } else {
+          draft.qualitativeNormal = document.getElementById('stQualNormal').value.trim();
+        }
+        var res = validateStratum(draft);
+        var banner = document.getElementById('stratumValidationMsg');
+        var saveBtn = document.getElementById('btnSaveStratum');
+        if (banner) {
+          banner.className = 'validation-banner' + (res.valid ? '' : ' error');
+          banner.textContent = res.valid
+            ? '✓ Invariant Valid: critLow <= low < high <= critHigh and age bounds verified.'
+            : ('⚠ Validation Blocked: ' + res.errors.join(' '));
+        }
+        if (saveBtn) saveBtn.disabled = !res.valid;
+        return { draft: draft, res: res };
+      }
+
+      function openStratumModal(idx) {
+        var t = getActiveTest();
+        if (!t) return;
+        state.editingStratumIdx = idx;
+        var isNew = idx < 0;
+        var st = isNew ? null : t.referenceRangesJson[idx];
+        var quant = st ? isQuantitativeStratum(st) : (isQuantitativeAssay(t) || t.department === 'CHEMISTRY' || t.department === 'HEMATOLOGY' || t.department === 'COAGULATION');
+
+        document.getElementById('stratumModalTitle').textContent = isNew ? 'Add Stratified Reference Interval' : ('Edit Reference Stratum #' + (idx + 1));
+        document.getElementById('quantBoundsFields').style.display = quant ? 'block' : 'none';
+        document.getElementById('qualBoundsFields').style.display = quant ? 'none' : 'block';
+
+        document.getElementById('stSex').value = (st && st.sex) || 'ALL';
+        document.getElementById('stContext').value = (st && st.clinicalContext) || '';
+        document.getElementById('stAnalyte').value = (st && st.analyte) || '';
+        document.getElementById('stMinAge').value = st ? st.minAgeDays : 6570;
+        document.getElementById('stMaxAge').value = st ? st.maxAgeDays : 43800;
+
+        if (quant) {
+          document.getElementById('stLinMin').value = (st && st.linearityMin) || '0.0';
+          document.getElementById('stCritLow').value = (st && st.critLow) || '0.10';
+          document.getElementById('stLow').value = (st && st.low) || '0.50';
+          document.getElementById('stHigh').value = (st && st.high) || '4.00';
+          document.getElementById('stCritHigh').value = (st && st.critHigh) || '20.00';
+          document.getElementById('stLinMax').value = (st && st.linearityMax) || '100.0';
+        } else {
+          document.getElementById('stQualNormal').value = (st && st.qualitativeNormal) || '';
+        }
+        liveValidateStratumModal();
+        openOverlay('stratumModal');
+      }
+
+      ['stSex', 'stMinAge', 'stMaxAge', 'stLinMin', 'stCritLow', 'stLow', 'stHigh', 'stCritHigh', 'stLinMax', 'stQualNormal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', liveValidateStratumModal);
+      });
+
+      document.querySelectorAll('[data-stratum-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-stratum-preset');
+          if (p === 'adult') {
+            document.getElementById('stSex').value = 'ALL';
+            document.getElementById('stContext').value = '';
+            document.getElementById('stMinAge').value = 6570;
+            document.getElementById('stMaxAge').value = 43800;
+          } else if (p === 'infant') {
+            document.getElementById('stSex').value = 'ALL';
+            document.getElementById('stContext').value = 'PEDIATRIC_INFANT';
+            document.getElementById('stMinAge').value = 0;
+            document.getElementById('stMaxAge').value = 365;
+          } else if (p === 'gest_t1') {
+            document.getElementById('stSex').value = 'FEMALE';
+            document.getElementById('stContext').value = 'GESTATIONAL_T1';
+            document.getElementById('stMinAge').value = 5475;
+            document.getElementById('stMaxAge').value = 18250;
+          } else if (p === 'male_adult') {
+            document.getElementById('stSex').value = 'MALE';
+            document.getElementById('stContext').value = '';
+            document.getElementById('stMinAge').value = 6570;
+            document.getElementById('stMaxAge').value = 43800;
+          }
+          liveValidateStratumModal();
+        });
+      });
+
+      document.getElementById('stratumForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var check = liveValidateStratumModal();
+        if (!check.res.valid) return;
+        var t = getActiveTest();
+        if (!t.referenceRangesJson) t.referenceRangesJson = [];
+        var obj = check.draft;
+        if (!obj.clinicalContext) delete obj.clinicalContext;
+        if (!obj.analyte) delete obj.analyte;
+
+        if (state.editingStratumIdx < 0) {
+          t.referenceRangesJson.push(obj);
+          state.selectedStratumIdx = t.referenceRangesJson.length - 1;
+          toast('Added new stratified reference interval.', 'success');
+        } else {
+          t.referenceRangesJson[state.editingStratumIdx] = obj;
+          state.selectedStratumIdx = state.editingStratumIdx;
+          toast('Updated reference stratum #' + (state.editingStratumIdx + 1) + '.', 'success');
+        }
+        state.dirty = true;
+        closeOverlay('stratumModal');
+        renderAll();
+      });
+
+      /* ---------- Reflex Cascade Modal Logic ---------- */
+      function populateReflexTargetOptions(selectedCode) {
+        var sel = document.getElementById('rxTargetCode');
+        if (!sel) return;
+        var opts = state.tests.map(function (t) {
+          return '<option value="' + esc(t.testCode) + '"' + (t.testCode === selectedCode ? ' selected' : '') + '>' +
+            esc(t.testCode + ' — ' + t.name + ' (CPT ' + t.cptCode + ')') + '</option>';
+        });
+        opts.push('<option value="__CUSTOM__"' + (selectedCode && !findTestByIdOrCode(selectedCode) ? ' selected' : '') + '>Custom / Specialty Code...</option>');
+        sel.innerHTML = opts.join('');
+      }
+
+      function syncReflexModalFields() {
+        var mode = document.getElementById('rxActionMode').value;
+        var targetWrap = document.getElementById('rxTargetWrap');
+        var customWrap = document.getElementById('rxCustomCodeWrap');
+        var selVal = document.getElementById('rxTargetCode').value;
+        targetWrap.style.display = mode === 'SPAWN_TEST' ? 'flex' : 'none';
+        customWrap.style.display = (mode === 'SPAWN_TEST' && selVal === '__CUSTOM__') ? 'flex' : 'none';
+      }
+
+      document.getElementById('rxActionMode').addEventListener('change', syncReflexModalFields);
+      document.getElementById('rxTargetCode').addEventListener('change', syncReflexModalFields);
+
+      function openReflexModal(idx) {
+        var t = getActiveTest();
+        if (!t) return;
+        state.editingReflexIdx = idx;
+        var isNew = idx < 0;
+        var rule = isNew ? null : t.reflexRulesJson[idx];
+        document.getElementById('reflexModalTitle').textContent = isNew ? ('Add Reflex Cascade Rule — ' + t.testCode) : 'Edit Reflex Cascade Rule';
+
+        var defaultCond = 'numericValue > ' + ((t.referenceRangesJson[0] && t.referenceRangesJson[0].high) || '4.50');
+        document.getElementById('rxCondition').value = (rule && rule.condition) || defaultCond;
+        document.getElementById('rxActionMode').value = (rule && rule.action === 'QUEUE_ELR_HL7_251') ? 'QUEUE_ELR_HL7_251' : 'SPAWN_TEST';
+        populateReflexTargetOptions((rule && rule.spawnTestCode) || 'FT4');
+        if (rule && rule.spawnTestCode && !findTestByIdOrCode(rule.spawnTestCode)) {
+          document.getElementById('rxCustomCode').value = rule.spawnTestCode;
+        } else {
+          document.getElementById('rxCustomCode').value = '';
+        }
+        document.getElementById('rxReuseTube').checked = rule ? (rule.useParentSpecimen !== false) : true;
+        document.getElementById('rxDesc').value = (rule && rule.description) || '';
+        syncReflexModalFields();
+        openOverlay('reflexModal');
+      }
+
+      document.getElementById('reflexForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var t = getActiveTest();
+        if (!t) return;
+        var mode = document.getElementById('rxActionMode').value;
+        var newRule = {
+          condition: document.getElementById('rxCondition').value.trim(),
+          useParentSpecimen: document.getElementById('rxReuseTube').checked,
+          description: document.getElementById('rxDesc').value.trim()
+        };
+        if (mode === 'QUEUE_ELR_HL7_251') {
+          newRule.action = 'QUEUE_ELR_HL7_251';
+        } else {
+          var code = document.getElementById('rxTargetCode').value;
+          if (code === '__CUSTOM__') {
+            code = (document.getElementById('rxCustomCode').value || '').trim().toUpperCase();
+            if (!code) {
+              toast('Please enter a custom target test code.', 'error');
+              return;
+            }
+          }
+          newRule.spawnTestCode = code;
+          var targetAssay = findTestByIdOrCode(code);
+          if (targetAssay) newRule.spawnTestId = targetAssay.id;
+        }
+
+        if (!t.reflexRulesJson) t.reflexRulesJson = [];
+        if (state.editingReflexIdx < 0) {
+          t.reflexRulesJson.push(newRule);
+          toast('Added deterministic reflex cascade rule.', 'success');
+        } else {
+          t.reflexRulesJson[state.editingReflexIdx] = newRule;
+          toast('Updated reflex cascade rule.', 'success');
+        }
+        state.dirty = true;
+        closeOverlay('reflexModal');
+        renderAll();
+      });
+
+      /* ---------- Edit Assay Metadata Drawer Logic ---------- */
+      function renderTubeSwatches() {
+        var wrap = document.getElementById('tubeColorSwatches');
+        if (!wrap) return;
+        wrap.innerHTML = TUBE_SWATCHES.map(function (sw) {
+          return '<button type="button" class="swatch-btn' + (sw.hex === state.selectedTubeHex ? ' active' : '') + '" ' +
+            'style="background:' + esc(sw.hex) + ';" title="' + esc(sw.label) + '" data-tube-hex="' + esc(sw.hex) + '" aria-label="' + esc(sw.label) + '"></button>';
+        }).join('');
+        wrap.querySelectorAll('[data-tube-hex]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.selectedTubeHex = b.getAttribute('data-tube-hex');
+            renderTubeSwatches();
+          });
+        });
+      }
+
+      function openMetaDrawer() {
+        var t = getActiveTest();
+        if (!t) return;
+        document.getElementById('mdCode').value = t.testCode || '';
+        document.getElementById('mdDept').value = t.department || 'CHEMISTRY';
+        document.getElementById('mdName').value = t.name || '';
+        document.getElementById('mdLoinc').value = t.loincCode || '';
+        document.getElementById('mdSnomed').value = t.snomedSpecimenCode || '';
+        document.getElementById('mdCpt').value = t.cptCode || '';
+        document.getElementById('mdClia').value = t.cliaComplexity || 'MODERATE';
+        document.getElementById('mdUnit').value = t.ucumUnit || '';
+        document.getElementById('mdFee').value = t.feeScheduleUsd || '0.00';
+        document.getElementById('mdContainer').value = t.containerType || '';
+        document.getElementById('mdMinVol').value = t.minVolumeMl || '1.0';
+        document.getElementById('mdStatTat').value = t.statTatMinutes || 45;
+        document.getElementById('mdRoutineTat').value = t.routineTatMinutes || 180;
+        document.getElementById('mdStatus').value = t.status || 'ACTIVE';
+        document.getElementById('mdIsPanel').checked = !!t.isPanel;
+        state.selectedTubeHex = t.tubeColorHex || '#eab308';
+        renderTubeSwatches();
+        openOverlay('metaDrawer');
+      }
+
+      document.getElementById('metaForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var t = getActiveTest();
+        if (!t) return;
+        t.testCode = document.getElementById('mdCode').value.trim().toUpperCase();
+        t.department = document.getElementById('mdDept').value;
+        t.name = document.getElementById('mdName').value.trim();
+        t.loincCode = document.getElementById('mdLoinc').value.trim();
+        t.snomedSpecimenCode = document.getElementById('mdSnomed').value.trim();
+        t.cptCode = document.getElementById('mdCpt').value.trim();
+        t.cliaComplexity = document.getElementById('mdClia').value;
+        t.ucumUnit = document.getElementById('mdUnit').value.trim();
+        t.feeScheduleUsd = Number(document.getElementById('mdFee').value || 0).toFixed(2);
+        t.containerType = document.getElementById('mdContainer').value.trim();
+        t.minVolumeMl = Number(document.getElementById('mdMinVol').value || 1).toFixed(1);
+        t.statTatMinutes = parseInt(document.getElementById('mdStatTat').value, 10) || 45;
+        t.routineTatMinutes = parseInt(document.getElementById('mdRoutineTat').value, 10) || 180;
+        t.status = document.getElementById('mdStatus').value;
+        t.isPanel = document.getElementById('mdIsPanel').checked;
+        t.tubeColorHex = state.selectedTubeHex;
+
+        state.dirty = true;
+        closeOverlay('metaDrawer');
+        renderAll();
+        toast('Updated assay metadata draft. Click Save Compendium Version to commit.', 'success');
+      });
+
+      /* ---------- Save Compendium Version (Optimistic Concurrency + Live SWR Update) ---------- */
+      async function saveCompendiumVersion() {
+        var t = getActiveTest();
+        if (!t) return;
+        var valCheck = validateAssay(t);
+        if (!valCheck.valid) {
+          toast('Cannot save: ' + valCheck.issues[0], 'error');
+          return;
+        }
+        var btn = document.getElementById('btnSaveVersion');
+        var lbl = document.getElementById('saveVersionLabel');
+        var origText = lbl ? lbl.textContent : 'Save Compendium Version';
+        if (btn) btn.disabled = true;
+        if (lbl) lbl.textContent = 'Saving...';
+
+        try {
+          var nextVersion = (Number(t.version) || 1) + 1;
+          var payload = {
+            testCode: t.testCode,
+            name: t.name,
+            isPanel: !!t.isPanel,
+            department: t.department,
+            loincCode: t.loincCode,
+            snomedSpecimenCode: t.snomedSpecimenCode,
+            cptCode: t.cptCode,
+            cliaComplexity: t.cliaComplexity,
+            ucumUnit: t.ucumUnit,
+            containerType: t.containerType,
+            tubeColorHex: t.tubeColorHex,
+            minVolumeMl: String(t.minVolumeMl),
+            statTatMinutes: Number(t.statTatMinutes),
+            routineTatMinutes: Number(t.routineTatMinutes),
+            referenceRangesJson: t.referenceRangesJson,
+            deltaCheckPct: String(t.deltaCheckPct),
+            deltaWindowHours: Number(t.deltaWindowHours),
+            reflexRulesJson: t.reflexRulesJson,
+            panelChildTestIds: t.panelChildTestIds || [],
+            referenceVendorId: t.referenceVendorId || null,
+            is42CfrPart2Sensitive: !!t.is42CfrPart2Sensitive,
+            feeScheduleUsd: String(t.feeScheduleUsd),
+            status: t.status,
+            version: nextVersion
+          };
+
+          if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function' && String(t.id).indexOf('td-') !== 0) {
+            await window.rapiderApi.updateById('HltLabTestDefinition', t.id, payload);
+            invalidateSwrCache();
+          }
+          t.version = nextVersion;
+          state.dirty = false;
+          renderAll();
+          toast('Saved ' + t.testCode + ' Compendium Version v' + nextVersion + ' with verified Decimal128 bounds.', 'success');
+        } catch (err) {
+          toast('Failed to save compendium version: ' + (err && err.message ? err.message : 'Unexpected error'), 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+          renderDirtyState();
+          if (lbl && !state.dirty && t) lbl.textContent = 'Save Compendium Version (v' + t.version + ')';
+        }
+      }
+
+      /* ---------- Ask Rapider Grounded Compendium AI Drawer ---------- */
+      function runCompendiumAiAnalysis(promptText) {
+        var t = getActiveTest();
+        var validCount = 0;
+        var invalidList = [];
+        state.tests.forEach(function (item) {
+          var v = validateAssay(item);
+          if (v.valid) validCount++;
+          else invalidList.push(item.testCode + ': ' + v.issues.join('; '));
+        });
+
+        var tsh = findTestByIdOrCode('TSH_REFLEX');
+        var trop = findTestByIdOrCode('TROP_T_HS');
+        var tropShift = ((84.5 - 14.2) / 14.2) * 100;
+
+        var summary =
+          '<strong>Compendium Invariant Audit (' + validCount + '/' + state.tests.length + ' Assays Verified):</strong> ' +
+          (invalidList.length === 0
+            ? 'Every age, biological sex, and gestational Decimal128 stratum across the catalog satisfies <span class="mono">critLow &le; low &lt; high &le; critHigh</span>.'
+            : 'Attention required on: ' + esc(invalidList.join(' | '))) +
+          '<br><br><strong>Active Assay (' + esc(t.testCode) + ' v' + esc(t.version) + '):</strong> ' +
+          (t.referenceRangesJson || []).length + ' stratified interval(s), delta ceiling <span class="mono">±' + esc(t.deltaCheckPct) + '% / ' + esc(t.deltaWindowHours) + 'h</span>, ' +
+          (t.reflexRulesJson || []).length + ' reflex rule(s), CLIA <span class="mono">' + esc(t.cliaComplexity) + '</span>.' +
+          (tsh ? '<br><br><strong>TSH_REFLEX Gestational Check:</strong> Adult All (<span class="mono">0.40–4.50 mIU/L</span>) and Female T1 Gestational (<span class="mono">0.10–2.50 mIU/L</span>) are non-conflicting and reflex to <span class="mono">FT4 (CPT 84439)</span> on the parent Gold SST tube.' : '') +
+          (trop ? '<br><br><strong>24h HS-Troponin T Delta Simulation (14.2 &rarr; 84.5 ng/L):</strong> Relative rise is <span class="mono">+' + tropShift.toFixed(1) + '%</span> vs <span class="mono">±' + esc(trop.deltaCheckPct) + '% / ' + esc(trop.deltaWindowHours) + 'h</span> ceiling AND exceeds <span class="mono">HH! 52.0 ng/L</span> panic cutoff — <strong>AUTO_VERIFIED hard-blocked</strong>; routes to manual technologist review + 15-min CLIA panic read-back.' : '');
+
+        state.aiHistory.push({ prompt: promptText, html: summary, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'medical-laboratory-information-management',
+              route: 'test-definition-detail',
+              recordId: t.id,
+              recordSummary: t.testCode + ' — ' + t.name,
+              prompt: promptText
+            });
+          } catch (e) {}
+        }
+        renderAiDrawer();
+      }
+
+      function renderAiDrawer() {
+        var body = document.getElementById('aiDrawerBody');
+        if (!body) return;
+        var defaultPrompt = 'Validate that all age/sex/gestational intervals for TSH_REFLEX and TROP_T_HS satisfy critLow <= low < high <= critHigh, and simulate a 24-hour Troponin delta from 14.2 to 84.5 ng/L.';
+        var input = document.getElementById('aiPromptInput');
+        if (input && !input.value) input.value = defaultPrompt;
+
+        body.innerHTML = state.aiHistory.map(function (entry) {
+          return (
+            '<div style="font-size:12px;font-weight:600;color:var(--ink);background:var(--canvas);padding:9px 12px;border-radius:8px;border:1px solid var(--border);">' +
+              'Prompt: ' + esc(entry.prompt) +
+            '</div>' +
+            '<div class="ai-msg">' +
+              '<div class="ai-msg-head"><span>Rapider Grounded Compendium AI</span><span>' + esc(entry.ts) + '</span></div>' +
+              '<div>' + entry.html + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      /* ---------- Global Delegated Event Handlers ---------- */
+      document.getElementById('strataCardsGrid').addEventListener('click', function (ev) {
+        var editBtn = ev.target.closest('[data-edit-stratum]');
+        if (editBtn) {
+          ev.stopPropagation();
+          openStratumModal(Number(editBtn.getAttribute('data-edit-stratum')));
+          return;
+        }
+        var delBtn = ev.target.closest('[data-delete-stratum]');
+        if (delBtn) {
+          ev.stopPropagation();
+          var idx = Number(delBtn.getAttribute('data-delete-stratum'));
+          var t = getActiveTest();
+          openConfirm(
+            'Delete Reference Stratum',
+            'Remove stratified reference interval #' + (idx + 1) + ' from ' + t.testCode + '? Auto-verification will re-evaluate against remaining strata.',
+            function () {
+              t.referenceRangesJson.splice(idx, 1);
+              state.selectedStratumIdx = 0;
+              state.dirty = true;
+              renderAll();
+              toast('Removed reference stratum #' + (idx + 1) + '.', 'info');
+            }
+          );
+          return;
+        }
+        var card = ev.target.closest('[data-select-stratum]');
+        if (card) {
+          state.selectedStratumIdx = Number(card.getAttribute('data-select-stratum'));
+          renderRangeStudio(getActiveTest());
+        }
+      });
+
+      document.getElementById('reflexAndGovBody').addEventListener('click', function (ev) {
+        var editBtn = ev.target.closest('[data-edit-reflex]');
+        if (editBtn) {
+          openReflexModal(Number(editBtn.getAttribute('data-edit-reflex')));
+          return;
+        }
+        var delBtn = ev.target.closest('[data-delete-reflex]');
+        if (delBtn) {
+          var idx = Number(delBtn.getAttribute('data-delete-reflex'));
+          var t = getActiveTest();
+          var rule = t.reflexRulesJson[idx];
+          openConfirm(
+            'Delete Reflex Cascade Rule',
+            'Remove standing reflex rule "' + (rule && rule.condition ? rule.condition : ('#' + (idx + 1))) + '" from ' + t.testCode + '?',
+            function () {
+              t.reflexRulesJson.splice(idx, 1);
+              state.dirty = true;
+              renderAll();
+              toast('Removed reflex cascade rule.', 'info');
+            }
+          );
+        }
+      });
+
+      document.getElementById('assaySwitcher').addEventListener('change', function (ev) {
+        syncAssaySelection(ev.target.value, true);
+      });
+
+      document.getElementById('btnGoBack').addEventListener('click', function () {
+        navigateToRoute('test-compendium');
+      });
+
+      document.getElementById('btnAddStratum').addEventListener('click', function () {
+        openStratumModal(-1);
+      });
+
+      document.getElementById('btnAddReflex').addEventListener('click', function () {
+        openReflexModal(-1);
+      });
+
+      document.getElementById('btnEditAssayMeta').addEventListener('click', openMetaDrawer);
+      document.getElementById('btnSaveVersion').addEventListener('click', saveCompendiumVersion);
+
+      document.getElementById('btnAskRapider').addEventListener('click', function () {
+        if (!state.aiHistory.length) {
+          runCompendiumAiAnalysis('Validate that all age/sex/gestational intervals for TSH_REFLEX and TROP_T_HS satisfy critLow <= low < high <= critHigh, and simulate a 24-hour Troponin delta from 14.2 to 84.5 ng/L.');
+        } else {
+          renderAiDrawer();
+        }
+        openOverlay('aiDrawer');
+      });
+
+      document.getElementById('btnRunAiQuery').addEventListener('click', function () {
+        var inp = document.getElementById('aiPromptInput');
+        var q = (inp && inp.value.trim()) || 'Audit active assay bounds and reflex cascades.';
+        runCompendiumAiAnalysis(q);
+      });
+
+      // Sidebar navigation (Host-Safe SPA Routing)
+      document.querySelectorAll('#suiteSidebar a[data-route]').forEach(function (link) {
+        link.addEventListener('click', function (ev) {
+          var route = link.getAttribute('data-route');
+          if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            ev.preventDefault();
+            window.rapiderApi.navigate([route]);
+          }
+        });
+      });
+
+      // Mobile menu drawer toggle
+      var sidebarEl = document.getElementById('suiteSidebar');
+      var backdropEl = document.getElementById('mobileBackdrop');
+      function toggleMobileMenu(force) {
+        var open = typeof force === 'boolean' ? force : !sidebarEl.classList.contains('open');
+        sidebarEl.classList.toggle('open', open);
+        backdropEl.classList.toggle('open', open);
+      }
+      document.getElementById('btnMobileMenu').addEventListener('click', function () { toggleMobileMenu(); });
+      backdropEl.addEventListener('click', function () { toggleMobileMenu(false); });
+
+      window.addEventListener('hashchange', function () {
+        var id = resolveRouteEntityId();
+        if (id && id !== state.activeId) {
+          syncAssaySelection(id, false);
+        }
+      });
+
+      /* ---------- Live SWR Hydration + Authentic Preview Fallback ---------- */
+      async function loadData() {
+        var loadedTests = null;
+        var loadedSuppliers = null;
+
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            var res = await Promise.all([
+              window.rapiderApi.findSWR('HltLabTestDefinition', { order: ['testCode ASC'] }),
+              window.rapiderApi.findSWR('OpsSupplierProfile', { order: ['name ASC'] })
+            ]);
+            var tList = Array.isArray(res[0]) ? res[0].filter(function (r) { return r && r.isDeleted !== true; }) : [];
+            var sList = Array.isArray(res[1]) ? res[1].filter(function (r) { return r && r.isDeleted !== true; }) : [];
+            if (tList.length) loadedTests = tList.map(normalizeTestRecord);
+            if (sList.length) loadedSuppliers = sList;
+          } catch (e) {}
+        }
+
+        state.tests = loadedTests && loadedTests.length ? loadedTests : PREVIEW_TESTS.map(normalizeTestRecord);
+        state.suppliers = loadedSuppliers && loadedSuppliers.length ? loadedSuppliers : cloneObj(PREVIEW_SUPPLIERS);
+
+        var requestedId = resolveRouteEntityId();
+        var initial = findTestByIdOrCode(requestedId) || findTestByIdOrCode('TSH_REFLEX') || state.tests[0];
+        syncAssaySelection(initial ? initial.id : null, false);
+      }
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>
