@@ -1,0 +1,3752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test &amp; Panel Directory — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-hover: #b91c1c;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --abn-border: #ddd6fe;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font-family: inherit; font-size: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-link.active svg { opacity: 1; }
+    .nav-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .nav-badge.crit { background: var(--crit-soft); color: var(--crit); border: 1px solid var(--crit-border); }
+    .nav-badge.warn { background: var(--warn-soft); color: #b45309; border: 1px solid var(--warn-border); }
+    .nav-badge.primary { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+
+    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .clia-chip-title { font-size: 11px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .clia-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .clia-chip-meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main { min-width: 0; width: 100%; box-sizing: border-box; }
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 48px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #c5cde0; }
+    .btn:active:not(:disabled) { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--crit-hover);
+      border-color: var(--crit-hover);
+      color: #ffffff !important;
+    }
+    .btn-soft-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .btn-soft-primary:hover:not(:disabled) {
+      background: #e7e2fe;
+      border-color: var(--primary);
+    }
+    .btn-sm { height: 29px; padding: 0 10px; font-size: 12px; border-radius: 7px; gap: 5px; }
+    .btn-icon { width: 29px; height: 29px; padding: 0; border-radius: 7px; }
+    .btn-icon.danger-ghost { color: var(--muted); border-color: var(--border); background: var(--surface); }
+    .btn-icon.danger-ghost:hover:not(:disabled) { color: var(--crit); border-color: var(--crit-border); background: var(--crit-soft); }
+
+    /* Tags & Clinical Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-soft); color: #b45309; border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); font-weight: 700; }
+    .tag-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-abn { background: var(--abn-soft); color: var(--abn); border-color: var(--abn-border); }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .tag-neutral { background: var(--surface-subtle); color: #475569; border-color: var(--border); }
+
+    /* 1. Compendium Hero + 3 KPI Strip */
+    .compendium-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hero-compendium {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+    .hero-left { min-width: 0; flex: 1; }
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.68);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .live-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+    }
+    .hero-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .hero-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .hero-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .hero-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+    .hero-viz-box {
+      flex-shrink: 0;
+      width: 215px;
+      background: var(--hero-elevated);
+      border: 1px solid var(--hero-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hero-viz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 7px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .kpi-value.tone-primary { color: var(--primary); }
+    .kpi-value.tone-ok { color: var(--ok); }
+    .kpi-value.tone-warn { color: var(--warn); }
+    .kpi-value.tone-crit { color: var(--crit); }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.38;
+    }
+
+    /* 2. Interactive Tube-Cap Visual Filter Ribbon */
+    .tube-ribbon-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 15px;
+      margin-bottom: 14px;
+    }
+    .tube-ribbon-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tube-ribbon-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tube-ribbon-hint { font-size: 11.5px; color: var(--muted); }
+    .tube-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tube-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tube-filter-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .tube-filter-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.13);
+    }
+    .tube-cap-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+    .tube-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .tube-filter-pill.active .tube-count {
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    /* 3. Interactive Phlebotomy Draw Bundle Simulator Tray */
+    .draw-tray-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+    }
+    .draw-tray-panel.open { display: block; }
+    .draw-tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .draw-tray-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .draw-tray-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .tray-tubes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tray-tube-card {
+      flex: 1 1 200px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tray-tube-vial {
+      width: 18px;
+      height: 36px;
+      border-radius: 4px 4px 9px 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .tray-tube-cap {
+      height: 9px;
+      width: 100%;
+    }
+    .tray-tube-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 15px;
+      background: rgba(239, 68, 68, 0.16);
+      border-top: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .tray-summary-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tray-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tray-mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .tray-mini-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .tray-mini-val { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    /* 4. Faceted Filter Toolbar & #activeFilterTagsBar */
+    .filter-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .dept-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: var(--surface);
+    }
+    .dept-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .dept-pill:hover { background: var(--canvas); color: var(--ink); }
+    .dept-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .dept-pill .pill-cnt {
+      font-size: 11px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(110, 121, 143, 0.12);
+      color: inherit;
+    }
+    .dept-pill.active .pill-cnt {
+      background: rgba(104, 84, 223, 0.15);
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--surface-subtle);
+      flex-wrap: wrap;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      flex-wrap: wrap;
+    }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.14);
+    }
+    .search-box svg { color: var(--muted); flex-shrink: 0; }
+    .search-box input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .select-compact {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .toggle-chip:hover { border-color: #b8c2d8; color: var(--ink); }
+    .toggle-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .toggle-chip.part2.active {
+      background: var(--crit-soft);
+      border-color: var(--crit);
+      color: var(--crit);
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      height: 30px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .view-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .active-filter-bar {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      background: #f8f7ff;
+      border-top: 1px solid var(--primary-border);
+      font-size: 12px;
+    }
+    .active-filter-bar.visible { display: flex; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .filter-chip button:hover { color: var(--crit); }
+    .clear-all-link {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      margin-left: auto;
+    }
+    .clear-all-link:hover { text-decoration: underline; }
+
+    /* 5. Visual Tube-Cap Assay & Panel Card Gallery */
+    .gallery-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .gallery-count-txt {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .gallery-count-txt strong { color: var(--ink); }
+
+    .assay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .assay-grid.bento-wide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .assay-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.16s ease, transform 0.12s ease;
+      min-width: 0;
+      position: relative;
+    }
+    .assay-card:hover {
+      border-color: #c5bbf5;
+      transform: translateY(-1px);
+    }
+    .assay-card.in-tray {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.13);
+    }
+    .assay-card.is-part2 {
+      border-color: var(--crit-border);
+    }
+    .tube-stripe {
+      height: 4px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .assay-card-body {
+      padding: 14px 15px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .assay-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .assay-code-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .assay-code-link {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .assay-code-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .assay-name-link {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+      display: block;
+    }
+    .assay-name-link:hover { color: var(--primary); }
+
+    .tube-spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .tube-spec-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .tube-spec-name {
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tube-vol-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .codes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .code-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      min-width: 0;
+    }
+    .code-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .code-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* TAT & Fee Row */
+    .tat-fee-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .tat-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+    .tat-pill.stat {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #c2410c;
+    }
+    .fee-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Reference Range Mini SVG Band */
+    .ref-preview-box {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      background: #fcfdff;
+    }
+    .ref-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .ref-preview-lbl { font-weight: 700; color: var(--ink); }
+    .ref-preview-strata { color: var(--muted); font-weight: 500; }
+    .ref-qual-txt {
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .ref-bounds-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Reflex / Send-Out / Part 2 Special Callout Strip */
+    .special-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .reflex-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--abn-soft);
+      border: 1px solid var(--abn-border);
+      color: #5b21b6;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .sendout-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--info-soft);
+      border: 1px solid var(--info-border);
+      color: #1d4ed8;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .part2-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--crit-soft);
+      border: 1px solid var(--crit-border);
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .panel-members-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .assay-card-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .foot-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .foot-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Slide-Over Drawers */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.48);
+      z-index: 60;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: 560px;
+      max-width: 100%;
+      height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+      border-left: 1px solid var(--border);
+    }
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-title { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--ink); }
+    .drawer-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .drawer-body {
+      padding: 16px 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 2px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.14);
+    }
+    .field-hint { font-size: 11px; color: var(--muted); }
+
+    .tube-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .tube-preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .tube-preset-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-row.part2-box {
+      border-color: var(--crit-border);
+      background: var(--crit-soft);
+    }
+    .check-title { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .check-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .validation-banner {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--crit-soft);
+      border: 1px solid var(--crit-border);
+      color: var(--crit);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .validation-banner.visible { display: block; }
+
+    .live-preview-mini {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .live-preview-inner {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 440px;
+      max-width: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+    .modal-head { padding: 16px 20px 10px; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .modal-body { padding: 4px 20px 18px; font-size: 13.5px; color: #334155; line-height: 1.5; }
+    .modal-foot {
+      padding: 12px 20px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* AI Drawer */
+    .ai-msg {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ai-msg.assistant {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .ai-msg.user {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 92%;
+    }
+    .prompt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prompt-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #3f4b63;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .prompt-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* Empty State */
+    .empty-state-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      text-align: center;
+      padding: 44px 24px;
+      color: var(--muted);
+    }
+    .empty-state-card h3 { margin: 10px 0 6px; font-size: 16px; color: var(--ink); }
+    .empty-state-card p { margin: 0 auto 16px; font-size: 13px; max-width: 460px; }
+    .empty-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      min-width: 280px;
+      max-width: 420px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--hero);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      border-left: 4px solid var(--primary);
+    }
+    .toast-item.success { border-left-color: #10b981; }
+    .toast-item.error { border-left-color: #ef4444; }
+    .toast-item.warning { border-left-color: #f59e0b; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .compendium-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .assay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .draw-tray-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: minmax(0, 1fr) !important; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 248px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-backdrop.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .page { padding: 18px 16px 36px; }
+      .assay-grid, .assay-grid.bento-wide { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .compendium-top { grid-template-columns: minmax(0, 1fr); }
+      .hero-compendium { flex-direction: column; align-items: stretch; }
+      .hero-viz-box { width: 100%; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .tube-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      h1.page-title { font-size: 22px; }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Canonical Application Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality & Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+              <span class="nav-badge primary" id="navCompendiumCount">12</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title">
+            <span class="clia-dot" aria-hidden="true"></span>
+            <span>LOINC / CPT Compendium</span>
+          </div>
+          <div class="clia-chip-meta">CLIA '88 Moderate &amp; High<br>42 CFR Part 2 ACL Armed</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Test & Panel Directory Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Page Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div>
+              <div class="eyebrow">
+                <span>QUALITY &amp; COMPENDIUM · LOINC / SNOMED / CPT &amp; CLIA GOVERNANCE</span>
+              </div>
+              <h1 class="page-title">Test &amp; Panel Directory</h1>
+              <p class="page-subtitle">Tube-cap color-coded assay &amp; panel catalog with stratified physiological reference intervals, deterministic reflex cascades, phlebotomy draw volume SLAs, and Mayo reference send-out routing.</p>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn" id="btnToggleDrawTray">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v7.5L5.5 18a2 2 0 0 0 1.7 3h9.6a2 2 0 0 0 1.7-3L14 10.5V3"></path></svg>
+              <span>Draw Bundle Tray</span>
+              <span class="tag tag-teal tabular" id="drawTrayBadge">0</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNewAssay" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>New Assay / Panel</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. Compendium Telemetry Bento Strip (Dark Hero + 3 KPIs) -->
+        <section class="compendium-top" id="compendiumTopStrip" aria-label="Compendium Summary Metrics">
+          <!-- Dynamically hydrated by JS -->
+        </section>
+
+        <!-- 2. Interactive Tube-Cap Color Visual Filter Ribbon -->
+        <section class="tube-ribbon-card" aria-label="Filter by Phlebotomy Container Tube Cap">
+          <div class="tube-ribbon-head">
+            <div class="tube-ribbon-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2"></path><path d="M8.5 2h7"></path><path d="M14.5 16h-5"></path></svg>
+              <span>Collection Container &amp; Tube-Cap Quick Filter</span>
+            </div>
+            <span class="tube-ribbon-hint">Click a tube cap color to filter compatible assays &amp; verify minimum draw volumes</span>
+          </div>
+          <div class="tube-chips-row" id="tubeFilterChipsRow">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+        </section>
+
+        <!-- 3. Interactive Phlebotomy Draw Bundle & Sanitized CPT Simulator Tray -->
+        <section class="draw-tray-panel" id="drawTrayPanel" aria-label="Phlebotomy Draw Bundle Calculator">
+          <!-- Dynamically hydrated by JS -->
+        </section>
+
+        <!-- 4. Department Pill Ribbon, Search & Faceted Filters + #activeFilterTagsBar -->
+        <section class="filter-shell" aria-label="Compendium Search and Facets">
+          <div class="dept-tabs-bar" id="deptTabsBar" role="tablist" aria-label="Filter by Laboratory Department">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+
+          <div class="toolbar-row">
+            <div class="toolbar-left">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="compendiumSearchInput" placeholder="Search code, assay name, LOINC (24323-8), CPT (80053), tube..." aria-label="Search test compendium">
+              </div>
+
+              <select id="cliaFilterSelect" class="select-compact" aria-label="Filter by CLIA Complexity">
+                <option value="ALL">All CLIA Complexity</option>
+                <option value="WAIVED">CLIA Waived</option>
+                <option value="MODERATE">CLIA Moderate</option>
+                <option value="HIGH">CLIA High-Complexity</option>
+              </select>
+
+              <button type="button" class="toggle-chip" id="chipPanelsOnly" data-flag="panelsOnly">Panels Only</button>
+              <button type="button" class="toggle-chip" id="chipReflexOnly" data-flag="reflexOnly">⚡ Reflex / ELR Rules</button>
+              <button type="button" class="toggle-chip" id="chipSendOutOnly" data-flag="sendOutOnly">✈ Send-Out Lab</button>
+              <button type="button" class="toggle-chip part2" id="chipPart2Only" data-flag="part2Only">🔒 42 CFR Part 2</button>
+            </div>
+
+            <div class="toolbar-right">
+              <select id="sortSelect" class="select-compact" aria-label="Sort test compendium">
+                <option value="DEPT_CODE">Sort: Department &amp; Code</option>
+                <option value="STAT_TAT">Sort: Fastest STAT TAT</option>
+                <option value="FEE_DESC">Sort: Fee Schedule (High–Low)</option>
+                <option value="CLIA_HIGH">Sort: CLIA High First</option>
+              </select>
+
+              <div class="view-switcher" role="group" aria-label="Gallery density">
+                <button type="button" class="view-btn active" id="btnViewGallery" title="3-Column Visual Gallery">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                  <span>Gallery</span>
+                </button>
+                <button type="button" class="view-btn" id="btnViewExpanded" title="2-Column Expanded Bento Cards">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="14" width="18" height="7" rx="1.5"></rect></svg>
+                  <span>Expanded</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="active-filter-bar" id="activeFilterTagsBar" aria-label="Active Filters">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+        </section>
+
+        <!-- 5. Visual Tube-Cap Color-Coded Assay & Panel Card Gallery -->
+        <section aria-label="Assay and Panel Directory Gallery">
+          <div class="gallery-meta-bar">
+            <div class="gallery-count-txt" id="galleryCountTxt">Showing <strong>12</strong> of 12 active assays &amp; panels</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+              <span>Click any assay code to configure stratified intervals &amp; reflex cascades</span>
+            </div>
+          </div>
+
+          <div class="assay-grid" id="assayGalleryGrid">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Compendium Editor Drawer -->
+  <div class="drawer-backdrop" id="compendiumDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="drawerHeading">New Assay / Panel Definition</h2>
+          <div class="drawer-sub" id="drawerSubheading">Configure LOINC/SNOMED/CPT metadata, tube cap, reference intervals, and governance flags.</div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnCloseDrawer" aria-label="Close editor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="compendiumForm" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="drawer-body">
+          <input type="hidden" id="editRecordId" value="">
+
+          <!-- Live Tube-Cap Card Header Preview -->
+          <div class="live-preview-mini" id="drawerLivePreview">
+            <div class="tube-stripe" id="previewStripe" style="background:#eab308;"></div>
+            <div class="live-preview-inner">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="mono" style="font-size:12px;font-weight:700;color:var(--primary);" id="previewCode">NEW_TEST</span>
+                  <span class="tag tag-neutral" id="previewKind">Single Assay</span>
+                  <span class="tag tag-info" id="previewClia">MODERATE</span>
+                </div>
+                <div style="font-size:13px;font-weight:600;color:var(--ink);margin-top:3px;" id="previewName">Untitled Laboratory Assay</div>
+              </div>
+              <div style="text-align:right;font-size:11.5px;color:var(--muted);">
+                <div class="mono" id="previewCodes">LOINC — · CPT —</div>
+                <div class="tabular" id="previewTat">STAT 45m · $0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="validation-banner" id="drawerValidationBanner" role="alert"></div>
+
+          <div class="form-section-title">1. Identity, Classification &amp; Coding (LIM-001)</div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fldTestCode">Test Code *</label>
+              <input type="text" id="fldTestCode" class="mono" placeholder="e.g. HBA1C_HPLC" required>
+            </div>
+            <div class="field">
+              <label for="fldDepartment">Department *</label>
+              <select id="fldDepartment" required>
+                <option value="CHEMISTRY">CHEMISTRY</option>
+                <option value="HEMATOLOGY">HEMATOLOGY</option>
+                <option value="COAGULATION">COAGULATION</option>
+                <option value="URINALYSIS">URINALYSIS</option>
+                <option value="MICROBIOLOGY">MICROBIOLOGY</option>
+                <option value="MOLECULAR">MOLECULAR</option>
+                <option value="ANATOMIC_PATHOLOGY">ANATOMIC_PATHOLOGY</option>
+                <option value="SEND_OUT">SEND_OUT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fldName">Clinical Test / Panel Name *</label>
+            <input type="text" id="fldName" placeholder="e.g. Hemoglobin A1c, Whole Blood HPLC" required>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="fldLoinc">LOINC Code *</label>
+              <input type="text" id="fldLoinc" class="mono" placeholder="e.g. 4548-4" required>
+            </div>
+            <div class="field">
+              <label for="fldCpt">CPT Code *</label>
+              <input type="text" id="fldCpt" class="mono" placeholder="e.g. 83036" required>
+            </div>
+            <div class="field">
+              <label for="fldSnomed">SNOMED Specimen</label>
+              <input type="text" id="fldSnomed" class="mono" placeholder="e.g. 119297000">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="fldClia">CLIA Complexity *</label>
+              <select id="fldClia" required>
+                <option value="WAIVED">WAIVED</option>
+                <option value="MODERATE" selected>MODERATE</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fldUcum">UCUM Unit *</label>
+              <input type="text" id="fldUcum" class="mono" placeholder="e.g. mg/dL, mmol/L, %" required>
+            </div>
+            <div class="field">
+              <label for="fldFee">Fee Schedule (USD)</label>
+              <input type="text" id="fldFee" class="tabular" placeholder="28.00">
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="fldIsPanel">
+            <div>
+              <div class="check-title">Composite Diagnostic Panel (`isPanel`)</div>
+              <div class="check-desc">Enables CMS panel bundling (e.g. CPT 80053) and multi-analyte child test expansion during accessioning.</div>
+            </div>
+          </label>
+
+          <div class="form-section-title">2. Phlebotomy Container, Tube Cap &amp; TAT SLAs</div>
+          <div class="field">
+            <label>Tube-Cap Color Preset</label>
+            <div class="tube-preset-grid" id="tubePresetGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fldContainer">Collection Container Type *</label>
+              <input type="text" id="fldContainer" placeholder="Gold SST (Serum Separator)" required>
+            </div>
+            <div class="field">
+              <label for="fldTubeHex">Tube Cap Color Hex</label>
+              <input type="text" id="fldTubeHex" class="mono" value="#eab308">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="fldMinVol">Min Volume (mL) *</label>
+              <input type="text" id="fldMinVol" class="tabular" placeholder="2.0" required>
+            </div>
+            <div class="field">
+              <label for="fldStatTat">STAT TAT (min) *</label>
+              <input type="number" id="fldStatTat" min="5" max="10080" value="45" required>
+            </div>
+            <div class="field">
+              <label for="fldRoutineTat">Routine TAT (min) *</label>
+              <input type="number" id="fldRoutineTat" min="15" max="20160" value="180" required>
+            </div>
+          </div>
+
+          <div class="form-section-title">3. Primary Reference Bounds &amp; 72h Delta Check (LIM-002)</div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fldDeltaPct">Delta-Check Threshold (%)</label>
+              <input type="text" id="fldDeltaPct" class="tabular" placeholder="20.0">
+            </div>
+            <div class="field">
+              <label for="fldDeltaWindow">Delta Window (Hours)</label>
+              <input type="number" id="fldDeltaWindow" min="0" max="720" value="72">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fldRefCritLow">Critical Low (LL!)</label>
+              <input type="text" id="fldRefCritLow" class="tabular" placeholder="e.g. 2.8">
+            </div>
+            <div class="field">
+              <label for="fldRefLow">Normal Low (L)</label>
+              <input type="text" id="fldRefLow" class="tabular" placeholder="e.g. 3.5">
+            </div>
+            <div class="field">
+              <label for="fldRefHigh">Normal High (H)</label>
+              <input type="text" id="fldRefHigh" class="tabular" placeholder="e.g. 5.1">
+            </div>
+            <div class="field">
+              <label for="fldRefCritHigh">Critical High (HH!)</label>
+              <input type="text" id="fldRefCritHigh" class="tabular" placeholder="e.g. 6.2">
+            </div>
+          </div>
+          <div class="field">
+            <label for="fldQualNormal">Qualitative Normal / Interpretive Note (Optional)</label>
+            <input type="text" id="fldQualNormal" placeholder="e.g. NOT DETECTED (Internal Control Ct <= 34.0)">
+            <span class="field-hint">Quantitative bounds enforce `critLow &lt;= low &lt; high &lt;= critHigh` deterministically on save.</span>
+          </div>
+
+          <div class="form-section-title">4. Send-Out Routing &amp; 42 CFR Part 2 Governance (LIM-004, LIM-024)</div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fldVendor">Reference Lab Send-Out Vendor</label>
+              <select id="fldVendor">
+                <option value="">In-House Laboratory (No Send-Out)</option>
+                <!-- Populated dynamically from OpsSupplierProfile -->
+              </select>
+            </div>
+            <div class="field">
+              <label for="fldStatus">Catalog Status</label>
+              <select id="fldStatus">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check-row part2-box">
+            <input type="checkbox" id="fldPart2">
+            <div>
+              <div class="check-title" style="color:var(--crit);">🔒 42 CFR Part 2 Substance-Use Disorder Sensitive</div>
+              <div class="check-desc">Orders containing this test automatically enforce `is42CfrPart2Segmented = true` ACL isolation and re-disclosure consent checks.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="drawer-foot">
+          <button type="button" class="btn" id="btnCancelDrawer">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCompendium" style="color:#ffffff !important;">Save Test Definition</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Grounded AI Compendium Assistant Drawer -->
+  <div class="drawer-backdrop" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerHeading">
+    <div class="drawer-panel" style="width:480px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="aiDrawerHeading">Ask Rapider — Compendium Intelligence</h2>
+          <div class="drawer-sub">Grounded against live `HltLabTestDefinition` &amp; `OpsSupplierProfile` records</div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnCloseAiDrawer" aria-label="Close AI drawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="aiThreadBody">
+        <!-- Populated dynamically by JS -->
+      </div>
+      <div style="padding:12px 16px;border-top:1px solid var(--border);background:var(--surface-subtle);display:flex;flex-direction:column;gap:9px;">
+        <div class="prompt-chips" id="aiPromptChips">
+          <button type="button" class="prompt-chip" data-prompt="Which assays in the compendium require CLIA High-Complexity credentials?">CLIA High-Complexity assays</button>
+          <button type="button" class="prompt-chip" data-prompt="What tube container and minimum volume are needed for PT/INR?">PT/INR tube &amp; min volume</button>
+          <button type="button" class="prompt-chip" data-prompt="Which tests auto-trigger reflex cascades or ELR reporting?">Reflex cascades &amp; ELR rules</button>
+          <button type="button" class="prompt-chip" data-prompt="Which send-out assays require 42 CFR Part 2 ACL segmentation?">Send-out &amp; 42 CFR Part 2</button>
+        </div>
+        <form id="aiPromptForm" style="display:flex;gap:8px;">
+          <input type="text" id="aiPromptInput" placeholder="Ask about LOINC, CPT, tubes, CLIA complexity, or reflex rules..." style="flex:1;height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);">
+          <button type="submit" class="btn btn-primary" style="color:#ffffff !important;">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (Zero native confirm/alert) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmModalTitle">Delete Test Definition</h3>
+      </div>
+      <div class="modal-body" id="confirmModalMessage">
+        Are you sure you want to remove this assay from the active laboratory compendium?
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="rapiderConfirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Assay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ── Helper Utilities ────────────────────────────────────────── */
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        var kind = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try {
+            window.rapiderApi.showNotification({ type: kind, message: message });
+          } catch (_) {}
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var el = document.createElement('div');
+        el.className = 'toast-item ' + kind;
+        el.innerHTML = '<span>' + esc(message) + '</span>';
+        stack.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3600);
+      }
+      window.toast = toast;
+
+      function clearSwrCache() {
+        try {
+          var keys = Object.keys(sessionStorage);
+          for (var i = 0; i < keys.length; i++) {
+            if (keys[i].indexOf('swr_find_') === 0 || keys[i].indexOf('swr_count_') === 0) {
+              sessionStorage.removeItem(keys[i]);
+            }
+          }
+        } catch (_) {}
+      }
+
+      function formatTat(mins) {
+        var n = Number(mins) || 0;
+        if (n < 60) return n + 'm';
+        if (n < 1440) {
+          var hrs = Math.round((n / 60) * 10) / 10;
+          return hrs + 'h';
+        }
+        var days = Math.round((n / 1440) * 10) / 10;
+        return days + 'd';
+      }
+
+      function formatMoney(val) {
+        var num = parseFloat(val);
+        if (isNaN(num)) return '$0.00';
+        return '$' + num.toFixed(2);
+      }
+
+      function formatDeptLabel(dept) {
+        var map = {
+          ALL: 'All Departments',
+          CHEMISTRY: 'Chemistry',
+          HEMATOLOGY: 'Hematology',
+          COAGULATION: 'Coagulation',
+          URINALYSIS: 'Urinalysis',
+          MICROBIOLOGY: 'Microbiology',
+          MOLECULAR: 'Molecular',
+          ANATOMIC_PATHOLOGY: 'Anatomic Path',
+          SEND_OUT: 'Send-Out'
+        };
+        return map[dept] || dept;
+      }
+
+      var TUBE_PRESETS = [
+        { hex: '#eab308', shortLabel: 'Gold SST', container: 'Gold SST (Serum Separator)' },
+        { hex: '#10b981', shortLabel: 'Mint Heparin', container: 'Mint Green Lithium Heparin' },
+        { hex: '#8b5cf6', shortLabel: 'Lavender EDTA', container: 'Lavender K2-EDTA' },
+        { hex: '#38bdf8', shortLabel: 'Light Blue', container: 'Light Blue 3.2% Sodium Citrate' },
+        { hex: '#64748b', shortLabel: 'Gray Boric', container: 'Gray Boric Acid Preservative Tube' },
+        { hex: '#f97316', shortLabel: 'Cary-Blair', container: 'Cary-Blair Stool Transport Vial' },
+        { hex: '#ec4899', shortLabel: 'Formalin Jar', container: '10% Neutral Buffered Formalin Jar' },
+        { hex: '#ef4444', shortLabel: 'Part 2 Cup', container: 'Tamper-Evident Split Urine Cup' }
+      ];
+
+      function getTubeShortName(hex, containerType) {
+        var norm = String(hex || '').toLowerCase();
+        for (var i = 0; i < TUBE_PRESETS.length; i++) {
+          if (TUBE_PRESETS[i].hex.toLowerCase() === norm) return TUBE_PRESETS[i].shortLabel;
+        }
+        return (containerType || 'Standard Tube').split('(')[0].trim().slice(0, 18);
+      }
+
+      /* ── Authentic Preview Fallback Data (Aligned with sample-data.json, non-zero preview IDs) ── */
+      var PREVIEW_SUPPLIERS = [
+        { id: 'sup-roche-01', supplierCode: 'SUP-ROCHE', name: 'Roche Diagnostics North America', categories: 'CHEMISTRY_REAGENTS,IMMUNOASSAY_PACKS', city: 'Indianapolis', status: 'ACTIVE', isDeleted: false },
+        { id: 'sup-biorad-02', supplierCode: 'SUP-BIORAD', name: 'Bio-Rad Laboratories Clinical Diagnostics', categories: 'WESTGARD_QC_CONTROLS,CALIBRATORS', city: 'Hercules', status: 'ACTIVE', isDeleted: false },
+        { id: 'sup-mayo-03', supplierCode: 'SUP-MAYO', name: 'Mayo Clinic Laboratories', categories: 'ESOTERIC_REFERENCE_LAB,TOXICOLOGY_LCMS', city: 'Rochester', status: 'ACTIVE', isDeleted: false },
+        { id: 'sup-cepheid-04', supplierCode: 'SUP-CEPHEID', name: 'Cepheid Molecular Diagnostics', categories: 'PCR_REAGENTS,MOLECULAR_PLATES', city: 'Sunnyvale', status: 'ACTIVE', isDeleted: false }
+      ];
+
+      var PREVIEW_TESTS = [
+        {
+          id: 'td-cmp-01',
+          testCode: 'CMP',
+          name: 'Comprehensive Metabolic Panel (14 Analytes)',
+          isPanel: true,
+          department: 'CHEMISTRY',
+          loincCode: '24323-8',
+          snomedSpecimenCode: '119364003',
+          cptCode: '80053',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'panel',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '3.0',
+          statTatMinutes: 45,
+          routineTatMinutes: 180,
+          referenceRangesJson: [
+            { analyte: 'Glucose', sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '70.0', high: '99.0', critLow: '45.0', critHigh: '450.0', linearityMin: '2.0', linearityMax: '750.0', unit: 'mg/dL' }
+          ],
+          deltaCheckPct: '25.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: ['td-kserum-02'],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '42.00',
+          status: 'ACTIVE',
+          version: 3,
+          isDeleted: false
+        },
+        {
+          id: 'td-kserum-02',
+          testCode: 'K_SERUM',
+          name: 'Potassium, Serum / Lithium Heparin Plasma',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '2823-3',
+          snomedSpecimenCode: '119361006',
+          cptCode: '84132',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mmol/L',
+          containerType: 'Mint Green Lithium Heparin / Gold SST',
+          tubeColorHex: '#10b981',
+          minVolumeMl: '1.0',
+          statTatMinutes: 30,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '3.5', high: '5.1', critLow: '2.8', critHigh: '6.2', linearityMin: '1.5', linearityMax: '10.0' },
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 365, low: '3.7', high: '5.9', critLow: '2.8', critHigh: '6.5', linearityMin: '1.5', linearityMax: '10.0' }
+          ],
+          deltaCheckPct: '15.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '14.50',
+          status: 'ACTIVE',
+          version: 4,
+          isDeleted: false
+        },
+        {
+          id: 'td-tropt-03',
+          testCode: 'TROP_T_HS',
+          name: 'High-Sensitivity Cardiac Troponin T (Gen 5 STAT)',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '67151-1',
+          snomedSpecimenCode: '119361006',
+          cptCode: '84484',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ng/L',
+          containerType: 'Mint Green Lithium Heparin',
+          tubeColorHex: '#10b981',
+          minVolumeMl: '1.5',
+          statTatMinutes: 30,
+          routineTatMinutes: 90,
+          referenceRangesJson: [
+            { sex: 'MALE', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '22.0', critLow: '0.0', critHigh: '52.0', linearityMin: '6.0', linearityMax: '10000.0' },
+            { sex: 'FEMALE', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '14.0', critLow: '0.0', critHigh: '52.0', linearityMin: '6.0', linearityMax: '10000.0' }
+          ],
+          deltaCheckPct: '20.0',
+          deltaWindowHours: 24,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '58.00',
+          status: 'ACTIVE',
+          version: 2,
+          isDeleted: false
+        },
+        {
+          id: 'td-lipid-04',
+          testCode: 'LIPID',
+          name: 'Fasting Lipid Panel (Chol, Trig, HDL, Calc LDL)',
+          isPanel: true,
+          department: 'CHEMISTRY',
+          loincCode: '57698-3',
+          snomedSpecimenCode: '119364003',
+          cptCode: '80061',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mg/dL',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '2.0',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { analyte: 'LDL Cholesterol', sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.0', high: '129.0', critLow: '0.0', critHigh: '500.0', linearityMin: '10.0', linearityMax: '800.0' }
+          ],
+          deltaCheckPct: '30.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '36.50',
+          status: 'ACTIVE',
+          version: 2,
+          isDeleted: false
+        },
+        {
+          id: 'td-cbc-05',
+          testCode: 'CBC_DIFF',
+          name: 'Complete Blood Count with Automated Differential',
+          isPanel: true,
+          department: 'HEMATOLOGY',
+          loincCode: '57021-8',
+          snomedSpecimenCode: '119297000',
+          cptCode: '85025',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'g/dL',
+          containerType: 'Lavender K2-EDTA',
+          tubeColorHex: '#8b5cf6',
+          minVolumeMl: '2.0',
+          statTatMinutes: 35,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { analyte: 'Hemoglobin', sex: 'FEMALE', minAgeDays: 6570, maxAgeDays: 43800, low: '12.0', high: '15.5', critLow: '7.0', critHigh: '20.0', linearityMin: '1.0', linearityMax: '25.0' },
+            { analyte: 'Hemoglobin', sex: 'MALE', minAgeDays: 6570, maxAgeDays: 43800, low: '13.5', high: '17.5', critLow: '7.0', critHigh: '20.0', linearityMin: '1.0', linearityMax: '25.0' }
+          ],
+          deltaCheckPct: '15.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [
+            { condition: 'BLASTS_FLAG == true', spawnTestCode: 'PERIPH_SMEAR_PATH', description: 'Auto-reflex manual peripheral blood smear review by Pathologist' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '28.00',
+          status: 'ACTIVE',
+          version: 5,
+          isDeleted: false
+        },
+        {
+          id: 'td-tsh-06',
+          testCode: 'TSH_REFLEX',
+          name: 'Thyroid Stimulating Hormone (TSH) w/ Reflex Free T4',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '3016-3',
+          snomedSpecimenCode: '119364003',
+          cptCode: '84443',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'mIU/L',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '1.5',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.40', high: '4.50', critLow: '0.01', critHigh: '50.00', linearityMin: '0.005', linearityMax: '100.0' },
+            { sex: 'FEMALE', clinicalContext: 'GESTATIONAL_T1', minAgeDays: 5475, maxAgeDays: 18250, low: '0.10', high: '2.50', critLow: '0.01', critHigh: '20.00', linearityMin: '0.005', linearityMax: '100.0' }
+          ],
+          deltaCheckPct: '40.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [
+            { condition: 'numericValue < 0.40 || numericValue > 4.50', spawnTestId: 'td-ft4-07', spawnTestCode: 'FT4', useParentSpecimen: true, description: 'Automatically spawn Free T4 on existing SST specimen when TSH falls outside 0.40–4.50 mIU/L.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '34.00',
+          status: 'ACTIVE',
+          version: 3,
+          isDeleted: false
+        },
+        {
+          id: 'td-ft4-07',
+          testCode: 'FT4',
+          name: 'Free Thyroxine (Free T4)',
+          isPanel: false,
+          department: 'CHEMISTRY',
+          loincCode: '3024-7',
+          snomedSpecimenCode: '119364003',
+          cptCode: '84439',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ng/dL',
+          containerType: 'Gold SST (Serum Separator)',
+          tubeColorHex: '#eab308',
+          minVolumeMl: '1.0',
+          statTatMinutes: 60,
+          routineTatMinutes: 240,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.82', high: '1.77', critLow: '0.30', critHigh: '5.00', linearityMin: '0.04', linearityMax: '7.77' }
+          ],
+          deltaCheckPct: '30.0',
+          deltaWindowHours: 72,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '31.00',
+          status: 'ACTIVE',
+          version: 2,
+          isDeleted: false
+        },
+        {
+          id: 'td-ptinr-08',
+          testCode: 'PT_INR',
+          name: 'Prothrombin Time & International Normalized Ratio (INR)',
+          isPanel: false,
+          department: 'COAGULATION',
+          loincCode: '5902-2',
+          snomedSpecimenCode: '119361006',
+          cptCode: '85610',
+          cliaComplexity: 'MODERATE',
+          ucumUnit: 'ratio',
+          containerType: 'Light Blue 3.2% Sodium Citrate',
+          tubeColorHex: '#38bdf8',
+          minVolumeMl: '2.7',
+          statTatMinutes: 40,
+          routineTatMinutes: 120,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800, low: '0.85', high: '1.15', critLow: '0.50', critHigh: '5.00', linearityMin: '0.50', linearityMax: '12.00' }
+          ],
+          deltaCheckPct: '35.0',
+          deltaWindowHours: 48,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '19.50',
+          status: 'ACTIVE',
+          version: 2,
+          isDeleted: false
+        },
+        {
+          id: 'td-urine-09',
+          testCode: 'URINE_CULT',
+          name: 'Urine Culture, Colony Count & CLSI Susceptibility (MIC/S-I-R)',
+          isPanel: false,
+          department: 'MICROBIOLOGY',
+          loincCode: '630-4',
+          snomedSpecimenCode: '122575003',
+          cptCode: '87086',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'CFU/mL',
+          containerType: 'Gray Boric Acid Preservative Tube',
+          tubeColorHex: '#64748b',
+          minVolumeMl: '4.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 2880,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'No significant growth (<10,000 CFU/mL)' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: 'colonyCount >= 100000', spawnTestCode: 'CLSI_AST_MIC', description: 'Automatically reflex VITEK 2 CLSI MIC/S-I-R antibiogram with cascade suppression.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '48.00',
+          status: 'ACTIVE',
+          version: 4,
+          isDeleted: false
+        },
+        {
+          id: 'td-pcr-10',
+          testCode: 'ENTERIC_PCR',
+          name: 'GI Enteric Pathogen 96-Well Multiplex RT-PCR Panel',
+          isPanel: true,
+          department: 'MOLECULAR',
+          loincCode: '82195-9',
+          snomedSpecimenCode: '119339001',
+          cptCode: '87505',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'Ct',
+          containerType: 'Cary-Blair Stool Transport Vial',
+          tubeColorHex: '#f97316',
+          minVolumeMl: '2.0',
+          statTatMinutes: 180,
+          routineTatMinutes: 480,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'NOT DETECTED (Internal Control Ct <= 34.0)' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: "pathogen == 'Salmonella enterica'", action: 'QUEUE_ELR_HL7_251', description: 'Auto-queue statutory Public Health ELR HL7 2.5.1 submission.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '195.00',
+          status: 'ACTIVE',
+          version: 2,
+          isDeleted: false
+        },
+        {
+          id: 'td-surgbx-11',
+          testCode: 'SURG_BX_L4',
+          name: 'Surgical Pathology Biopsy — Level IV (Gross -> Cassette -> Slide + CAP Synoptic)',
+          isPanel: false,
+          department: 'ANATOMIC_PATHOLOGY',
+          loincCode: '22034-3',
+          snomedSpecimenCode: '119376003',
+          cptCode: '88305',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'synoptic',
+          containerType: '10% Neutral Buffered Formalin Jar',
+          tubeColorHex: '#ec4899',
+          minVolumeMl: '20.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 4320,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: 'CAP Synoptic Protocol & Board-Certified Pathologist Sign-Out Required' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [
+            { condition: "diagnosis == 'INVASIVE_CARCINOMA'", spawnTestCode: 'IHC_ER_PR_HER2', description: 'Auto-reflex ER/PR/HER2 Immunohistochemistry stain slides.' }
+          ],
+          panelChildTestIds: [],
+          referenceVendorId: null,
+          is42CfrPart2Sensitive: false,
+          feeScheduleUsd: '385.00',
+          status: 'ACTIVE',
+          version: 6,
+          isDeleted: false
+        },
+        {
+          id: 'td-udox-12',
+          testCode: 'UDOX_PART2',
+          name: 'Comprehensive Urine Drug Confirmation LC-MS/MS (42 CFR Part 2)',
+          isPanel: true,
+          department: 'SEND_OUT',
+          loincCode: '19295-5',
+          snomedSpecimenCode: '122575003',
+          cptCode: '80307',
+          cliaComplexity: 'HIGH',
+          ucumUnit: 'ng/mL',
+          containerType: 'Tamper-Evident Split Urine Cup',
+          tubeColorHex: '#ef4444',
+          minVolumeMl: '30.0',
+          statTatMinutes: 1440,
+          routineTatMinutes: 4320,
+          referenceRangesJson: [
+            { sex: 'ALL', minAgeDays: 4380, maxAgeDays: 43800, qualitativeNormal: 'Negative below SAMHSA LC-MS/MS cutoff' }
+          ],
+          deltaCheckPct: '0.0',
+          deltaWindowHours: 0,
+          reflexRulesJson: [],
+          panelChildTestIds: [],
+          referenceVendorId: 'sup-mayo-03',
+          is42CfrPart2Sensitive: true,
+          feeScheduleUsd: '165.00',
+          status: 'ACTIVE',
+          version: 1,
+          isDeleted: false
+        }
+      ];
+
+      /* ── Application State ───────────────────────────────────────── */
+      var FILTER_STATE_KEY = 'rapider_lis_compendium_filters_v1';
+      var state = {
+        tests: [],
+        suppliers: [],
+        filters: {
+          search: '',
+          department: 'ALL',
+          clia: 'ALL',
+          tubeHex: 'ALL',
+          panelsOnly: false,
+          reflexOnly: false,
+          sendOutOnly: false,
+          part2Only: false,
+          sort: 'DEPT_CODE'
+        },
+        viewMode: 'gallery',
+        drawTrayIds: [],
+        drawTrayOpen: false,
+        pendingDeleteId: null,
+        aiMessages: []
+      };
+
+      function loadPersistedFilters() {
+        try {
+          var raw = sessionStorage.getItem(FILTER_STATE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(state.filters, parsed);
+          }
+        } catch (_) {}
+      }
+
+      function persistFilters() {
+        try {
+          sessionStorage.setItem(FILTER_STATE_KEY, JSON.stringify(state.filters));
+        } catch (_) {}
+      }
+
+      /* ── Lookup Helpers (Zero Raw UUIDs in UI) ───────────────────── */
+      function getSupplierById(id) {
+        if (!id) return null;
+        for (var i = 0; i < state.suppliers.length; i++) {
+          if (state.suppliers[i].id === id) return state.suppliers[i];
+        }
+        return null;
+      }
+
+      function getTestById(id) {
+        if (!id) return null;
+        for (var i = 0; i < state.tests.length; i++) {
+          if (state.tests[i].id === id) return state.tests[i];
+        }
+        return null;
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            if (entityId) {
+              window.rapiderApi.navigate([route, entityId]);
+            } else {
+              window.rapiderApi.navigate([route]);
+            }
+            return;
+          } catch (_) {}
+        }
+        window.location.hash = entityId
+          ? '#/' + route + '/' + encodeURIComponent(entityId)
+          : '#/' + route;
+      }
+
+      /* ── Data Hydration via SWR (with Preview Resilience) ────────── */
+      async function loadData() {
+        var loadedTests = null;
+        var loadedSuppliers = null;
+
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          try {
+            var res = await Promise.all([
+              window.rapiderApi.findSWR('HltLabTestDefinition', { limit: 150 }),
+              window.rapiderApi.findSWR('OpsSupplierProfile', { limit: 100 })
+            ]);
+            if (Array.isArray(res[0])) {
+              loadedTests = res[0].filter(function (r) { return r && r.isDeleted !== true; });
+            }
+            if (Array.isArray(res[1])) {
+              loadedSuppliers = res[1].filter(function (r) { return r && r.isDeleted !== true; });
+            }
+          } catch (err) {
+            console.warn('SWR load warning, falling back to preview hydration:', err);
+          }
+        }
+
+        state.suppliers = (loadedSuppliers && loadedSuppliers.length) ? loadedSuppliers : PREVIEW_SUPPLIERS.slice();
+        state.tests = (loadedTests !== null) ? loadedTests : PREVIEW_TESTS.map(function (t) { return Object.assign({}, t); });
+
+        renderAll();
+      }
+
+      /* ── Filtering & Sorting ─────────────────────────────────────── */
+      function getFilteredTests() {
+        var f = state.filters;
+        var q = (f.search || '').trim().toLowerCase();
+
+        var list = state.tests.filter(function (t) {
+          if (t.isDeleted === true) return false;
+          if (f.department !== 'ALL' && t.department !== f.department) return false;
+          if (f.clia !== 'ALL' && t.cliaComplexity !== f.clia) return false;
+          if (f.tubeHex !== 'ALL' && String(t.tubeColorHex || '').toLowerCase() !== f.tubeHex.toLowerCase()) return false;
+          if (f.panelsOnly && !t.isPanel) return false;
+          if (f.reflexOnly && !(Array.isArray(t.reflexRulesJson) && t.reflexRulesJson.length > 0)) return false;
+          if (f.sendOutOnly && !t.referenceVendorId && t.department !== 'SEND_OUT') return false;
+          if (f.part2Only && !t.is42CfrPart2Sensitive) return false;
+
+          if (q) {
+            var vendor = getSupplierById(t.referenceVendorId);
+            var hay = [
+              t.testCode,
+              t.name,
+              t.loincCode,
+              t.cptCode,
+              t.snomedSpecimenCode,
+              t.department,
+              t.containerType,
+              t.cliaComplexity,
+              vendor ? vendor.name + ' ' + vendor.supplierCode : ''
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var cliaOrder = { HIGH: 0, MODERATE: 1, WAIVED: 2 };
+        list.sort(function (a, b) {
+          if (f.sort === 'STAT_TAT') {
+            return (Number(a.statTatMinutes) || 99999) - (Number(b.statTatMinutes) || 99999);
+          }
+          if (f.sort === 'FEE_DESC') {
+            return (parseFloat(b.feeScheduleUsd) || 0) - (parseFloat(a.feeScheduleUsd) || 0);
+          }
+          if (f.sort === 'CLIA_HIGH') {
+            var dClia = (cliaOrder[a.cliaComplexity] || 9) - (cliaOrder[b.cliaComplexity] || 9);
+            if (dClia !== 0) return dClia;
+          }
+          var dDept = String(a.department || '').localeCompare(String(b.department || ''));
+          if (dDept !== 0) return dDept;
+          return String(a.testCode || '').localeCompare(String(b.testCode || ''));
+        });
+
+        return list;
+      }
+
+      /* ── Render 1: Hero + 3 KPI Strip ────────────────────────────── */
+      function renderTopStrip() {
+        var container = document.getElementById('compendiumTopStrip');
+        if (!container) return;
+
+        var activeTests = state.tests.filter(function (t) { return t.isDeleted !== true; });
+        var total = activeTests.length;
+        var panels = activeTests.filter(function (t) { return !!t.isPanel; }).length;
+        var singles = total - panels;
+        var modCount = activeTests.filter(function (t) { return t.cliaComplexity === 'MODERATE'; }).length;
+        var highCount = activeTests.filter(function (t) { return t.cliaComplexity === 'HIGH'; }).length;
+        var waivedCount = activeTests.filter(function (t) { return t.cliaComplexity === 'WAIVED'; }).length;
+        var reflexCount = activeTests.filter(function (t) { return Array.isArray(t.reflexRulesJson) && t.reflexRulesJson.length > 0; }).length;
+        var sendOutTests = activeTests.filter(function (t) { return !!t.referenceVendorId || t.department === 'SEND_OUT'; });
+        var part2Count = activeTests.filter(function (t) { return !!t.is42CfrPart2Sensitive; }).length;
+
+        var navBadge = document.getElementById('navCompendiumCount');
+        if (navBadge) navBadge.textContent = String(total);
+
+        // Compute tube-cap color proportional SVG bar segments
+        var tubeCounts = {};
+        activeTests.forEach(function (t) {
+          var hex = (t.tubeColorHex || '#64748b').toLowerCase();
+          tubeCounts[hex] = (tubeCounts[hex] || 0) + 1;
+        });
+        var segs = Object.keys(tubeCounts).map(function (hex) {
+          return { hex: hex, count: tubeCounts[hex] };
+        }).sort(function (a, b) { return b.count - a.count; });
+
+        var svgWidth = 190;
+        var xCursor = 0;
+        var barRects = segs.map(function (s) {
+          var w = total > 0 ? Math.max(8, Math.round((s.count / total) * svgWidth)) : 0;
+          if (xCursor + w > svgWidth) w = Math.max(2, svgWidth - xCursor);
+          var rect = '<rect x="' + xCursor + '" y="0" width="' + Math.max(1, w - 2) + '" height="10" rx="3" fill="' + esc(s.hex) + '"><title>' + esc(getTubeShortName(s.hex, '')) + ': ' + s.count + '</title></rect>';
+          xCursor += w;
+          return rect;
+        }).join('');
+
+        var sendOutVendorText = 'None configured';
+        if (sendOutTests.length > 0) {
+          var v = getSupplierById(sendOutTests[0].referenceVendorId);
+          sendOutVendorText = sendOutTests[0].testCode + ' → ' + (v ? v.name : 'Reference Lab');
+        }
+
+        container.innerHTML =
+          '<div class="hero-compendium">' +
+            '<div class="hero-left">' +
+              '<div class="hero-eyebrow"><span class="live-pulse" aria-hidden="true"></span><span>ACTIVE COMPENDIUM ASSAYS &amp; PANELS</span></div>' +
+              '<div class="hero-val-row">' +
+                '<span class="hero-val tabular">' + total + '</span>' +
+                '<span class="hero-pill tabular">' + panels + ' Panels · ' + singles + ' Assays</span>' +
+              '</div>' +
+              '<div class="hero-meta">Standardized LOINC, SNOMED specimen, and CPT fee schedule catalog with stratified age/sex/gestational reference bands.</div>' +
+            '</div>' +
+            '<div class="hero-viz-box">' +
+              '<div class="hero-viz-head"><span>Tube-Cap Mix</span><span class="tabular">' + segs.length + ' Containers</span></div>' +
+              '<svg width="100%" height="12" viewBox="0 0 ' + svgWidth + ' 12" role="img" aria-label="Tube cap distribution bar">' + barRects + '</svg>' +
+              '<div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.65);margin-top:6px;">' +
+                '<span>Gold SST / Mint Core</span><span>Specialty / AP</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="kpi-card">' +
+            '<div class="kpi-head"><span class="kpi-label">CLIA Complexity Split</span><span class="tag tag-primary">CLIA \'88</span></div>' +
+            '<div class="kpi-value tone-primary tabular">' + modCount + ' Mod · ' + highCount + ' High</div>' +
+            '<div class="kpi-sub">Waived: ' + waivedCount + ' · High-complexity release enforces active <span class="mono">LrnCredential</span> verification.</div>' +
+          '</div>' +
+
+          '<div class="kpi-card">' +
+            '<div class="kpi-head"><span class="kpi-label">Reflex &amp; ELR Rules</span><span class="tag tag-abn">LIM-003</span></div>' +
+            '<div class="kpi-value tone-ok tabular">' + reflexCount + ' Automated</div>' +
+            '<div class="kpi-sub">Standing add-on cascades (<span class="mono">TSH→FT4</span>, <span class="mono">CBC</span>, <span class="mono">Urine</span>, <span class="mono">Surg Bx</span>) &amp; HL7 2.5.1 ELR.</div>' +
+          '</div>' +
+
+          '<div class="kpi-card">' +
+            '<div class="kpi-head"><span class="kpi-label">Send-Out &amp; Part 2 ACL</span><span class="tag tag-crit">42 CFR</span></div>' +
+            '<div class="kpi-value tone-crit tabular">' + sendOutTests.length + ' Send-Out · ' + part2Count + ' Locked</div>' +
+            '<div class="kpi-sub">' + esc(sendOutVendorText) + ' (HL7 ORM manifest &amp; consent gate).</div>' +
+          '</div>';
+      }
+
+      /* ── Render 2: Tube-Cap Quick Filter Ribbon ──────────────────── */
+      function renderTubeFilterRibbon() {
+        var row = document.getElementById('tubeFilterChipsRow');
+        if (!row) return;
+
+        var countsByHex = {};
+        var containerByHex = {};
+        state.tests.forEach(function (t) {
+          if (t.isDeleted === true) return;
+          var h = String(t.tubeColorHex || '#64748b').toLowerCase();
+          countsByHex[h] = (countsByHex[h] || 0) + 1;
+          if (!containerByHex[h]) containerByHex[h] = t.containerType;
+        });
+
+        var html = '<button type="button" class="tube-filter-pill' + (state.filters.tubeHex === 'ALL' ? ' active' : '') + '" data-tube-hex="ALL">' +
+          '<span>All Containers</span><span class="tube-count tabular">' + state.tests.length + '</span></button>';
+
+        Object.keys(countsByHex).forEach(function (hex) {
+          var isActive = state.filters.tubeHex.toLowerCase() === hex;
+          html += '<button type="button" class="tube-filter-pill' + (isActive ? ' active' : '') + '" data-tube-hex="' + esc(hex) + '">' +
+            '<span class="tube-cap-swatch" style="background:' + esc(hex) + ';"></span>' +
+            '<span>' + esc(getTubeShortName(hex, containerByHex[hex])) + '</span>' +
+            '<span class="tube-count tabular">' + countsByHex[hex] + '</span>' +
+          '</button>';
+        });
+
+        row.innerHTML = html;
+      }
+
+      /* ── Render 3: Interactive Phlebotomy Draw Bundle Tray ───────── */
+      function renderDrawTray() {
+        var panel = document.getElementById('drawTrayPanel');
+        var badge = document.getElementById('drawTrayBadge');
+        if (badge) badge.textContent = String(state.drawTrayIds.length);
+        if (!panel) return;
+
+        if (!state.drawTrayOpen) {
+          panel.classList.remove('open');
+          return;
+        }
+        panel.classList.add('open');
+
+        var selected = state.drawTrayIds.map(getTestById).filter(Boolean);
+        if (selected.length === 0) {
+          panel.innerHTML =
+            '<div class="draw-tray-head">' +
+              '<h2 class="draw-tray-title">Phlebotomy Draw Container &amp; Sanitized CPT Bundle Calculator</h2>' +
+              '<button type="button" class="btn btn-sm" id="btnHideTray">Hide Tray</button>' +
+            '</div>' +
+            '<div style="font-size:13px;color:var(--muted);padding:6px 0;">Click <strong>+ Draw Tray</strong> on any assay or panel cards below to simulate combined Vacutainer tube consolidation, minimum draw volume (mL), STAT TAT SLA, and zero-PHI CPT charge packets.</div>';
+          bindTrayEvents();
+          return;
+        }
+
+        // Group by tubeColorHex to calculate consolidated minimum tube count & volume
+        var tubeMap = {};
+        var totalFee = 0;
+        var fastestStat = Infinity;
+        var hasPart2 = false;
+        var hasSendOut = false;
+        var cpts = [];
+
+        selected.forEach(function (t) {
+          var key = String(t.tubeColorHex || '#64748b').toLowerCase();
+          if (!tubeMap[key]) {
+            tubeMap[key] = {
+              hex: key,
+              label: getTubeShortName(key, t.containerType),
+              container: t.containerType,
+              vol: 0,
+              codes: []
+            };
+          }
+          tubeMap[key].vol += parseFloat(t.minVolumeMl) || 0;
+          tubeMap[key].codes.push(t.testCode);
+          totalFee += parseFloat(t.feeScheduleUsd) || 0;
+          if (Number(t.statTatMinutes) < fastestStat) fastestStat = Number(t.statTatMinutes);
+          if (t.is42CfrPart2Sensitive) hasPart2 = true;
+          if (t.referenceVendorId || t.department === 'SEND_OUT') hasSendOut = true;
+          if (t.cptCode && cpts.indexOf(t.cptCode) === -1) cpts.push(t.cptCode);
+        });
+
+        var tubeGroups = Object.keys(tubeMap).map(function (k) { return tubeMap[k]; });
+        var totalMl = tubeGroups.reduce(function (acc, g) { return acc + g.vol; }, 0);
+
+        var tubesHtml = tubeGroups.map(function (g) {
+          return '<div class="tray-tube-card">' +
+            '<div class="tray-tube-vial" aria-hidden="true">' +
+              '<div class="tray-tube-cap" style="background:' + esc(g.hex) + ';"></div>' +
+              '<div class="tray-tube-fill"></div>' +
+            '</div>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-size:12.5px;font-weight:700;color:var(--ink);">' + esc(g.label) + ' · <span class="tabular" style="color:var(--primary);">' + g.vol.toFixed(1) + ' mL</span></div>' +
+              '<div style="font-size:11px;color:var(--muted);margin-top:2px;">' + esc(g.container) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">' +
+                g.codes.map(function (c) { return '<span class="tag tag-neutral mono">' + esc(c) + '</span>'; }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var flagsHtml = '';
+        if (hasPart2) flagsHtml += '<span class="tag tag-crit">🔒 42 CFR Part 2 ACL Enforced</span>';
+        if (hasSendOut) flagsHtml += '<span class="tag tag-info">✈ Includes Mayo Reference Send-Out</span>';
+
+        panel.innerHTML =
+          '<div class="draw-tray-head">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<h2 class="draw-tray-title">Phlebotomy Draw Bundle Calculator</h2>' +
+              '<span class="tag tag-primary tabular">' + selected.length + ' Selected</span>' +
+              flagsHtml +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<button type="button" class="btn btn-sm" id="btnClearTray">Clear Tray</button>' +
+              '<button type="button" class="btn btn-sm" id="btnHideTray">Hide</button>' +
+              '<a href="#/orders-accessioning" data-route="orders-accessioning" class="btn btn-sm btn-primary" style="color:#ffffff !important;">Open Orders &amp; Accessioning →</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="draw-tray-grid">' +
+            '<div class="tray-tubes-list">' + tubesHtml + '</div>' +
+            '<div class="tray-summary-box">' +
+              '<div class="tray-kpi-row">' +
+                '<div class="tray-mini-stat"><div class="tray-mini-lbl">Min Tubes</div><div class="tray-mini-val tabular">' + tubeGroups.length + '</div></div>' +
+                '<div class="tray-mini-stat"><div class="tray-mini-lbl">Total Vol</div><div class="tray-mini-val tabular">' + totalMl.toFixed(1) + ' mL</div></div>' +
+                '<div class="tray-mini-stat"><div class="tray-mini-lbl">Est. Fee</div><div class="tray-mini-val tabular" style="color:var(--primary);">' + formatMoney(totalFee) + '</div></div>' +
+              '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<span>Sanitized CPT Packet (Zero PHI): <strong class="mono" style="color:var(--ink);">' + esc(cpts.join(', ')) + '</strong></span>' +
+                '<span>Fastest STAT SLA: <strong class="tabular" style="color:var(--ink);">' + formatTat(fastestStat) + '</strong></span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        bindTrayEvents();
+      }
+
+      function bindTrayEvents() {
+        var btnHide = document.getElementById('btnHideTray');
+        if (btnHide) {
+          btnHide.onclick = function () {
+            state.drawTrayOpen = false;
+            renderDrawTray();
+          };
+        }
+        var btnClear = document.getElementById('btnClearTray');
+        if (btnClear) {
+          btnClear.onclick = function () {
+            state.drawTrayIds = [];
+            renderDrawTray();
+            renderGallery();
+            toast('Cleared phlebotomy draw bundle tray.', 'info');
+          };
+        }
+      }
+
+      /* ── Render 4: Department Tabs & #activeFilterTagsBar ────────── */
+      function renderDeptTabs() {
+        var bar = document.getElementById('deptTabsBar');
+        if (!bar) return;
+
+        var depts = ['ALL', 'CHEMISTRY', 'HEMATOLOGY', 'COAGULATION', 'MICROBIOLOGY', 'MOLECULAR', 'ANATOMIC_PATHOLOGY', 'SEND_OUT'];
+        // Include URINALYSIS if any test uses it
+        if (state.tests.some(function (t) { return t.department === 'URINALYSIS' && t.isDeleted !== true; })) {
+          depts.splice(4, 0, 'URINALYSIS');
+        }
+
+        var html = depts.map(function (dept) {
+          var cnt = dept === 'ALL'
+            ? state.tests.filter(function (t) { return t.isDeleted !== true; }).length
+            : state.tests.filter(function (t) { return t.isDeleted !== true && t.department === dept; }).length;
+          var active = state.filters.department === dept;
+          return '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" class="dept-pill' + (active ? ' active' : '') + '" data-dept="' + esc(dept) + '">' +
+            '<span>' + esc(formatDeptLabel(dept)) + '</span>' +
+            '<span class="pill-cnt tabular">' + cnt + '</span>' +
+          '</button>';
+        }).join('');
+
+        bar.innerHTML = html;
+      }
+
+      function renderActiveFilterTags() {
+        var bar = document.getElementById('activeFilterTagsBar');
+        if (!bar) return;
+        var f = state.filters;
+        var chips = [];
+
+        if ((f.search || '').trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + f.search.trim() + '"' });
+        }
+        if (f.department !== 'ALL') {
+          chips.push({ key: 'department', label: 'Department: ' + formatDeptLabel(f.department) });
+        }
+        if (f.clia !== 'ALL') {
+          chips.push({ key: 'clia', label: 'CLIA: ' + f.clia });
+        }
+        if (f.tubeHex !== 'ALL') {
+          chips.push({ key: 'tubeHex', label: 'Tube Cap: ' + getTubeShortName(f.tubeHex, '') });
+        }
+        if (f.panelsOnly) chips.push({ key: 'panelsOnly', label: 'Panels Only' });
+        if (f.reflexOnly) chips.push({ key: 'reflexOnly', label: 'Reflex / ELR Rules' });
+        if (f.sendOutOnly) chips.push({ key: 'sendOutOnly', label: 'Send-Out Lab' });
+        if (f.part2Only) chips.push({ key: 'part2Only', label: '42 CFR Part 2 Sensitive' });
+
+        if (chips.length === 0) {
+          bar.classList.remove('visible');
+          bar.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        bar.innerHTML =
+          '<span style="font-weight:600;color:var(--muted);font-size:11.5px;">Active Filters:</span>' +
+          chips.map(function (c) {
+            return '<span class="filter-chip">' +
+              '<span>' + esc(c.label) + '</span>' +
+              '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.label) + '">✕</button>' +
+            '</span>';
+          }).join('') +
+          '<button type="button" class="clear-all-link" id="btnClearAllFilters">Clear all</button>';
+      }
+
+      function syncFilterControls() {
+        var sInput = document.getElementById('compendiumSearchInput');
+        if (sInput && sInput.value !== state.filters.search) sInput.value = state.filters.search;
+
+        var cliaSel = document.getElementById('cliaFilterSelect');
+        if (cliaSel) cliaSel.value = state.filters.clia;
+
+        var sortSel = document.getElementById('sortSelect');
+        if (sortSel) sortSel.value = state.filters.sort;
+
+        var mapFlags = [
+          ['chipPanelsOnly', 'panelsOnly'],
+          ['chipReflexOnly', 'reflexOnly'],
+          ['chipSendOutOnly', 'sendOutOnly'],
+          ['chipPart2Only', 'part2Only']
+        ];
+        mapFlags.forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          if (el) el.classList.toggle('active', !!state.filters[pair[1]]);
+        });
+      }
+
+      function clearAllFilters() {
+        state.filters = {
+          search: '',
+          department: 'ALL',
+          clia: 'ALL',
+          tubeHex: 'ALL',
+          panelsOnly: false,
+          reflexOnly: false,
+          sendOutOnly: false,
+          part2Only: false,
+          sort: state.filters.sort || 'DEPT_CODE'
+        };
+        persistFilters();
+        syncFilterControls();
+        renderAll();
+      }
+      window.clearAllFilters = clearAllFilters;
+
+      /* ── Render 5: Mini Inline SVG Reference Range Band Visualizer ── */
+      function buildRefPreviewHtml(test) {
+        var ranges = Array.isArray(test.referenceRangesJson) ? test.referenceRangesJson : [];
+        if (ranges.length === 0) {
+          return '<div class="ref-preview-box"><div class="ref-qual-txt" style="color:var(--muted);">No stratified intervals configured — open detail studio to define physiological bounds.</div></div>';
+        }
+        var primary = ranges[0];
+        var unit = primary.unit || test.ucumUnit || '';
+        var strataLabel = ranges.length > 1
+          ? ranges.length + ' Strata (' + ranges.map(function (r) {
+              if (r.clinicalContext) return r.clinicalContext.replace('_', ' ');
+              if (r.sex && r.sex !== 'ALL') return r.sex;
+              if (r.maxAgeDays && r.maxAgeDays <= 365) return 'Infant';
+              return 'Adult';
+            }).join(' / ') + ')'
+          : (primary.analyte ? primary.analyte + ' · Adult' : 'Adult Reference');
+
+        if (primary.qualitativeNormal) {
+          return '<div class="ref-preview-box">' +
+            '<div class="ref-preview-head"><span class="ref-preview-lbl">Clinical Reference</span><span class="ref-preview-strata">' + esc(strataLabel) + '</span></div>' +
+            '<div class="ref-qual-txt">' + esc(primary.qualitativeNormal) + '</div>' +
+          '</div>';
+        }
+
+        // Quantitative visual SVG bar showing LL! | L | Normal | H | HH!
+        var low = parseFloat(primary.low);
+        var high = parseFloat(primary.high);
+        var critLow = parseFloat(primary.critLow);
+        var critHigh = parseFloat(primary.critHigh);
+        var hasDelta = parseFloat(test.deltaCheckPct) > 0 && Number(test.deltaWindowHours) > 0;
+
+        return '<div class="ref-preview-box">' +
+          '<div class="ref-preview-head">' +
+            '<span class="ref-preview-lbl">Normal: <span class="tabular" style="color:var(--ok);">' + esc(primary.low) + '–' + esc(primary.high) + ' ' + esc(unit) + '</span></span>' +
+            '<span class="ref-preview-strata">' + esc(strataLabel) + '</span>' +
+          '</div>' +
+          '<svg width="100%" height="14" viewBox="0 0 240 14" role="img" aria-label="Stratified reference interval band">' +
+            '<rect x="0" y="3" width="32" height="8" rx="3" fill="#fecaca"></rect>' +
+            '<rect x="34" y="3" width="34" height="8" rx="2" fill="#bfdbfe"></rect>' +
+            '<rect x="70" y="2" width="100" height="10" rx="3" fill="#10b981"></rect>' +
+            '<rect x="172" y="3" width="34" height="8" rx="2" fill="#fde68a"></rect>' +
+            '<rect x="208" y="3" width="32" height="8" rx="3" fill="#fecaca"></rect>' +
+          '</svg>' +
+          '<div class="ref-bounds-foot tabular">' +
+            '<span><strong style="color:var(--crit);">LL!</strong> ' + (!isNaN(critLow) ? esc(primary.critLow) : '—') + '</span>' +
+            (hasDelta ? '<span style="color:#c2410c;font-weight:600;">Δ ' + esc(test.deltaCheckPct) + '% / ' + esc(test.deltaWindowHours) + 'h</span>' : '<span>No Delta Gate</span>') +
+            '<span><strong style="color:var(--crit);">HH!</strong> ' + (!isNaN(critHigh) ? esc(primary.critHigh) : '—') + '</span>' +
+          '</div>' +
+        '</div>';
+      }
+
+      /* ── Render 6: Assay & Panel Card Gallery ────────────────────── */
+      function renderGallery() {
+        var grid = document.getElementById('assayGalleryGrid');
+        var countTxt = document.getElementById('galleryCountTxt');
+        if (!grid) return;
+
+        grid.classList.toggle('bento-wide', state.viewMode === 'expanded');
+
+        var filtered = getFilteredTests();
+        var total = state.tests.filter(function (t) { return t.isDeleted !== true; }).length;
+
+        if (countTxt) {
+          countTxt.innerHTML = 'Showing <strong class="tabular">' + filtered.length + '</strong> of <span class="tabular">' + total + '</span> catalog definitions';
+        }
+
+        if (filtered.length === 0) {
+          grid.className = '';
+          grid.innerHTML =
+            '<div class="empty-state-card">' +
+              '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+              '<h3>No matching LOINC/CPT test definitions</h3>' +
+              '<p>Adjust your search query, tube-cap filter, or CLIA complexity facet—or register a new diagnostic assay or composite panel.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn" id="btnEmptyReset">Clear All Filters</button>' +
+                '<button type="button" class="btn btn-primary" id="btnEmptyCreate" style="color:#ffffff !important;">+ Create New Test Definition</button>' +
+              '</div>' +
+            '</div>';
+
+          var btnEmptyReset = document.getElementById('btnEmptyReset');
+          if (btnEmptyReset) btnEmptyReset.onclick = clearAllFilters;
+          var btnEmptyCreate = document.getElementById('btnEmptyCreate');
+          if (btnEmptyCreate) btnEmptyCreate.onclick = function () { openEditorDrawer(null); };
+          return;
+        }
+
+        grid.className = 'assay-grid' + (state.viewMode === 'expanded' ? ' bento-wide' : '');
+
+        grid.innerHTML = filtered.map(function (t) {
+          var detailHref = '#/test-definition-detail/' + encodeURIComponent(t.id);
+          var cliaClass = t.cliaComplexity === 'HIGH' ? 'tag-warn' : (t.cliaComplexity === 'WAIVED' ? 'tag-ok' : 'tag-info');
+          var inTray = state.drawTrayIds.indexOf(t.id) !== -1;
+          var vendor = getSupplierById(t.referenceVendorId);
+          var reflexList = Array.isArray(t.reflexRulesJson) ? t.reflexRulesJson : [];
+          var childIds = Array.isArray(t.panelChildTestIds) ? t.panelChildTestIds : [];
+          var childCodes = childIds.map(function (cid) {
+            var child = getTestById(cid);
+            return child ? child.testCode : null;
+          }).filter(Boolean);
+
+          var specialHtml = '';
+          if (t.is42CfrPart2Sensitive) {
+            specialHtml += '<div class="part2-banner"><span>🔒</span><span><strong>42 CFR Part 2 Segmented:</strong> Substance-use ACL &amp; explicit re-disclosure consent enforced on all orders.</span></div>';
+          }
+          if (vendor) {
+            specialHtml += '<div class="sendout-banner"><span>✈</span><span><strong>Send-Out (' + esc(vendor.supplierCode || 'REF') + '):</strong> ' + esc(vendor.name) + ' · HL7 ORM Manifest</span></div>';
+          }
+          if (reflexList.length > 0) {
+            var r0 = reflexList[0];
+            var rTarget = r0.spawnTestCode || r0.action || 'Cascade Rule';
+            specialHtml += '<div class="reflex-banner"><span>⚡</span><span><strong>Reflex → ' + esc(rTarget) + ':</strong> ' + esc(r0.description || r0.condition) + '</span></div>';
+          }
+          if (childCodes.length > 0) {
+            specialHtml += '<div class="panel-members-strip"><span>Includes linked child assay:</span>' +
+              childCodes.map(function (cc) { return '<span class="tag tag-neutral mono">' + esc(cc) + '</span>'; }).join('') +
+            '</div>';
+          }
+
+          return '<article class="assay-card' + (inTray ? ' in-tray' : '') + (t.is42CfrPart2Sensitive ? ' is-part2' : '') + '" data-test-code="' + esc(t.testCode) + '">' +
+            '<div class="tube-stripe" style="background:' + esc(t.tubeColorHex || '#6854df') + ';"></div>' +
+            '<div class="assay-card-body">' +
+              '<div class="assay-top-row">' +
+                '<div class="assay-code-group">' +
+                  '<a href="' + detailHref + '" class="assay-code-link" data-detail-id="' + esc(t.id) + '" data-record-code="' + esc(t.testCode) + '">' + esc(t.testCode) + '</a>' +
+                  '<span class="tag ' + (t.isPanel ? 'tag-primary' : 'tag-neutral') + '">' + (t.isPanel ? 'Panel' : 'Assay') + '</span>' +
+                  '<span class="tag ' + cliaClass + '">CLIA ' + esc(t.cliaComplexity || 'MODERATE') + '</span>' +
+                '</div>' +
+                '<span class="tag tag-neutral tabular">v' + esc(t.version || 1) + '</span>' +
+              '</div>' +
+
+              '<div>' +
+                '<a href="' + detailHref + '" class="assay-name-link" data-detail-id="' + esc(t.id) + '">' + esc(t.name) + '</a>' +
+                '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + esc(formatDeptLabel(t.department)) + ' · Unit: <span class="mono">' + esc(t.ucumUnit || '—') + '</span></div>' +
+              '</div>' +
+
+              '<div class="tube-spec-row">' +
+                '<div class="tube-spec-left">' +
+                  '<span class="tube-cap-swatch" style="background:' + esc(t.tubeColorHex || '#64748b') + ';"></span>' +
+                  '<span class="tube-spec-name" title="' + esc(t.containerType) + '">' + esc(t.containerType) + '</span>' +
+                '</div>' +
+                '<span class="tube-vol-badge tabular">' + esc(t.minVolumeMl || '0.0') + ' mL</span>' +
+              '</div>' +
+
+              '<div class="codes-grid">' +
+                '<div class="code-cell"><div class="code-lbl">LOINC</div><div class="code-val mono">' + esc(t.loincCode || '—') + '</div></div>' +
+                '<div class="code-cell"><div class="code-lbl">CPT</div><div class="code-val mono">' + esc(t.cptCode || '—') + '</div></div>' +
+                '<div class="code-cell"><div class="code-lbl">SNOMED</div><div class="code-val mono">' + esc(t.snomedSpecimenCode || '—') + '</div></div>' +
+              '</div>' +
+
+              '<div class="tat-fee-row">' +
+                '<div class="tat-badges">' +
+                  '<span class="tat-pill stat tabular">STAT ' + formatTat(t.statTatMinutes) + '</span>' +
+                  '<span class="tat-pill tabular">Routine ' + formatTat(t.routineTatMinutes) + '</span>' +
+                '</div>' +
+                '<span class="fee-val tabular">' + formatMoney(t.feeScheduleUsd) + '</span>' +
+              '</div>' +
+
+              buildRefPreviewHtml(t) +
+
+              (specialHtml ? '<div class="special-strip">' + specialHtml + '</div>' : '') +
+            '</div>' +
+
+            '<div class="assay-card-foot">' +
+              '<div class="foot-left">' +
+                '<button type="button" class="btn btn-sm ' + (inTray ? 'btn-soft-primary' : '') + '" data-toggle-tray="' + esc(t.id) + '">' +
+                  (inTray ? '✓ In Draw Tray' : '+ Draw Tray') +
+                '</button>' +
+                '<a href="' + detailHref + '" class="btn btn-sm" data-detail-id="' + esc(t.id) + '" style="color:var(--primary);border-color:var(--primary-border);">Ranges &amp; Rules →</a>' +
+              '</div>' +
+              '<div class="foot-right">' +
+                '<button type="button" class="btn btn-sm" data-edit-id="' + esc(t.id) + '">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                  '<span>Edit</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-icon danger-ghost" data-delete-id="' + esc(t.id) + '" title="Delete assay" aria-label="Delete ' + esc(t.testCode) + '">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function renderAll() {
+        renderTopStrip();
+        renderTubeFilterRibbon();
+        renderDrawTray();
+        renderDeptTabs();
+        renderActiveFilterTags();
+        renderGallery();
+      }
+
+      /* ── Slide-Over Compendium Editor Drawer ─────────────────────── */
+      function populateVendorSelect(selectedId) {
+        var sel = document.getElementById('fldVendor');
+        if (!sel) return;
+        var html = '<option value="">In-House Laboratory (No Send-Out)</option>';
+        state.suppliers.forEach(function (s) {
+          if (s.isDeleted === true) return;
+          html += '<option value="' + esc(s.id) + '"' + (s.id === selectedId ? ' selected' : '') + '>' +
+            esc(s.name) + (s.supplierCode ? ' (' + esc(s.supplierCode) + ')' : '') +
+          '</option>';
+        });
+        sel.innerHTML = html;
+      }
+
+      function renderTubePresetButtons(selectedHex) {
+        var grid = document.getElementById('tubePresetGrid');
+        if (!grid) return;
+        grid.innerHTML = TUBE_PRESETS.map(function (p) {
+          var isSel = String(selectedHex || '').toLowerCase() === p.hex.toLowerCase();
+          return '<button type="button" class="tube-preset-btn' + (isSel ? ' selected' : '') + '" data-preset-hex="' + esc(p.hex) + '" data-preset-container="' + esc(p.container) + '">' +
+            '<span class="tube-cap-swatch" style="background:' + esc(p.hex) + ';"></span>' +
+            '<span>' + esc(p.shortLabel) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function updateDrawerLivePreview() {
+        var code = (document.getElementById('fldTestCode').value || 'NEW_TEST').trim().toUpperCase();
+        var name = (document.getElementById('fldName').value || 'Untitled Laboratory Assay').trim();
+        var isPanel = document.getElementById('fldIsPanel').checked;
+        var clia = document.getElementById('fldClia').value;
+        var loinc = (document.getElementById('fldLoinc').value || '—').trim();
+        var cpt = (document.getElementById('fldCpt').value || '—').trim();
+        var hex = (document.getElementById('fldTubeHex').value || '#eab308').trim();
+        var statTat = document.getElementById('fldStatTat').value || '45';
+        var fee = document.getElementById('fldFee').value || '0.00';
+
+        document.getElementById('previewStripe').style.background = hex;
+        document.getElementById('previewCode').textContent = code;
+        document.getElementById('previewName').textContent = name;
+        document.getElementById('previewKind').textContent = isPanel ? 'Panel' : 'Single Assay';
+        document.getElementById('previewClia').textContent = 'CLIA ' + clia;
+        document.getElementById('previewCodes').textContent = 'LOINC ' + loinc + ' · CPT ' + cpt;
+        document.getElementById('previewTat').textContent = 'STAT ' + formatTat(statTat) + ' · ' + formatMoney(fee);
+      }
+
+      function showDrawerError(msg) {
+        var banner = document.getElementById('drawerValidationBanner');
+        if (!banner) return;
+        if (!msg) {
+          banner.classList.remove('visible');
+          banner.textContent = '';
+        } else {
+          banner.classList.add('visible');
+          banner.textContent = msg;
+        }
+      }
+
+      function openEditorDrawer(recordId) {
+        var drawer = document.getElementById('compendiumDrawer');
+        var record = recordId ? getTestById(recordId) : null;
+        showDrawerError('');
+
+        document.getElementById('editRecordId').value = record ? record.id : '';
+        document.getElementById('drawerHeading').textContent = record
+          ? 'Edit ' + record.testCode + ' (v' + (record.version || 1) + ')'
+          : 'New Assay / Panel Definition';
+        document.getElementById('drawerSubheading').textContent = record
+          ? 'Saving increments catalog version optimistically and updates LOINC/CPT & reference intervals.'
+          : 'Define standardized LOINC/SNOMED/CPT coding, tube cap, reference intervals, and Part 2 governance.';
+
+        document.getElementById('fldTestCode').value = record ? record.testCode : '';
+        document.getElementById('fldDepartment').value = record ? record.department : 'CHEMISTRY';
+        document.getElementById('fldName').value = record ? record.name : '';
+        document.getElementById('fldLoinc').value = record ? (record.loincCode || '') : '';
+        document.getElementById('fldCpt').value = record ? (record.cptCode || '') : '';
+        document.getElementById('fldSnomed').value = record ? (record.snomedSpecimenCode || '') : '119364003';
+        document.getElementById('fldClia').value = record ? (record.cliaComplexity || 'MODERATE') : 'MODERATE';
+        document.getElementById('fldUcum').value = record ? (record.ucumUnit || '') : 'mg/dL';
+        document.getElementById('fldFee').value = record ? (record.feeScheduleUsd || '0.00') : '35.00';
+        document.getElementById('fldIsPanel').checked = record ? !!record.isPanel : false;
+
+        var hex = record ? (record.tubeColorHex || '#eab308') : '#eab308';
+        document.getElementById('fldContainer').value = record ? (record.containerType || '') : 'Gold SST (Serum Separator)';
+        document.getElementById('fldTubeHex').value = hex;
+        renderTubePresetButtons(hex);
+
+        document.getElementById('fldMinVol').value = record ? (record.minVolumeMl || '2.0') : '2.0';
+        document.getElementById('fldStatTat').value = record ? (record.statTatMinutes || 45) : 45;
+        document.getElementById('fldRoutineTat').value = record ? (record.routineTatMinutes || 180) : 180;
+        document.getElementById('fldDeltaPct').value = record ? (record.deltaCheckPct || '20.0') : '20.0';
+        document.getElementById('fldDeltaWindow').value = record ? (record.deltaWindowHours || 72) : 72;
+
+        var r0 = (record && Array.isArray(record.referenceRangesJson) && record.referenceRangesJson[0]) ? record.referenceRangesJson[0] : {};
+        document.getElementById('fldRefCritLow').value = r0.critLow !== undefined ? r0.critLow : '';
+        document.getElementById('fldRefLow').value = r0.low !== undefined ? r0.low : '';
+        document.getElementById('fldRefHigh').value = r0.high !== undefined ? r0.high : '';
+        document.getElementById('fldRefCritHigh').value = r0.critHigh !== undefined ? r0.critHigh : '';
+        document.getElementById('fldQualNormal').value = r0.qualitativeNormal || '';
+
+        populateVendorSelect(record ? record.referenceVendorId : '');
+        document.getElementById('fldStatus').value = record ? (record.status || 'ACTIVE') : 'ACTIVE';
+        document.getElementById('fldPart2').checked = record ? !!record.is42CfrPart2Sensitive : false;
+
+        updateDrawerLivePreview();
+        drawer.classList.add('open');
+      }
+
+      function closeEditorDrawer() {
+        var drawer = document.getElementById('compendiumDrawer');
+        if (drawer) drawer.classList.remove('open');
+      }
+
+      async function handleSaveCompendium(e) {
+        e.preventDefault();
+        showDrawerError('');
+
+        var editId = document.getElementById('editRecordId').value.trim();
+        var existing = editId ? getTestById(editId) : null;
+        var testCode = document.getElementById('fldTestCode').value.trim().toUpperCase().replace(/\s+/g, '_');
+        var name = document.getElementById('fldName').value.trim();
+        var department = document.getElementById('fldDepartment').value;
+        var loincCode = document.getElementById('fldLoinc').value.trim();
+        var cptCode = document.getElementById('fldCpt').value.trim();
+        var snomedCode = document.getElementById('fldSnomed').value.trim();
+        var cliaComplexity = document.getElementById('fldClia').value;
+        var ucumUnit = document.getElementById('fldUcum').value.trim();
+        var isPanel = document.getElementById('fldIsPanel').checked;
+        var containerType = document.getElementById('fldContainer').value.trim();
+        var tubeColorHex = document.getElementById('fldTubeHex').value.trim() || '#eab308';
+        var minVolumeMl = document.getElementById('fldMinVol').value.trim() || '1.0';
+        var statTatMinutes = parseInt(document.getElementById('fldStatTat').value, 10) || 45;
+        var routineTatMinutes = parseInt(document.getElementById('fldRoutineTat').value, 10) || 180;
+        var deltaCheckPct = document.getElementById('fldDeltaPct').value.trim() || '0.0';
+        var deltaWindowHours = parseInt(document.getElementById('fldDeltaWindow').value, 10) || 0;
+        var feeVal = parseFloat(document.getElementById('fldFee').value);
+        var feeScheduleUsd = isNaN(feeVal) ? '0.00' : feeVal.toFixed(2);
+        var referenceVendorId = document.getElementById('fldVendor').value || null;
+        var status = document.getElementById('fldStatus').value || 'ACTIVE';
+        var is42CfrPart2Sensitive = document.getElementById('fldPart2').checked;
+
+        if (!testCode || !name || !loincCode || !cptCode) {
+          showDrawerError('Test Code, Name, LOINC Code, and CPT Code are mandatory per CLIA compendium rules.');
+          return;
+        }
+
+        // Duplicate code check
+        var dup = state.tests.find(function (t) {
+          return t.isDeleted !== true && t.testCode.toUpperCase() === testCode && t.id !== editId;
+        });
+        if (dup) {
+          showDrawerError('Duplicate testCode "' + testCode + '" already exists in the compendium.');
+          return;
+        }
+
+        // Validate quantitative reference bounds invariant: critLow <= low < high <= critHigh
+        var cLowStr = document.getElementById('fldRefCritLow').value.trim();
+        var lowStr = document.getElementById('fldRefLow').value.trim();
+        var highStr = document.getElementById('fldRefHigh').value.trim();
+        var cHighStr = document.getElementById('fldRefCritHigh').value.trim();
+        var qualNormal = document.getElementById('fldQualNormal').value.trim();
+
+        var ranges = existing && Array.isArray(existing.referenceRangesJson)
+          ? existing.referenceRangesJson.map(function (r) { return Object.assign({}, r); })
+          : [];
+
+        if (lowStr !== '' || highStr !== '') {
+          var nLow = parseFloat(lowStr);
+          var nHigh = parseFloat(highStr);
+          var nCLow = cLowStr !== '' ? parseFloat(cLowStr) : nLow;
+          var nCHigh = cHighStr !== '' ? parseFloat(cHighStr) : nHigh;
+          if (isNaN(nLow) || isNaN(nHigh) || isNaN(nCLow) || isNaN(nCHigh)) {
+            showDrawerError('Quantitative reference bounds must be valid decimal numbers.');
+            return;
+          }
+          if (!(nCLow <= nLow && nLow < nHigh && nHigh <= nCHigh)) {
+            showDrawerError('Reference interval invariant violated: must satisfy critLow <= low < high <= critHigh.');
+            return;
+          }
+          var updatedR0 = Object.assign({ sex: 'ALL', minAgeDays: 6570, maxAgeDays: 43800 }, ranges[0] || {}, {
+            low: lowStr,
+            high: highStr,
+            critLow: cLowStr !== '' ? cLowStr : lowStr,
+            critHigh: cHighStr !== '' ? cHighStr : highStr
+          });
+          delete updatedR0.qualitativeNormal;
+          ranges[0] = updatedR0;
+        } else if (qualNormal) {
+          ranges[0] = { sex: 'ALL', minAgeDays: 0, maxAgeDays: 43800, qualitativeNormal: qualNormal };
+        }
+
+        var payload = {
+          testCode: testCode,
+          name: name,
+          isPanel: isPanel,
+          department: department,
+          loincCode: loincCode,
+          snomedSpecimenCode: snomedCode,
+          cptCode: cptCode,
+          cliaComplexity: cliaComplexity,
+          ucumUnit: ucumUnit,
+          containerType: containerType,
+          tubeColorHex: tubeColorHex,
+          minVolumeMl: minVolumeMl,
+          statTatMinutes: statTatMinutes,
+          routineTatMinutes: routineTatMinutes,
+          referenceRangesJson: ranges,
+          deltaCheckPct: deltaCheckPct,
+          deltaWindowHours: deltaWindowHours,
+          reflexRulesJson: existing && Array.isArray(existing.reflexRulesJson) ? existing.reflexRulesJson : [],
+          panelChildTestIds: existing && Array.isArray(existing.panelChildTestIds) ? existing.panelChildTestIds : [],
+          referenceVendorId: referenceVendorId,
+          is42CfrPart2Sensitive: is42CfrPart2Sensitive,
+          feeScheduleUsd: feeScheduleUsd,
+          status: status,
+          version: existing ? (Number(existing.version || 1) + 1) : 1
+        };
+
+        var saveBtn = document.getElementById('btnSaveCompendium');
+        var origLabel = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          if (existing) {
+            if (window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('HltLabTestDefinition', existing.id, payload);
+              clearSwrCache();
+            }
+            Object.assign(existing, payload);
+            toast('Updated ' + testCode + ' to version v' + payload.version + '.', 'success');
+          } else {
+            var createdRecord = Object.assign({ id: 'td-' + Date.now().toString(36), isDeleted: false }, payload);
+            if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+              var created = await window.rapiderApi.create('HltLabTestDefinition', payload);
+              clearSwrCache();
+              if (created && created.id) createdRecord = Object.assign(createdRecord, created);
+            }
+            state.tests.unshift(createdRecord);
+            toast('Added ' + testCode + ' (' + loincCode + ') to test compendium.', 'success');
+          }
+          closeEditorDrawer();
+          renderAll();
+        } catch (err) {
+          showDrawerError('Failed to save test definition: ' + (err && err.message ? err.message : 'Unknown error'));
+          toast('Unable to save compendium change.', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = origLabel;
+        }
+      }
+
+      /* ── Custom Delete Confirmation Modal ────────────────────────── */
+      function openDeleteModal(id) {
+        var rec = getTestById(id);
+        if (!rec) return;
+        state.pendingDeleteId = id;
+        document.getElementById('confirmModalTitle').textContent = 'Delete ' + rec.testCode + '?';
+        document.getElementById('confirmModalMessage').innerHTML =
+          'Are you sure you want to remove <strong>' + esc(rec.name) + '</strong> (<span class="mono">' + esc(rec.testCode) + '</span> · LOINC ' + esc(rec.loincCode) + ') from the active test compendium? Existing historical requisitions remain audited.';
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeDeleteModal() {
+        state.pendingDeleteId = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      async function confirmDelete() {
+        var id = state.pendingDeleteId;
+        if (!id) return;
+        var rec = getTestById(id);
+        var okBtn = document.getElementById('rapiderConfirmOkBtn');
+        var origText = okBtn.textContent;
+        okBtn.disabled = true;
+        okBtn.textContent = 'Deleting...';
+
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+            await window.rapiderApi.deleteById('HltLabTestDefinition', id);
+            clearSwrCache();
+          }
+          state.tests = state.tests.filter(function (t) { return t.id !== id; });
+          state.drawTrayIds = state.drawTrayIds.filter(function (tid) { return tid !== id; });
+          closeDeleteModal();
+          renderAll();
+          toast('Removed ' + (rec ? rec.testCode : 'assay') + ' from compendium.', 'success');
+        } catch (err) {
+          toast('Failed to delete test definition.', 'error');
+        } finally {
+          okBtn.disabled = false;
+          okBtn.textContent = origText;
+        }
+      }
+
+      /* ── Grounded Ask Rapider Compendium Assistant ───────────────── */
+      function buildGroundedAiAnswer(query) {
+        var q = (query || '').toLowerCase();
+        var active = state.tests.filter(function (t) { return t.isDeleted !== true; });
+
+        if (q.indexOf('high') !== -1 || q.indexOf('clia') !== -1 || q.indexOf('credential') !== -1) {
+          var highs = active.filter(function (t) { return t.cliaComplexity === 'HIGH'; });
+          return '<strong>CLIA High-Complexity Assays (' + highs.length + ' of ' + active.length + '):</strong><br>' +
+            highs.map(function (t) {
+              return '• <span class="mono">' + esc(t.testCode) + '</span> — ' + esc(t.name) + ' (CPT ' + esc(t.cptCode) + ', ' + esc(formatDeptLabel(t.department)) + ')';
+            }).join('<br>') +
+            '<br><br>Verification of these tests enforces an active <span class="mono">LrnCredential</span> High-Complexity competency check before result release.';
+        }
+
+        if (q.indexOf('pt') !== -1 || q.indexOf('inr') !== -1 || q.indexOf('coag') !== -1 || q.indexOf('volume') !== -1) {
+          var pt = active.find(function (t) { return t.testCode === 'PT_INR'; });
+          if (pt) {
+            return '<strong>PT/INR Collection &amp; SLA Specification (<span class="mono">PT_INR</span>):</strong><br>' +
+              '• Container: <strong>' + esc(pt.containerType) + '</strong> (exact 9:1 blood-to-citrate fill)<br>' +
+              '• Minimum Volume: <strong>' + esc(pt.minVolumeMl) + ' mL</strong><br>' +
+              '• LOINC: <span class="mono">' + esc(pt.loincCode) + '</span> · CPT: <span class="mono">' + esc(pt.cptCode) + '</span><br>' +
+              '• STAT TAT: <strong>' + formatTat(pt.statTatMinutes) + '</strong> · Routine: <strong>' + formatTat(pt.routineTatMinutes) + '</strong><br>' +
+              '• Panic High (HH!): <strong>INR &gt;= 5.00</strong> · 48h Delta Gate: <strong>' + esc(pt.deltaCheckPct) + '%</strong>.';
+          }
+        }
+
+        if (q.indexOf('reflex') !== -1 || q.indexOf('cascade') !== -1 || q.indexOf('elr') !== -1) {
+          var withReflex = active.filter(function (t) { return Array.isArray(t.reflexRulesJson) && t.reflexRulesJson.length > 0; });
+          return '<strong>Active Reflex &amp; Statutory ELR Rules (' + withReflex.length + '):</strong><br>' +
+            withReflex.map(function (t) {
+              var r = t.reflexRulesJson[0];
+              return '• <span class="mono">' + esc(t.testCode) + '</span> → <strong>' + esc(r.spawnTestCode || r.action) + '</strong>: ' + esc(r.description);
+            }).join('<br>');
+        }
+
+        if (q.indexOf('part 2') !== -1 || q.indexOf('send') !== -1 || q.indexOf('mayo') !== -1 || q.indexOf('42 cfr') !== -1) {
+          var sendOuts = active.filter(function (t) { return !!t.referenceVendorId || t.is42CfrPart2Sensitive; });
+          return '<strong>Send-Out &amp; 42 CFR Part 2 Governed Assays (' + sendOuts.length + '):</strong><br>' +
+            sendOuts.map(function (t) {
+              var v = getSupplierById(t.referenceVendorId);
+              return '• <span class="mono">' + esc(t.testCode) + '</span> (' + esc(t.name) + ') — Routed to <strong>' + esc(v ? v.name : 'Reference Lab') + '</strong> · Min Vol ' + esc(t.minVolumeMl) + ' mL · Part 2 ACL: <strong>' + (t.is42CfrPart2Sensitive ? 'LOCKED' : 'Standard') + '</strong>.';
+            }).join('<br>');
+        }
+
+        var panels = active.filter(function (t) { return t.isPanel; }).length;
+        return '<strong>Compendium Snapshot:</strong> Tracking <strong>' + active.length + ' active definitions</strong> (' + panels + ' panels, ' + (active.length - panels) + ' single assays) across ' +
+          'Chemistry, Hematology, Coagulation, Microbiology, Molecular, Anatomic Pathology, and Mayo Send-Out. Ask about CLIA High-Complexity credentials, PT/INR collection volume, reflex cascades, or 42 CFR Part 2 routing.';
+      }
+
+      function renderAiThread() {
+        var body = document.getElementById('aiThreadBody');
+        if (!body) return;
+        if (state.aiMessages.length === 0) {
+          state.aiMessages.push({
+            role: 'assistant',
+            html: buildGroundedAiAnswer('summary')
+          });
+        }
+        body.innerHTML = state.aiMessages.map(function (m) {
+          return '<div class="ai-msg ' + esc(m.role) + '">' + (m.role === 'user' ? esc(m.text) : m.html) + '</div>';
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function sendAiPrompt(promptText) {
+        var clean = (promptText || '').trim();
+        if (!clean) return;
+        state.aiMessages.push({ role: 'user', text: clean });
+        state.aiMessages.push({ role: 'assistant', html: buildGroundedAiAnswer(clean) });
+        renderAiThread();
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'medical-laboratory-information-management',
+              route: 'test-compendium',
+              prompt: clean,
+              activeCount: state.tests.length
+            });
+          } catch (_) {}
+        }
+      }
+
+      /* ── Event Bindings ──────────────────────────────────────────── */
+      function bindGlobalEvents() {
+        // Mobile sidebar drawer
+        var sidebar = document.getElementById('suiteSidebar');
+        var backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Host-safe route navigation for sidebar & internal route links
+        document.addEventListener('click', function (e) {
+          var routeLink = e.target.closest('a[data-route]');
+          if (routeLink) {
+            var route = routeLink.getAttribute('data-route');
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute(route, null);
+            }
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+            return;
+          }
+
+          var detailLink = e.target.closest('a[data-detail-id]');
+          if (detailLink) {
+            var detailId = detailLink.getAttribute('data-detail-id');
+            persistFilters();
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              navigateToRoute('test-definition-detail', detailId);
+            }
+            return;
+          }
+
+          // Tube cap quick filter
+          var tubeBtn = e.target.closest('[data-tube-hex]');
+          if (tubeBtn) {
+            var hex = tubeBtn.getAttribute('data-tube-hex');
+            state.filters.tubeHex = (state.filters.tubeHex.toLowerCase() === hex.toLowerCase() && hex !== 'ALL') ? 'ALL' : hex;
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          // Department pill tab
+          var deptBtn = e.target.closest('[data-dept]');
+          if (deptBtn) {
+            state.filters.department = deptBtn.getAttribute('data-dept');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          // Remove single active filter chip
+          var remBtn = e.target.closest('[data-remove-filter]');
+          if (remBtn) {
+            var k = remBtn.getAttribute('data-remove-filter');
+            if (k === 'search') state.filters.search = '';
+            else if (k === 'department') state.filters.department = 'ALL';
+            else if (k === 'clia') state.filters.clia = 'ALL';
+            else if (k === 'tubeHex') state.filters.tubeHex = 'ALL';
+            else state.filters[k] = false;
+            persistFilters();
+            syncFilterControls();
+            renderAll();
+            return;
+          }
+
+          if (e.target.closest('#btnClearAllFilters')) {
+            clearAllFilters();
+            return;
+          }
+
+          // Toggle Draw Bundle Tray membership on card
+          var trayBtn = e.target.closest('[data-toggle-tray]');
+          if (trayBtn) {
+            var tid = trayBtn.getAttribute('data-toggle-tray');
+            var idx = state.drawTrayIds.indexOf(tid);
+            if (idx === -1) {
+              state.drawTrayIds.push(tid);
+              state.drawTrayOpen = true;
+            } else {
+              state.drawTrayIds.splice(idx, 1);
+            }
+            renderDrawTray();
+            renderGallery();
+            return;
+          }
+
+          // Edit / Delete card actions
+          var editBtn = e.target.closest('[data-edit-id]');
+          if (editBtn) {
+            openEditorDrawer(editBtn.getAttribute('data-edit-id'));
+            return;
+          }
+          var delBtn = e.target.closest('[data-delete-id]');
+          if (delBtn) {
+            openDeleteModal(delBtn.getAttribute('data-delete-id'));
+            return;
+          }
+
+          // Tube preset inside editor drawer
+          var presetBtn = e.target.closest('[data-preset-hex]');
+          if (presetBtn) {
+            var pHex = presetBtn.getAttribute('data-preset-hex');
+            var pCont = presetBtn.getAttribute('data-preset-container');
+            document.getElementById('fldTubeHex').value = pHex;
+            document.getElementById('fldContainer').value = pCont;
+            renderTubePresetButtons(pHex);
+            updateDrawerLivePreview();
+            return;
+          }
+
+          // AI quick prompt chips
+          var aiChip = e.target.closest('.prompt-chip[data-prompt]');
+          if (aiChip) {
+            sendAiPrompt(aiChip.getAttribute('data-prompt'));
+            return;
+          }
+        });
+
+        // Search input
+        document.getElementById('compendiumSearchInput').addEventListener('input', function (e) {
+          state.filters.search = e.target.value;
+          persistFilters();
+          renderActiveFilterTags();
+          renderGallery();
+        });
+
+        // Selects
+        document.getElementById('cliaFilterSelect').addEventListener('change', function (e) {
+          state.filters.clia = e.target.value;
+          persistFilters();
+          renderAll();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', function (e) {
+          state.filters.sort = e.target.value;
+          persistFilters();
+          renderGallery();
+        });
+
+        // Boolean filter toggle chips
+        ['chipPanelsOnly', 'chipReflexOnly', 'chipSendOutOnly', 'chipPart2Only'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('click', function () {
+            var flag = el.getAttribute('data-flag');
+            state.filters[flag] = !state.filters[flag];
+            el.classList.toggle('active', state.filters[flag]);
+            persistFilters();
+            renderAll();
+          });
+        });
+
+        // View mode switcher (Gallery 3-Col vs Expanded 2-Col Bento)
+        document.getElementById('btnViewGallery').addEventListener('click', function () {
+          state.viewMode = 'gallery';
+          document.getElementById('btnViewGallery').classList.add('active');
+          document.getElementById('btnViewExpanded').classList.remove('active');
+          renderGallery();
+        });
+        document.getElementById('btnViewExpanded').addEventListener('click', function () {
+          state.viewMode = 'expanded';
+          document.getElementById('btnViewExpanded').classList.add('active');
+          document.getElementById('btnViewGallery').classList.remove('active');
+          renderGallery();
+        });
+
+        // Header actions
+        document.getElementById('btnNewAssay').addEventListener('click', function () {
+          openEditorDrawer(null);
+        });
+        document.getElementById('btnToggleDrawTray').addEventListener('click', function () {
+          state.drawTrayOpen = !state.drawTrayOpen;
+          renderDrawTray();
+        });
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          renderAiThread();
+          document.getElementById('aiDrawer').classList.add('open');
+        });
+
+        // Compendium Drawer close & live preview updates
+        document.getElementById('btnCloseDrawer').addEventListener('click', closeEditorDrawer);
+        document.getElementById('btnCancelDrawer').addEventListener('click', closeEditorDrawer);
+        document.getElementById('compendiumDrawer').addEventListener('click', function (e) {
+          if (e.target.id === 'compendiumDrawer') closeEditorDrawer();
+        });
+        document.getElementById('compendiumForm').addEventListener('submit', handleSaveCompendium);
+        ['fldTestCode', 'fldName', 'fldIsPanel', 'fldClia', 'fldLoinc', 'fldCpt', 'fldTubeHex', 'fldStatTat', 'fldFee'].forEach(function (fid) {
+          var el = document.getElementById(fid);
+          if (el) {
+            el.addEventListener('input', updateDrawerLivePreview);
+            el.addEventListener('change', updateDrawerLivePreview);
+          }
+        });
+
+        // AI Drawer close & form submit
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', function () {
+          document.getElementById('aiDrawer').classList.remove('open');
+        });
+        document.getElementById('aiDrawer').addEventListener('click', function (e) {
+          if (e.target.id === 'aiDrawer') document.getElementById('aiDrawer').classList.remove('open');
+        });
+        document.getElementById('aiPromptForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('aiPromptInput');
+          sendAiPrompt(inp.value);
+          inp.value = '';
+        });
+
+        // Delete Confirm Modal
+        document.getElementById('rapiderConfirmCancelBtn').addEventListener('click', closeDeleteModal);
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', confirmDelete);
+        document.getElementById('confirmModal').addEventListener('click', function (e) {
+          if (e.target.id === 'confirmModal') closeDeleteModal();
+        });
+
+        // Escape key closes overlays
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeEditorDrawer();
+            closeDeleteModal();
+            document.getElementById('aiDrawer').classList.remove('open');
+          }
+        });
+      }
+
+      /* ── Bootstrap ───────────────────────────────────────────────── */
+      document.addEventListener('DOMContentLoaded', function () {
+        loadPersistedFilters();
+        syncFilterControls();
+        bindGlobalEvents();
+        loadData();
+      });
+    })();
+  </script>
+</body>
+</html>
