@@ -1,0 +1,4352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders &amp; Accessioning — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --delta: #ea580c;
+      --delta-soft: #fff7ed;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --abn-border: #ddd6fe;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .nav-group {
+      margin-bottom: 16px;
+    }
+
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-link.active svg {
+      opacity: 1;
+    }
+
+    .nav-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .nav-badge.crit {
+      background: var(--crit-soft);
+      color: var(--crit);
+      border: 1px solid var(--crit-border);
+    }
+
+    .nav-badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+
+    .clia-chip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clia-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .clia-chip-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 40px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #c5cde0;
+    }
+
+    .btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff !important;
+    }
+
+    .btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff !important;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .btn-icon-danger {
+      border-color: var(--crit-border);
+      color: var(--crit);
+      background: var(--crit-soft);
+    }
+
+    .btn-icon-danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    /* Tags & Clinical Badges (WCAG 2.2 AA Color + Symbol) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-soft); color: #b45309; border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); font-weight: 700; }
+    .tag-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-abn { background: var(--abn-soft); color: var(--abn); border-color: var(--abn-border); }
+    .tag-neutral { background: #f1f3f9; color: #475569; border-color: var(--border); }
+
+    @keyframes statPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+    }
+
+    .stat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--crit);
+      animation: statPulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    /* Dark Live Barcode Scanner & Receiving Station Hero (#252840) */
+    .scanner-hero {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      border: 1px solid #303556;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scanner-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .scanner-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scanner-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .scanner-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scanner-box {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--hero-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      padding: 0 12px;
+      height: 40px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .scanner-box:focus-within {
+      border-color: #a594ff;
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.28);
+    }
+
+    .scanner-box input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .scanner-box input::placeholder {
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .scan-quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scan-chip-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .scan-chip {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .scan-chip:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* Pipeline Flow Telemetry Mini-Card inside Hero */
+    .flow-telemetry-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--hero-border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .flow-telemetry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 600;
+    }
+
+    .stage-flow-bars {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stage-mini {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 6px 7px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .stage-mini:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .stage-mini-count {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .stage-mini-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.68);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Live Scan Match Bar */
+    .scan-match-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(165, 148, 255, 0.42);
+    }
+
+    .scan-match-strip.visible {
+      display: flex;
+    }
+
+    .scan-match-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .tube-swatch-lg {
+      width: 14px;
+      height: 36px;
+      border-radius: 4px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .scan-match-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .scan-match-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scan-match-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .scan-match-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 5-Tile Pre-Analytical KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card.active-kpi {
+      border-color: var(--primary);
+      background: #fcfbff;
+    }
+
+    .kpi-card.crit-card {
+      border-top: 3px solid var(--crit);
+    }
+
+    .kpi-card.primary-card {
+      border-top: 3px solid var(--primary);
+    }
+
+    .kpi-card.warn-card {
+      border-top: 3px solid var(--warn);
+    }
+
+    .kpi-card.info-card {
+      border-top: 3px solid var(--info);
+    }
+
+    .kpi-card.ok-card {
+      border-top: 3px solid var(--ok);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .kpi-value.crit-text { color: var(--crit); }
+    .kpi-value.primary-text { color: var(--primary); }
+    .kpi-value.warn-text { color: #b45309; }
+    .kpi-value.info-text { color: var(--info); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Filter Toolbar + View Switcher */
+    .toolbar-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 11px;
+      height: 36px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .search-box input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .filter-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.08);
+    }
+
+    /* Active Filter Tags Bar */
+    #activeFilterTagsBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    #activeFilterTagsBar.visible {
+      display: flex;
+    }
+
+    .filter-tags-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .btn-clear-filters {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+
+    .btn-clear-filters:hover {
+      background: var(--primary-soft);
+    }
+
+    /* 5-Column Interactive Kanban Pipeline (<rapider-kanban>) */
+    rapider-kanban.kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(242px, 1fr));
+      gap: 13px;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      align-items: start;
+    }
+
+    .kanban-col {
+      background: #eef0f6;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kanban-col.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .kanban-col-head {
+      padding: 12px 13px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 13px 13px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kanban-col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .stage-dot.ORDERED { background: #64748b; }
+    .stage-dot.COLLECTED { background: #d97706; }
+    .stage-dot.ACCESSIONED { background: #2563eb; }
+    .stage-dot.IN_ANALYSIS { background: #6854df; }
+    .stage-dot.REPORTED { background: #059669; }
+
+    .kanban-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kanban-col-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--canvas);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .kanban-col-sub {
+      padding: 6px 13px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kanban-cards {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .kanban-empty {
+      border: 1.5px dashed #cbd3e3;
+      border-radius: 10px;
+      padding: 22px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.55);
+      line-height: 1.45;
+    }
+
+    /* Kanban Clinical Order Card */
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+    }
+
+    .order-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: 0 3px 10px rgba(23, 33, 55, 0.06);
+    }
+
+    .order-card.dragging {
+      opacity: 0.55;
+      cursor: grabbing;
+    }
+
+    .order-card.stat-card {
+      border-left: 3.5px solid var(--crit);
+    }
+
+    .order-card.part2-card {
+      border-left: 3.5px solid var(--abn);
+    }
+
+    .order-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .order-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.1px;
+    }
+
+    .order-link:hover {
+      text-decoration: underline;
+    }
+
+    .order-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .patient-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .patient-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .patient-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .patient-mrn {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .order-clinician {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .test-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .test-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tube-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(23, 33, 55, 0.16);
+    }
+
+    /* Specimen Mini-Rows on Card */
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .spec-row.rejected {
+      background: var(--crit-soft);
+      border-color: var(--crit-border);
+    }
+
+    .spec-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .spec-barcode {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-role-mini {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .gov-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .order-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-action-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-mini-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .card-mini-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .card-mini-btn.reject-btn:hover {
+      background: var(--crit-soft);
+      border-color: var(--crit-border);
+      color: var(--crit);
+    }
+
+    .tat-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tat-pill.sla-warn {
+      color: var(--crit);
+      font-weight: 700;
+    }
+
+    /* Secondary Ledger Table View */
+    .ledger-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .ledger-panel.visible {
+      display: block;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.ledger-table thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.ledger-table tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.ledger-table tbody tr:hover {
+      background: #fafbff;
+    }
+
+    .ledger-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Global Filter Empty State */
+    .empty-state-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 46px 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-panel.visible {
+      display: block;
+    }
+
+    .empty-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    /* Slide-Over Drawers & Modals */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.48);
+      z-index: 60;
+      justify-content: flex-end;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .overlay-backdrop.center-modal {
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .drawer {
+      width: min(560px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 30px rgba(23, 33, 55, 0.16);
+    }
+
+    .modal-card {
+      width: min(500px, 100%);
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(23, 33, 55, 0.22);
+    }
+
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .drawer-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Form Controls inside Drawers */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+
+    .test-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .test-pick-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      background: var(--surface-subtle);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .test-pick-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .test-pick-item input {
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    .test-pick-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .test-pick-name {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .callout.crit {
+      background: var(--crit-soft);
+      border-color: var(--crit-border);
+      color: #991b1b;
+    }
+
+    .callout.abn {
+      background: var(--abn-soft);
+      border-color: var(--abn-border);
+      color: #5b21b6;
+    }
+
+    .callout.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: #065f46;
+    }
+
+    .callout.info {
+      background: var(--info-soft);
+      border-color: var(--info-border);
+      color: #1e40af;
+    }
+
+    .ppid-card {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ppid-checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .ppid-checkbox-row input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .drawer-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .drawer-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Printable Barcode Label Preview */
+    .barcode-label-card {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Order of Draw Tube Stack Card */
+    .draw-tube-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .draw-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--hero);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Toast Notification */
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 400px;
+    }
+
+    .toast-item {
+      background: var(--hero);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      box-shadow: 0 10px 26px rgba(23, 33, 55, 0.26);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .toast-item.success { border-left-color: #10b981; }
+    .toast-item.error { border-left-color: #ef4444; }
+    .toast-item.warning { border-left-color: #f59e0b; }
+
+    /* Responsive */
+    @media (max-width: 1220px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .scanner-top {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 248px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-backdrop.open {
+        display: block;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .page {
+        padding: 18px 16px 32px;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .form-grid-2, .test-picker-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      h1.page-title {
+        font-size: 23px;
+      }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality &amp; Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title"><span class="clia-dot"></span>HIPAA &amp; 42 CFR Part 2</div>
+          <div class="clia-chip-meta">Devon Brooks, PBT(ASCP)<br>Central Accessioning · PPID Active</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div>
+              <div class="eyebrow">
+                <span>HEALTHCARE SUITE · PRE-ANALYTICAL LIS WORKBENCH</span>
+              </div>
+              <h1 class="page-title">Orders &amp; Accessioning</h1>
+              <p class="page-subtitle">HL7/FHIR requisition intake, positive patient ID barcode receiving, draw container calculation, parent-child aliquoting, and specimen rejection triage.</p>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="btnAskRapider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn" id="btnOpenDrawCalc">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"></path></svg>
+              <span>Draw Calculator</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNewOrder" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>New Lab Order</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Live Barcode Accessioning & PPID Scanner Hero (#252840) -->
+        <section class="scanner-hero" aria-label="Live Barcode Accessioning and Positive Patient ID Station">
+          <div class="scanner-top">
+            <div>
+              <div class="scanner-label-row">
+                <span class="scanner-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a594ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="8" x2="7" y2="16"></line><line x1="11" y1="8" x2="11" y2="16"></line><line x1="15" y1="8" x2="15" y2="16"></line><line x1="17" y1="8" x2="17" y2="16"></line></svg>
+                  Central Receiving Barcode Scanner &amp; 2-ID PPID Station
+                </span>
+                <span class="live-pill" id="dataModePill">HL7 ORM / FHIR ServiceRequest Live</span>
+              </div>
+              <div class="scanner-input-group">
+                <div class="scanner-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a594ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+                  <input type="text" id="barcodeScanInput" autocomplete="off" placeholder="Scan Accession Barcode or Order # (e.g., ACC-2026-8809, ACC-2026-8802, ORD-2026-1106)..." aria-label="Scan Accession Barcode or Order Number">
+                </div>
+                <button type="button" class="btn btn-primary" id="btnReceiveStamp" style="color:#ffffff !important; height:40px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>Receive &amp; Stamp TAT Clock</span>
+                </button>
+              </div>
+              <div class="scan-quick-chips">
+                <span class="scan-chip-label">Quick scan:</span>
+                <button type="button" class="scan-chip mono" data-quick-scan="ACC-2026-8809">ACC-2026-8809 (Pending Draw)</button>
+                <button type="button" class="scan-chip mono" data-quick-scan="ACC-2026-8806">ACC-2026-8806 (Clotted)</button>
+                <button type="button" class="scan-chip mono" data-quick-scan="ACC-2026-8802">ACC-2026-8802 (STAT Aliquot)</button>
+                <button type="button" class="scan-chip mono" data-quick-scan="ACC-2026-8808">ACC-2026-8808 (Part 2 Mayo)</button>
+              </div>
+            </div>
+
+            <div class="flow-telemetry-card" aria-label="5-Stage Tube Lifecycle Distribution">
+              <div class="flow-telemetry-head">
+                <span>Pre-Analytical Tube Flow</span>
+                <span id="heroFlowMeta" class="tabular">8 orders · 12 specimens</span>
+              </div>
+              <div class="stage-flow-bars" id="heroStageBars"></div>
+            </div>
+          </div>
+
+          <div class="scan-match-strip" id="scanMatchStrip" aria-live="polite">
+            <div class="scan-match-info">
+              <div class="tube-swatch-lg" id="scanMatchSwatch"></div>
+              <div class="scan-match-meta">
+                <div class="scan-match-title" id="scanMatchTitle"></div>
+                <div class="scan-match-sub" id="scanMatchSub"></div>
+              </div>
+            </div>
+            <div class="scan-match-actions" id="scanMatchActions"></div>
+          </div>
+        </section>
+
+        <!-- 5-Tile Pre-Analytical KPI Strip -->
+        <section class="kpi-strip" aria-label="Accessioning Operational Metrics">
+          <button type="button" class="kpi-card primary-card" data-kpi-filter="ALL">
+            <span class="kpi-label"><span>Total Active Orders</span><span class="tag tag-primary tabular" id="kpiPrioritySplit">2 STAT</span></span>
+            <span class="kpi-value primary-text tabular" id="kpiTotalOrders">0</span>
+            <span class="kpi-sub" id="kpiTotalSub">Across 4 draw &amp; lab locations</span>
+          </button>
+          <button type="button" class="kpi-card warn-card" data-kpi-filter="PENDING_PRE">
+            <span class="kpi-label"><span>Pending Draw / Collected</span><span class="tag tag-warn">Pre-Lab</span></span>
+            <span class="kpi-value warn-text tabular" id="kpiPendingDraw">0</span>
+            <span class="kpi-sub" id="kpiPendingSub">Awaiting phlebotomy or receipt</span>
+          </button>
+          <button type="button" class="kpi-card info-card" data-kpi-filter="IN_ANALYSIS">
+            <span class="kpi-label"><span>In Analysis</span><span class="tag tag-info">On Bench</span></span>
+            <span class="kpi-value info-text tabular" id="kpiInAnalysis">0</span>
+            <span class="kpi-sub" id="kpiAnalysisSub">Core chem, reflex &amp; AP slides</span>
+          </button>
+          <button type="button" class="kpi-card crit-card" data-kpi-filter="REJECTED">
+            <span class="kpi-label"><span>Rejected Tubes (Redraw)</span><span class="tag tag-crit">CPT Held</span></span>
+            <span class="kpi-value crit-text tabular" id="kpiRejected">0</span>
+            <span class="kpi-sub" id="kpiRejectedSub">Blocks verification &amp; alerts EHR</span>
+          </button>
+          <button type="button" class="kpi-card ok-card" data-kpi-filter="PART2_ABN">
+            <span class="kpi-label"><span>42 CFR Part 2 / ABN</span><span class="tag tag-abn">Governed</span></span>
+            <span class="kpi-value tabular" id="kpiPart2Abn">0</span>
+            <span class="kpi-sub" id="kpiPart2Sub">Segmented ACL &amp; signed ABN</span>
+          </button>
+        </section>
+
+        <!-- Multi-Facet Filter Bar + #activeFilterTagsBar + View Switcher -->
+        <section class="toolbar-panel" aria-label="Order Filters and View Switcher">
+          <div class="toolbar-row">
+            <div class="filter-controls">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6e798f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="orderSearchInput" placeholder="Search Order #, Barcode, Patient, MRN, Test, ICD-10..." aria-label="Search orders and specimens">
+              </div>
+
+              <select id="priorityFilter" class="filter-select" aria-label="Filter by clinical priority">
+                <option value="ALL">All Priorities</option>
+                <option value="STAT">STAT (Emergency)</option>
+                <option value="ASAP">ASAP (Urgent)</option>
+                <option value="ROUTINE">ROUTINE</option>
+              </select>
+
+              <select id="locationFilter" class="filter-select" aria-label="Filter by draw location">
+                <option value="ALL">All Draw Locations</option>
+              </select>
+
+              <select id="governanceFilter" class="filter-select" aria-label="Filter by ABN, Part 2, Rejection or Send-Out">
+                <option value="ALL">All Governance &amp; Flags</option>
+                <option value="HAS_REJECTED_TUBE">Rejected Tube (Redraw)</option>
+                <option value="PART2_SEGMENTED">42 CFR Part 2 Segmented</option>
+                <option value="ABN_SIGNED">Medicare ABN Signed</option>
+                <option value="SENDOUT_MAYO">Mayo Send-Out Manifest</option>
+                <option value="PENDING_PRE">Pending Draw / Collected</option>
+                <option value="IN_ANALYSIS">Stage: In Analysis</option>
+              </select>
+            </div>
+
+            <div class="view-switcher" role="tablist" aria-label="Workspace View Mode">
+              <button type="button" class="view-btn active" id="btnViewKanban" role="tab" aria-selected="true" data-view="kanban">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"></rect><rect x="10" y="3" width="5" height="12" rx="1"></rect><rect x="17" y="3" width="5" height="15" rx="1"></rect></svg>
+                <span>Kanban Board</span>
+              </button>
+              <button type="button" class="view-btn" id="btnViewLedger" role="tab" aria-selected="false" data-view="ledger">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>Ledger Table</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="activeFilterTagsBar" role="region" aria-label="Active Filters">
+            <div class="filter-tags-left">
+              <span class="filter-bar-label">Active Filters:</span>
+              <div id="activeFilterChips" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+            <button type="button" class="btn-clear-filters" id="btnClearAllFilters">Clear all</button>
+          </div>
+        </section>
+
+        <!-- Zero-Match Empty State -->
+        <section class="empty-state-panel" id="filterEmptyState" aria-live="polite">
+          <div class="empty-icon-circle" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink);">No requisitions match your current filter scope</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">Reset filters or scan a new accession barcode to bring tubes into the active pipeline.</p>
+          <button type="button" class="btn btn-primary" id="btnResetEmptyFilters" style="color:#ffffff !important;">Reset Filters</button>
+        </section>
+
+        <!-- Primary View (Default): 5-Stage Interactive <rapider-kanban> Pipeline -->
+        <section id="kanbanSection" aria-label="5-Stage Accessioning Pipeline">
+          <rapider-kanban id="ordersKanban" class="kanban-board" role="region" aria-label="Orders and Accessioning Stage Board"></rapider-kanban>
+        </section>
+
+        <!-- Secondary View: Compact Paginated Accession Ledger Table -->
+        <section class="ledger-panel" id="ledgerSection" aria-label="Compact Accession Ledger Table">
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Priority &amp; Stage</th>
+                  <th>Patient &amp; MRN</th>
+                  <th>Ordered Tests &amp; ICD-10</th>
+                  <th>Specimens &amp; Barcodes</th>
+                  <th>Governance &amp; Billing</th>
+                  <th>Elapsed TAT</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+          <div class="ledger-foot">
+            <div id="ledgerCountSummary" class="tabular">Showing 0 of 0 requisitions</div>
+            <div class="pagination-controls">
+              <label for="ledgerPageSize" style="font-size:12px;">Rows:</label>
+              <select id="ledgerPageSize" class="filter-select" style="height:28px;font-size:12px;">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="btnPrevPage">Prev</button>
+              <span id="ledgerPageLabel" class="tabular" style="font-weight:600;color:var(--ink);">Page 1 / 1</span>
+              <button type="button" class="btn btn-sm" id="btnNextPage">Next</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Drawer 1: Create / Edit Lab Requisition -->
+  <div class="overlay-backdrop" id="orderDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="orderDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="orderDrawerTitle">New Laboratory Requisition</h2>
+          <p class="drawer-sub" id="orderDrawerSub">HL7 ORM / FHIR ServiceRequest intake with LCD/NCD medical necessity &amp; 42 CFR Part 2 checks.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-overlay="orderDrawerBackdrop" aria-label="Close drawer">Close</button>
+      </div>
+      <form id="orderForm" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="drawer-body">
+          <input type="hidden" id="ordEditId">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ordPatientSelect">Patient (Two-ID Link)</label>
+              <select id="ordPatientSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="ordPractitioner">Ordering Clinician</label>
+              <input type="text" id="ordPractitioner" value="Dr. Nathan Brooks, MD" required placeholder="e.g., Dr. Rachel Lin, MD">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ordPriority">Clinical Priority</label>
+              <select id="ordPriority" required>
+                <option value="ROUTINE">ROUTINE</option>
+                <option value="ASAP">ASAP (Urgent)</option>
+                <option value="STAT">STAT (Emergency)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ordLocationSelect">Draw / Receiving Location</label>
+              <select id="ordLocationSelect" required></select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ordIcd10">ICD-10 Diagnosis Pointers</label>
+              <input type="text" id="ordIcd10" value="E87.5, Z00.00" placeholder="Comma-separated (e.g., I20.0, E87.5)" required>
+            </div>
+            <div class="field">
+              <label for="ordFasting">Patient Fasting Hours</label>
+              <input type="number" id="ordFasting" min="0" max="48" value="0">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Select Diagnostic Panels &amp; Assays (LOINC / CPT Compendium)</label>
+            <div class="test-picker-grid" id="orderTestPicker"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ordAbnStatus">Medicare LCD/NCD &amp; ABN Status</label>
+              <select id="ordAbnStatus">
+                <option value="NOT_REQUIRED">NOT_REQUIRED (Medically Necessary)</option>
+                <option value="SIGNED_ON_FILE">SIGNED_ON_FILE (Patient Signed ABN)</option>
+                <option value="REFUSED">REFUSED (Self-Pay Hold)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ordStage">Workflow Stage</label>
+              <select id="ordStage">
+                <option value="ORDERED">ORDERED</option>
+                <option value="COLLECTED">COLLECTED</option>
+                <option value="ACCESSIONED">ACCESSIONED</option>
+                <option value="IN_ANALYSIS">IN_ANALYSIS</option>
+                <option value="REPORTED">REPORTED</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ordClinicalNote">Clinical History &amp; Collection Instructions</label>
+            <textarea id="ordClinicalNote" rows="2" placeholder="Indication, IV-line avoidance notes, fasting context..."></textarea>
+          </div>
+
+          <!-- Live Pre-Analytical Tube, ABN, Part 2 & Sanitized CPT Calculator Preview -->
+          <div class="callout info" id="orderLivePreviewBox">
+            Select one or more tests to calculate required collection tubes, minimum blood volume, 42 CFR Part 2 ACL isolation, and sanitized CPT charge codes.
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="btn" data-close-overlay="orderDrawerBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveOrder" style="color:#ffffff !important;">Save Requisition &amp; Generate Barcode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Drawer 2: Accession & Parent-Child Aliquot Drawer (hlt.lab.accessionAndAliquotSpecimen) -->
+  <div class="overlay-backdrop" id="aliquotDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="aliquotDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="aliquotDrawerTitle">Accession &amp; Parent-Child Aliquot</h2>
+          <p class="drawer-sub" id="aliquotDrawerSub">Command: hlt.lab.accessionAndAliquotSpecimen · Positive Patient ID &amp; Chain-of-Custody</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-overlay="aliquotDrawerBackdrop" aria-label="Close drawer">Close</button>
+      </div>
+      <div class="drawer-body">
+        <div class="ppid-card" id="aliquotPpidCard">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#a594ff;">Positive Patient ID (CLIA Two-Identifier Check)</span>
+            <span class="tag tag-primary mono" id="aliquotOrderCode">ORD-2026-1102</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;" id="aliquotPatientHeadline">Arthur Pendelton · MRN-884120</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.78);" id="aliquotPatientMeta">DOB: 1958-04-14 · MALE · Code Status: FULL_CODE</div>
+          <label class="ppid-checkbox-row">
+            <input type="checkbox" id="chkPpidVerified">
+            <span><strong>I verify two patient identifiers</strong> (Legal Name + MRN/DOB) match both patient wristband and specimen barcode label prior to stamping TAT or splitting aliquots.</span>
+          </label>
+        </div>
+
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab active" data-aliquot-tab="receive" role="tab" aria-selected="true">Receive &amp; Stamp TAT Clock</button>
+          <button type="button" class="drawer-tab" data-aliquot-tab="split" role="tab" aria-selected="false">Split Child Aliquot / Cassette / Slide</button>
+        </div>
+
+        <!-- Tab 1: Receive & Stamp TAT -->
+        <form id="receiveSpecimenForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field">
+            <label for="recvSpecimenSelect">Target Specimen Tube / Container</label>
+            <select id="recvSpecimenSelect"></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="recvCollectorSelect">Collected By (Phlebotomist / Staff)</label>
+              <select id="recvCollectorSelect"></select>
+            </div>
+            <div class="field">
+              <label for="recvVolumeMl">Collected Volume (mL)</label>
+              <input type="number" id="recvVolumeMl" step="0.1" min="0.1" value="4.0" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="recvSiteInput">SNOMED Collection Site / Draw Notes</label>
+            <input type="text" id="recvSiteInput" placeholder="e.g., Venous blood — Left antecubital fossa (non-IV arm)">
+          </div>
+          <div class="field">
+            <label for="recvTargetStage">Advance Order Pipeline Stage</label>
+            <select id="recvTargetStage">
+              <option value="COLLECTED">COLLECTED (In Transit to Lab)</option>
+              <option value="ACCESSIONED" selected>ACCESSIONED (Stamp receivedAt &amp; Start TAT)</option>
+              <option value="IN_ANALYSIS">IN_ANALYSIS (Loaded on Analyzer Bench)</option>
+            </select>
+          </div>
+
+          <div class="barcode-label-card" id="barcodeLabelPreview">
+            <div>
+              <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700;">Code-128 Specimen Label Preview</div>
+              <div class="mono" style="font-size:15px;font-weight:700;color:var(--ink);margin-top:2px;" id="lblBarcodeText">ACC-2026-8809</div>
+              <div style="font-size:11.5px;color:var(--muted);" id="lblBarcodeMeta">Gold SST · 4.0 mL · CMP</div>
+            </div>
+            <svg width="118" height="44" viewBox="0 0 118 44" aria-label="Specimen Code-128 barcode graphic">
+              <rect x="0" y="0" width="118" height="44" fill="#ffffff"></rect>
+              <g fill="#172137">
+                <rect x="4" y="4" width="3" height="36"></rect><rect x="9" y="4" width="1.5" height="36"></rect>
+                <rect x="13" y="4" width="4" height="36"></rect><rect x="20" y="4" width="2" height="36"></rect>
+                <rect x="24" y="4" width="1.5" height="36"></rect><rect x="28" y="4" width="3.5" height="36"></rect>
+                <rect x="34" y="4" width="2" height="36"></rect><rect x="39" y="4" width="4" height="36"></rect>
+                <rect x="46" y="4" width="1.5" height="36"></rect><rect x="50" y="4" width="3" height="36"></rect>
+                <rect x="56" y="4" width="2" height="36"></rect><rect x="61" y="4" width="4" height="36"></rect>
+                <rect x="68" y="4" width="1.5" height="36"></rect><rect x="72" y="4" width="3" height="36"></rect>
+                <rect x="78" y="4" width="2" height="36"></rect><rect x="83" y="4" width="3.5" height="36"></rect>
+                <rect x="89" y="4" width="1.5" height="36"></rect><rect x="93" y="4" width="4" height="36"></rect>
+                <rect x="100" y="4" width="2" height="36"></rect><rect x="105" y="4" width="3" height="36"></rect>
+                <rect x="111" y="4" width="3" height="36"></rect>
+              </g>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:4px;">
+            <button type="button" class="btn" data-close-overlay="aliquotDrawerBackdrop">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnConfirmAccession" style="color:#ffffff !important;">Verify 2-ID &amp; Stamp Accession</button>
+          </div>
+        </form>
+
+        <!-- Tab 2: Split Child Aliquot / Cassette / Slide -->
+        <form id="splitAliquotForm" style="display:none;flex-direction:column;gap:12px;">
+          <div class="field">
+            <label for="splitParentSelect">Parent Specimen</label>
+            <select id="splitParentSelect"></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="splitRoleSelect">Child Specimen Role</label>
+              <select id="splitRoleSelect">
+                <option value="ALIQUOT">ALIQUOT (Secondary Transfer Tube)</option>
+                <option value="CASSETTE">CASSETTE (AP FFPE Block)</option>
+                <option value="SLIDE">SLIDE (H&amp;E / IHC Glass Slide)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="splitChildBarcode">Generated Sub-Barcode</label>
+              <input type="text" id="splitChildBarcode" class="mono" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="splitVolumeMl">Aliquot Volume (mL)</label>
+              <input type="number" id="splitVolumeMl" step="0.1" min="0.1" value="1.5" required>
+            </div>
+            <div class="field">
+              <label for="splitCoordinate">Destination Bench / Rack Coordinate</label>
+              <input type="text" id="splitCoordinate" value="CORE-IMMUNO-HOLD-B05" required>
+            </div>
+          </div>
+          <div class="callout info" id="splitLineagePreview"></div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:4px;">
+            <button type="button" class="btn" data-close-overlay="aliquotDrawerBackdrop">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnConfirmSplit" style="color:#ffffff !important;">Create Child Aliquot &amp; Print Label</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Specimen Rejection Modal (hlt.lab.specimen_rejected) -->
+  <div class="overlay-backdrop center-modal" id="rejectModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="rejectModalTitle" style="color:var(--crit);">Reject Compromised Specimen</h2>
+          <p class="drawer-sub" id="rejectModalSub">Emits hlt.lab.specimen_rejected &amp; dispatches immediate EHR redraw alert.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-overlay="rejectModalBackdrop" aria-label="Close modal">Close</button>
+      </div>
+      <form id="rejectSpecimenForm">
+        <div class="drawer-body">
+          <div class="callout crit">
+            <strong>CLIA / Billing Safety Gate:</strong> Marking a specimen as <code>REJECTED</code> immediately <strong>blocks analytical verification</strong> on this tube, <strong>suppresses CPT billing</strong> to #154 Medical Billing, and dispatches an urgent recollection alert to the #151 EHR nursing station.
+          </div>
+          <div class="field">
+            <label for="rejectSpecimenSelect">Select Specimen to Reject</label>
+            <select id="rejectSpecimenSelect" required></select>
+          </div>
+          <div class="field">
+            <label for="rejectReasonSelect">Mandatory Pre-Analytical Rejection Reason</label>
+            <select id="rejectReasonSelect" required>
+              <option value="">-- Select CLIA Rejection Code --</option>
+              <option value="CLOTTED">CLOTTED — Fibrin clot present in anticoagulated tube</option>
+              <option value="HEMOLYZED">HEMOLYZED — Gross hemolysis invalidating analytes</option>
+              <option value="QNS_INSUFFICIENT_VOLUME">QNS_INSUFFICIENT_VOLUME — Quantity Not Sufficient (Short draw)</option>
+              <option value="MISLABELED">MISLABELED — Two-identifier mismatch / unlabeled container</option>
+              <option value="IMPROPER_TEMP">IMPROPER_TEMP — Cold-chain / transport temperature excursion</option>
+              <option value="EXPIRED_TRANSPORT">EXPIRED_TRANSPORT — Stability window exceeded in transit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rejectNote">EHR Recollection Nursing Instruction</label>
+            <textarea id="rejectNote" rows="2" placeholder="e.g., Redraw Light Blue 3.2% Sodium Citrate filled strictly to blue line; avoid IV arm..."></textarea>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="btn" data-close-overlay="rejectModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-danger" id="btnConfirmReject" style="color:#ffffff !important;">Reject Specimen &amp; Trigger EHR Redraw</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Drawer 4: Interactive Phlebotomy Draw Container & Volume Calculator (LIM-006) -->
+  <div class="overlay-backdrop" id="drawCalcBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawCalcTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="drawCalcTitle">Phlebotomy Draw Container &amp; Volume Calculator</h2>
+          <p class="drawer-sub">CLSI GP41 order-of-draw tube consolidation &amp; minimum draw volume computation.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-overlay="drawCalcBackdrop">Close</button>
+      </div>
+      <div class="drawer-body">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;font-weight:600;color:var(--muted);">Load Order Preset:</span>
+          <button type="button" class="btn btn-xs" data-calc-preset="ORD-2026-1108">Arthur Pendelton (ORD-2026-1108)</button>
+          <button type="button" class="btn btn-xs" data-calc-preset="ORD-2026-1106">Eleanor STAT (PT/INR + CBC)</button>
+          <button type="button" class="btn btn-xs" data-calc-preset="ORD-2026-1102">ED Cardiac (K+ + TnT)</button>
+          <button type="button" class="btn btn-xs" data-calc-preset="ORD-2026-1101">Preventive (CMP + Lipid)</button>
+        </div>
+
+        <div class="field">
+          <label>Select Assays to Consolidate Containers</label>
+          <div class="test-picker-grid" id="calcTestPicker"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--hero);color:#ffffff;border-radius:10px;">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#a594ff;font-weight:700;">Consolidated Collection Plan</div>
+            <div style="font-size:13px;margin-top:2px;" id="calcSummaryLine">Select tests above to compute CLSI draw order.</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="tabular" style="font-size:20px;font-weight:700;" id="calcTotalVol">0.0 mL</div>
+            <div style="font-size:10.5px;color:rgba(255,255,255,0.72);">Min Total Volume</div>
+          </div>
+        </div>
+
+        <div id="calcTubeSequence" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" data-close-overlay="drawCalcBackdrop">Close</button>
+        <button type="button" class="btn btn-primary" id="btnCreateFromCalc" style="color:#ffffff !important;">Start Requisition With These Tests</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer 5: Grounded AI Accessioning Assistant (Ask Rapider) -->
+  <div class="overlay-backdrop" id="aiDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="aiDrawerTitle">Ask Rapider — Pre-Analytical Accessioning AI</h2>
+          <p class="drawer-sub">Grounded against live HltLabOrder, HltLabSpecimen &amp; HltLabTestDefinition records · 42 CFR Part 2 ACL Aware</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-overlay="aiDrawerBackdrop">Close</button>
+      </div>
+      <div class="drawer-body">
+        <div class="callout abn">
+          <strong>HIPAA &amp; 42 CFR Part 2 Guardrail:</strong> AI summaries cite exact requisition and specimen codes without exposing restricted substance-use narratives to unauthorized roles.
+        </div>
+        <div id="aiResponseArea" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <form id="aiPromptForm" style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+          <label for="aiPromptInput" style="font-size:12px;font-weight:600;color:var(--ink);">Ask about active STAT bottlenecks, rejected tubes, or draw volumes</label>
+          <textarea id="aiPromptInput" rows="3" style="padding:10px;border-radius:8px;border:1px solid var(--border-strong);font-size:13px;"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="submit" class="btn btn-primary" id="btnSendAiPrompt" style="color:#ffffff !important;">Analyze Live Queue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (Zero native confirm) -->
+  <div class="overlay-backdrop center-modal" id="confirmDeleteBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+    <div class="modal-card" style="max-width:430px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="confirmDeleteTitle">Cancel &amp; Archive Requisition</h2>
+          <p class="drawer-sub" id="confirmDeleteMessage">Are you sure you want to remove this requisition?</p>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" data-close-overlay="confirmDeleteBackdrop">Cancel</button>
+        <button type="button" class="btn btn-danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Requisition</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STAGES = [
+        { key: 'ORDERED', label: 'Ordered', sub: 'Awaiting phlebotomy draw' },
+        { key: 'COLLECTED', label: 'Collected', sub: 'Drawn · In transit / triage' },
+        { key: 'ACCESSIONED', label: 'Accessioned', sub: 'TAT clock stamped & routed' },
+        { key: 'IN_ANALYSIS', label: 'In Analysis', sub: 'Running on analyzers / AP' },
+        { key: 'REPORTED', label: 'Reported', sub: 'Finalized & CPT handed off' }
+      ];
+
+      var FILTER_STORAGE_KEY = 'rapider_lis_orders_accessioning_filters_v1';
+
+      // Authentic domain preview fallback aligned with sample-data.json (non-zero preview IDs)
+      var PREVIEW_DATA = {
+        locations: [
+          { id: 'loc-core-01', code: 'LOC-CORE-01', name: 'Core Clinical Laboratory — Main Hospital Pavilion', locationType: 'CORE_LABORATORY' },
+          { id: 'loc-ed-draw', code: 'LOC-ED-DRAW', name: 'Emergency Department STAT Phlebotomy Station', locationType: 'STAT_DRAW_STATION' },
+          { id: 'loc-out-01', code: 'LOC-OUT-01', name: 'Beacon Hill Outpatient Clinic & POL Draw Center', locationType: 'OUTPATIENT_POL' },
+          { id: 'loc-bio-01', code: 'LOC-BIO-01', name: 'Molecular Diagnostics & Cryogenic Biobank Annex', locationType: 'BIOBANK_MOLECULAR' }
+        ],
+        employees: [
+          { id: 'emp-105', employeeNumber: 'EMP-LAB-105', preferredName: 'Devon Brooks, PBT(ASCP)', jobTitle: 'Lead Phlebotomist & Central Accessioning' },
+          { id: 'emp-103', employeeNumber: 'EMP-LAB-103', preferredName: 'Priya Nair, MLS(ASCP)', jobTitle: 'Senior Medical Laboratory Technologist' },
+          { id: 'emp-104', employeeNumber: 'EMP-LAB-104', preferredName: 'Hannah Morales, M(ASCP)', jobTitle: 'Lead Microbiology & Molecular Specialist' },
+          { id: 'emp-101', employeeNumber: 'EMP-LAB-101', preferredName: 'Dr. Evelyn Vance, MD, FCAP', jobTitle: 'Chief Pathologist & CLIA Director' },
+          { id: 'emp-102', employeeNumber: 'EMP-LAB-102', preferredName: 'Marcus Chen, MLS(ASCP)', jobTitle: 'Technical Supervisor — Chemistry & QC' }
+        ],
+        patients: [
+          { id: 'pat-884120', mrn: 'MRN-884120', legalFirstName: 'Arthur', legalLastName: 'Pendelton', dateOfBirth: '1958-04-14', administrativeSex: 'MALE', codeStatus: 'FULL_CODE', isRestrictedChart: false },
+          { id: 'pat-884295', mrn: 'MRN-884295', legalFirstName: 'Sofia', legalLastName: 'Reyes', dateOfBirth: '1989-09-22', administrativeSex: 'FEMALE', codeStatus: 'FULL_CODE', isRestrictedChart: false },
+          { id: 'pat-884418', mrn: 'MRN-884418', legalFirstName: 'Margaret', legalLastName: 'Holloway', dateOfBirth: '1966-11-03', administrativeSex: 'FEMALE', codeStatus: 'FULL_CODE', isRestrictedChart: false },
+          { id: 'pat-884509', mrn: 'MRN-884509', legalFirstName: 'Darius', legalLastName: 'Okafor', dateOfBirth: '1974-02-19', administrativeSex: 'MALE', codeStatus: 'FULL_CODE', isRestrictedChart: false },
+          { id: 'pat-884633', mrn: 'MRN-884633', legalFirstName: 'Eleanor', legalLastName: 'Vance-Kowalski', dateOfBirth: '1952-07-28', administrativeSex: 'FEMALE', codeStatus: 'DNR', isRestrictedChart: false },
+          { id: 'pat-884771', mrn: 'MRN-884771', legalFirstName: 'Jordan', legalLastName: 'Ellis', dateOfBirth: '1993-05-11', administrativeSex: 'MALE', codeStatus: 'FULL_CODE', isRestrictedChart: true }
+        ],
+        tests: [
+          { id: 'td-cmp', testCode: 'CMP', name: 'Comprehensive Metabolic Panel (14 Analytes)', isPanel: true, department: 'CHEMISTRY', loincCode: '24323-8', cptCode: '80053', cliaComplexity: 'MODERATE', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', minVolumeMl: '3.0', statTatMinutes: 45, routineTatMinutes: 180, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '42.00', drawRank: 2 },
+          { id: 'td-k', testCode: 'K_SERUM', name: 'Potassium, Serum / Lithium Heparin Plasma', isPanel: false, department: 'CHEMISTRY', loincCode: '2823-3', cptCode: '84132', cliaComplexity: 'MODERATE', containerType: 'Mint Green Lithium Heparin', tubeColorHex: '#10b981', minVolumeMl: '1.0', statTatMinutes: 30, routineTatMinutes: 120, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '14.50', drawRank: 3 },
+          { id: 'td-tnt', testCode: 'TROP_T_HS', name: 'High-Sensitivity Cardiac Troponin T (Gen 5 STAT)', isPanel: false, department: 'CHEMISTRY', loincCode: '67151-1', cptCode: '84484', cliaComplexity: 'MODERATE', containerType: 'Mint Green Lithium Heparin', tubeColorHex: '#10b981', minVolumeMl: '1.5', statTatMinutes: 30, routineTatMinutes: 90, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '58.00', drawRank: 3 },
+          { id: 'td-lipid', testCode: 'LIPID', name: 'Fasting Lipid Panel (Chol, Trig, HDL, Calc LDL)', isPanel: true, department: 'CHEMISTRY', loincCode: '57698-3', cptCode: '80061', cliaComplexity: 'MODERATE', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', minVolumeMl: '2.0', statTatMinutes: 60, routineTatMinutes: 240, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '36.50', drawRank: 2 },
+          { id: 'td-cbc', testCode: 'CBC_DIFF', name: 'Complete Blood Count with Automated Differential', isPanel: true, department: 'HEMATOLOGY', loincCode: '57021-8', cptCode: '85025', cliaComplexity: 'MODERATE', containerType: 'Lavender K2-EDTA', tubeColorHex: '#8b5cf6', minVolumeMl: '2.0', statTatMinutes: 35, routineTatMinutes: 120, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '28.00', drawRank: 4 },
+          { id: 'td-tsh', testCode: 'TSH_REFLEX', name: 'Thyroid Stimulating Hormone (TSH) w/ Reflex Free T4', isPanel: false, department: 'CHEMISTRY', loincCode: '3016-3', cptCode: '84443', cliaComplexity: 'MODERATE', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', minVolumeMl: '1.5', statTatMinutes: 60, routineTatMinutes: 240, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '34.00', drawRank: 2 },
+          { id: 'td-ft4', testCode: 'FT4', name: 'Free Thyroxine (Free T4)', isPanel: false, department: 'CHEMISTRY', loincCode: '3024-7', cptCode: '84439', cliaComplexity: 'MODERATE', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', minVolumeMl: '1.0', statTatMinutes: 60, routineTatMinutes: 240, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '31.00', drawRank: 2 },
+          { id: 'td-pt', testCode: 'PT_INR', name: 'Prothrombin Time & International Normalized Ratio (INR)', isPanel: false, department: 'COAGULATION', loincCode: '5902-2', cptCode: '85610', cliaComplexity: 'MODERATE', containerType: 'Light Blue 3.2% Sodium Citrate', tubeColorHex: '#38bdf8', minVolumeMl: '2.7', statTatMinutes: 40, routineTatMinutes: 120, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '19.50', drawRank: 1 },
+          { id: 'td-urine', testCode: 'URINE_CULT', name: 'Urine Culture, Colony Count & CLSI Susceptibility', isPanel: false, department: 'MICROBIOLOGY', loincCode: '630-4', cptCode: '87086', cliaComplexity: 'HIGH', containerType: 'Gray Boric Acid Preservative Tube', tubeColorHex: '#64748b', minVolumeMl: '4.0', statTatMinutes: 1440, routineTatMinutes: 2880, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '48.00', drawRank: 5 },
+          { id: 'td-pcr', testCode: 'ENTERIC_PCR', name: 'GI Enteric Pathogen 96-Well Multiplex RT-PCR Panel', isPanel: true, department: 'MOLECULAR', loincCode: '82195-9', cptCode: '87505', cliaComplexity: 'HIGH', containerType: 'Cary-Blair Stool Transport Vial', tubeColorHex: '#f97316', minVolumeMl: '2.0', statTatMinutes: 180, routineTatMinutes: 480, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '195.00', drawRank: 6 },
+          { id: 'td-bx', testCode: 'SURG_BX_L4', name: 'Surgical Pathology Biopsy — Level IV (CAP Synoptic)', isPanel: false, department: 'ANATOMIC_PATHOLOGY', loincCode: '22034-3', cptCode: '88305', cliaComplexity: 'HIGH', containerType: '10% Neutral Buffered Formalin Jar', tubeColorHex: '#ec4899', minVolumeMl: '20.0', statTatMinutes: 1440, routineTatMinutes: 4320, is42CfrPart2Sensitive: false, referenceVendorId: null, feeScheduleUsd: '385.00', drawRank: 7 },
+          { id: 'td-udox', testCode: 'UDOX_PART2', name: 'Comprehensive Urine Drug Confirmation LC-MS/MS (42 CFR Part 2)', isPanel: true, department: 'SEND_OUT', loincCode: '19295-5', cptCode: '80307', cliaComplexity: 'HIGH', containerType: 'Tamper-Evident Split Urine Cup', tubeColorHex: '#ef4444', minVolumeMl: '30.0', statTatMinutes: 1440, routineTatMinutes: 4320, is42CfrPart2Sensitive: true, referenceVendorId: 'sup-mayo', feeScheduleUsd: '165.00', drawRank: 8 }
+        ],
+        orders: [
+          {
+            id: 'ord-2026-1101', orderNumber: 'ORD-2026-1101', priority: 'ROUTINE', status: 'FINALIZED', kanbanStage: 'REPORTED',
+            patientId: 'pat-884295', patientName: 'Sofia Reyes', patientMrn: 'MRN-884295', orderingPractitionerName: 'Dr. Rachel Lin, MD',
+            orderedTestIds: ['td-cmp', 'td-lipid'], orderedTestCodes: ['CMP', 'LIPID'], drawLocationId: 'loc-out-01',
+            icd10Codes: ['E78.5', 'Z00.00'], fastingHours: 12, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Annual preventive metabolic & fasting lipid screening; POL auto-verification fast-path.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-14T08:15:00Z', chargeHandedOffAt: '2026-12-14T09:58:00Z',
+            sanitizedCptCodes: ['80053', '80061'], tatMinutesElapsed: 82, version: 3, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1102', orderNumber: 'ORD-2026-1102', priority: 'STAT', status: 'PARTIALLY_VERIFIED', kanbanStage: 'IN_ANALYSIS',
+            patientId: 'pat-884120', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD',
+            orderedTestIds: ['td-k', 'td-tnt'], orderedTestCodes: ['K_SERUM', 'TROP_T_HS'], drawLocationId: 'loc-ed-draw',
+            icd10Codes: ['I20.0', 'E87.5'], fastingHours: 0, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'ED chest pain + peaked T-waves; K+ 6.9 mmol/L panic call active, HS-Troponin T held by Westgard 1_3s QC lockout.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-14T12:52:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['84132', '84484'], tatMinutesElapsed: 34, version: 4, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1103', orderNumber: 'ORD-2026-1103', priority: 'ASAP', status: 'PARTIALLY_VERIFIED', kanbanStage: 'IN_ANALYSIS',
+            patientId: 'pat-884418', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderingPractitionerName: 'Dr. Rachel Lin, MD',
+            orderedTestIds: ['td-tsh', 'td-ft4'], orderedTestCodes: ['TSH_REFLEX', 'FT4'], drawLocationId: 'loc-out-01',
+            icd10Codes: ['E03.9'], fastingHours: 8, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Fatigue & bradycardia evaluation; TSH 9.82 mIU/L auto-spawned reflex Free T4 on parent tube ACC-2026-8803.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-14T10:15:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['84443', '84439'], tatMinutesElapsed: 115, version: 2, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1104', orderNumber: 'ORD-2026-1104', priority: 'ROUTINE', status: 'IN_ANALYSIS', kanbanStage: 'IN_ANALYSIS',
+            patientId: 'pat-884418', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderingPractitionerName: 'Dr. David Patel, DO',
+            orderedTestIds: ['td-bx'], orderedTestCodes: ['SURG_BX_L4'], drawLocationId: 'loc-core-01',
+            icd10Codes: ['N63.10'], fastingHours: 0, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Right breast 2 o-clock core biopsy (4 cores); H&E + ER/PR/HER2 IHC completed; AI synoptic draft awaiting Dr. Vance.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-12T13:30:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['88305'], tatMinutesElapsed: 2820, version: 3, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1105', orderNumber: 'ORD-2026-1105', priority: 'ASAP', status: 'FINALIZED', kanbanStage: 'REPORTED',
+            patientId: 'pat-884509', patientName: 'Darius Okafor', patientMrn: 'MRN-884509', orderingPractitionerName: 'Dr. Rachel Lin, MD',
+            orderedTestIds: ['td-urine', 'td-pcr'], orderedTestCodes: ['URINE_CULT', 'ENTERIC_PCR'], drawLocationId: 'loc-core-01',
+            icd10Codes: ['N39.0', 'A09'], fastingHours: 0, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Febrile gastroenteritis & dysuria; E. coli antibiogram finalized & Salmonella enterica submitted via MA DPH ELR.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-13T09:10:00Z', chargeHandedOffAt: '2026-12-14T11:05:00Z',
+            sanitizedCptCodes: ['87086', '87505'], tatMinutesElapsed: 1540, version: 3, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1106', orderNumber: 'ORD-2026-1106', priority: 'STAT', status: 'PARTIALLY_COLLECTED', kanbanStage: 'COLLECTED',
+            patientId: 'pat-884633', patientName: 'Eleanor Vance-Kowalski', patientMrn: 'MRN-884633', orderingPractitionerName: 'Dr. David Patel, DO',
+            orderedTestIds: ['td-pt', 'td-cbc'], orderedTestCodes: ['PT_INR', 'CBC_DIFF'], drawLocationId: 'loc-ed-draw',
+            icd10Codes: ['I48.91', 'D64.9'], fastingHours: 0, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Warfarin check & acute anemia; Light Blue Citrate rejected (CLOTTED) with EHR redraw triggered; Hgb delta -2.9 g/dL.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-14T12:10:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['85025'], tatMinutesElapsed: 46, version: 2, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1107', orderNumber: 'ORD-2026-1107', priority: 'ROUTINE', status: 'ACCESSIONED', kanbanStage: 'ACCESSIONED',
+            patientId: 'pat-884771', patientName: 'Jordan Ellis', patientMrn: 'MRN-884771', orderingPractitionerName: 'Dr. Rachel Lin, MD',
+            orderedTestIds: ['td-udox'], orderedTestCodes: ['UDOX_PART2'], drawLocationId: 'loc-out-01',
+            icd10Codes: ['F11.20'], fastingHours: 0, abnStatus: 'SIGNED_ON_FILE',
+            clinicalHistoryNote: '42 CFR Part 2 segmented toxicology LC-MS/MS routed to Mayo Clinic Labs via Manifest SO-MAYO-2026-441; signed ABN on file.',
+            is42CfrPart2Segmented: true, orderedAt: '2026-12-14T10:40:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['80307'], tatMinutesElapsed: 170, version: 1, isDeleted: false
+          },
+          {
+            id: 'ord-2026-1108', orderNumber: 'ORD-2026-1108', priority: 'ROUTINE', status: 'ORDERED', kanbanStage: 'ORDERED',
+            patientId: 'pat-884120', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderingPractitionerName: 'Dr. Nathan Brooks, MD',
+            orderedTestIds: ['td-cmp'], orderedTestCodes: ['CMP'], drawLocationId: 'loc-ed-draw',
+            icd10Codes: ['E87.5'], fastingHours: 0, abnStatus: 'NOT_REQUIRED',
+            clinicalHistoryNote: 'Post-insulin/calcium-gluconate repeat CMP scheduled 2h post-treatment; awaiting ED phlebotomy collection.',
+            is42CfrPart2Segmented: false, orderedAt: '2026-12-14T13:15:00Z', chargeHandedOffAt: null,
+            sanitizedCptCodes: ['80053'], tatMinutesElapsed: 15, version: 1, isDeleted: false
+          }
+        ],
+        specimens: [
+          { id: 'spec-8801', accessionBarcode: 'ACC-2026-8801', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1101', orderNumber: 'ORD-2026-1101', parentSpecimenId: null, patientName: 'Sofia Reyes', snomedSite: 'Venous blood — Left antecubital fossa', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '5.0', collectedAt: '2026-12-14T08:28:00Z', receivedAt: '2026-12-14T08:42:00Z', collectedByEmployeeId: 'emp-105', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S1-R2-B1-A01', isDeleted: false },
+          { id: 'spec-8802', accessionBarcode: 'ACC-2026-8802', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1102', orderNumber: 'ORD-2026-1102', parentSpecimenId: null, patientName: 'Arthur Pendelton', snomedSite: 'Venous blood — Right radial (non-IV arm)', containerType: 'Mint Green Lithium Heparin', tubeColorHex: '#10b981', volumeMl: '4.5', collectedAt: '2026-12-14T12:56:00Z', receivedAt: '2026-12-14T13:01:00Z', collectedByEmployeeId: 'emp-105', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-CHEM-RACK-A02', isDeleted: false },
+          { id: 'spec-8802-a1', accessionBarcode: 'ACC-2026-8802-A1', specimenRole: 'ALIQUOT', labOrderId: 'ord-2026-1102', orderNumber: 'ORD-2026-1102', parentSpecimenId: 'spec-8802', patientName: 'Arthur Pendelton', snomedSite: 'Centrifuged Plasma Aliquot #1 (STAT Cardiac)', containerType: 'Secondary Transfer Microtube', tubeColorHex: '#14b8a6', volumeMl: '1.5', collectedAt: '2026-12-14T13:04:00Z', receivedAt: '2026-12-14T13:04:00Z', collectedByEmployeeId: 'emp-103', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-IMMUNO-HOLD-B04', isDeleted: false },
+          { id: 'spec-8803', accessionBarcode: 'ACC-2026-8803', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1103', orderNumber: 'ORD-2026-1103', parentSpecimenId: null, patientName: 'Margaret Holloway', snomedSite: 'Venous blood — Left antecubital vein', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '4.0', collectedAt: '2026-12-14T10:25:00Z', receivedAt: '2026-12-14T10:48:00Z', collectedByEmployeeId: 'emp-105', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S1-R2-B1-A04', isDeleted: false },
+          { id: 'spec-8804', accessionBarcode: 'ACC-2026-8804', specimenRole: 'TISSUE_PART', labOrderId: 'ord-2026-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: null, patientName: 'Margaret Holloway', snomedSite: 'Part A: Right Breast 2 o-clock Core Biopsy', containerType: '10% Neutral Buffered Formalin Jar', tubeColorHex: '#ec4899', volumeMl: '25.0', collectedAt: '2026-12-12T13:45:00Z', receivedAt: '2026-12-12T14:20:00Z', collectedByEmployeeId: 'emp-101', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'AP-WET-CAB2-S1-P04', isDeleted: false },
+          { id: 'spec-8804-c1', accessionBarcode: 'ACC-2026-8804-C1', specimenRole: 'CASSETTE', labOrderId: 'ord-2026-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: 'spec-8804', patientName: 'Margaret Holloway', snomedSite: 'Cassette A1 — Paraffin FFPE Block', containerType: 'FFPE Histology Cassette', tubeColorHex: '#db2777', volumeMl: '1.0', collectedAt: '2026-12-12T18:00:00Z', receivedAt: '2026-12-12T18:00:00Z', collectedByEmployeeId: 'emp-101', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S4-R1-B3-C01', isDeleted: false },
+          { id: 'spec-8804-s1', accessionBarcode: 'ACC-2026-8804-S1', specimenRole: 'SLIDE', labOrderId: 'ord-2026-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: 'spec-8804-c1', patientName: 'Margaret Holloway', snomedSite: 'Slide A1-1 — H&E + ER/PR/HER2 IHC', containerType: 'Barcoded Glass Slide', tubeColorHex: '#be185d', volumeMl: '0.1', collectedAt: '2026-12-13T07:30:00Z', receivedAt: '2026-12-13T07:30:00Z', collectedByEmployeeId: 'emp-101', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'AP-SIGNOUT-TRAY-01', isDeleted: false },
+          { id: 'spec-8805', accessionBarcode: 'ACC-2026-8805', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1105', orderNumber: 'ORD-2026-1105', parentSpecimenId: null, patientName: 'Darius Okafor', snomedSite: 'Midstream Urine + Cary-Blair Stool Pair', containerType: 'Gray Boric Acid / Cary-Blair', tubeColorHex: '#64748b', volumeMl: '6.0', collectedAt: '2026-12-13T09:20:00Z', receivedAt: '2026-12-13T09:50:00Z', collectedByEmployeeId: 'emp-104', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE', storageCoordinate: 'FRZ1-S2-R4-B1-A08', isDeleted: false },
+          { id: 'spec-8806', accessionBarcode: 'ACC-2026-8806', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1106', orderNumber: 'ORD-2026-1106', parentSpecimenId: null, patientName: 'Eleanor Vance-Kowalski', snomedSite: 'Venous blood — Right forearm', containerType: 'Light Blue 3.2% Sodium Citrate', tubeColorHex: '#38bdf8', volumeMl: '2.7', collectedAt: '2026-12-14T12:18:00Z', receivedAt: '2026-12-14T12:29:00Z', collectedByEmployeeId: 'emp-105', status: 'REJECTED', rejectionReason: 'CLOTTED', storageCoordinate: 'REJECT-BIN-ED-02', isDeleted: false },
+          { id: 'spec-8807', accessionBarcode: 'ACC-2026-8807', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1106', orderNumber: 'ORD-2026-1106', parentSpecimenId: null, patientName: 'Eleanor Vance-Kowalski', snomedSite: 'Venous blood — Left hand IV line (dilution suspect)', containerType: 'Lavender K2-EDTA', tubeColorHex: '#8b5cf6', volumeMl: '3.0', collectedAt: '2026-12-14T12:19:00Z', receivedAt: '2026-12-14T12:29:00Z', collectedByEmployeeId: 'emp-105', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE', storageCoordinate: 'CORE-HEME-RACK-C03', isDeleted: false },
+          { id: 'spec-8808', accessionBarcode: 'ACC-2026-8808', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1107', orderNumber: 'ORD-2026-1107', parentSpecimenId: null, patientName: 'Jordan Ellis', snomedSite: 'Observed Random Urine — Seal #90412', containerType: 'Tamper-Evident Split Urine Cup', tubeColorHex: '#ef4444', volumeMl: '30.0', collectedAt: '2026-12-14T10:50:00Z', receivedAt: '2026-12-14T11:10:00Z', collectedByEmployeeId: 'emp-105', status: 'IN_TRANSIT', rejectionReason: 'NONE', storageCoordinate: 'SENDOUT-MAYO-MANIFEST-441', sendOutManifestRef: 'SO-MAYO-2026-441', isDeleted: false },
+          { id: 'spec-8809', accessionBarcode: 'ACC-2026-8809', specimenRole: 'PRIMARY_TUBE', labOrderId: 'ord-2026-1108', orderNumber: 'ORD-2026-1108', parentSpecimenId: null, patientName: 'Arthur Pendelton', snomedSite: 'Venous blood — Pending ED Draw', containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '4.0', collectedAt: null, receivedAt: null, collectedByEmployeeId: null, status: 'PENDING_DRAW', rejectionReason: 'NONE', storageCoordinate: null, isDeleted: false }
+        ]
+      };
+
+      var state = {
+        liveMode: false,
+        orders: [],
+        specimens: [],
+        patients: [],
+        tests: [],
+        locations: [],
+        employees: [],
+        viewMode: 'kanban',
+        filters: {
+          search: '',
+          priority: 'ALL',
+          locationId: 'ALL',
+          governance: 'ALL'
+        },
+        ledgerPage: 1,
+        ledgerPageSize: 10,
+        activeAliquotOrderId: null,
+        activeRejectOrderId: null,
+        pendingDeleteOrderId: null,
+        draggedOrderId: null,
+        calcSelectedCodes: ['CMP']
+      };
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: type || 'info', message: message });
+        }
+        var host = document.getElementById('toastHost');
+        if (!host) return;
+        var el = document.createElement('div');
+        el.className = 'toast-item ' + (type || 'info');
+        el.innerHTML = '<div style="flex:1;">' + esc(message) + '</div>';
+        host.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 4200);
+      }
+      window.toast = toast;
+
+      function invalidateSwrCache() {
+        try {
+          var keys = Object.keys(sessionStorage);
+          for (var i = 0; i < keys.length; i++) {
+            if (keys[i].indexOf('swr_find_') === 0 || keys[i].indexOf('swr_count_') === 0) {
+              sessionStorage.removeItem(keys[i]);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveFilterState() {
+        try {
+          sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({
+            filters: state.filters,
+            viewMode: state.viewMode
+          }));
+        } catch (e) {}
+      }
+
+      function restoreFilterState() {
+        try {
+          var raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.filters) {
+            state.filters = Object.assign(state.filters, parsed.filters);
+          }
+          if (parsed && (parsed.viewMode === 'kanban' || parsed.viewMode === 'ledger')) {
+            state.viewMode = parsed.viewMode;
+          }
+        } catch (e) {}
+      }
+
+      function navigateRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          if (entityId) {
+            window.rapiderApi.navigate([route, entityId]);
+          } else {
+            window.rapiderApi.navigate([route]);
+          }
+          return;
+        }
+        window.location.hash = entityId ? ('#/' + route + '/' + encodeURIComponent(entityId)) : ('#/' + route);
+      }
+
+      function inferKanbanStage(order) {
+        if (order.kanbanStage && STAGES.some(function (s) { return s.key === order.kanbanStage; })) {
+          return order.kanbanStage;
+        }
+        var st = String(order.status || '').toUpperCase();
+        if (st === 'FINALIZED') return 'REPORTED';
+        if (st === 'IN_ANALYSIS' || st === 'PARTIALLY_VERIFIED') return 'IN_ANALYSIS';
+        if (st === 'ACCESSIONED') return 'ACCESSIONED';
+        if (st === 'PARTIALLY_COLLECTED' || st === 'COLLECTED') return 'COLLECTED';
+        return 'ORDERED';
+      }
+
+      function stageToOrderStatus(stage) {
+        if (stage === 'ORDERED') return 'ORDERED';
+        if (stage === 'COLLECTED') return 'PARTIALLY_COLLECTED';
+        if (stage === 'ACCESSIONED') return 'ACCESSIONED';
+        if (stage === 'IN_ANALYSIS') return 'IN_ANALYSIS';
+        if (stage === 'REPORTED') return 'FINALIZED';
+        return 'ORDERED';
+      }
+
+      function getLocationById(id) {
+        for (var i = 0; i < state.locations.length; i++) {
+          if (state.locations[i].id === id) return state.locations[i];
+        }
+        return null;
+      }
+
+      function getPatientById(id) {
+        for (var i = 0; i < state.patients.length; i++) {
+          if (state.patients[i].id === id) return state.patients[i];
+        }
+        return null;
+      }
+
+      function getTestByCodeOrId(key) {
+        for (var i = 0; i < state.tests.length; i++) {
+          if (state.tests[i].id === key || state.tests[i].testCode === key) return state.tests[i];
+        }
+        return null;
+      }
+
+      function getOrderSpecimens(order) {
+        return state.specimens.filter(function (sp) {
+          return sp && sp.isDeleted !== true && (sp.labOrderId === order.id || sp.orderNumber === order.orderNumber);
+        });
+      }
+
+      function formatTat(mins) {
+        var m = Number(mins || 0);
+        if (m < 60) return m + 'm';
+        var h = Math.floor(m / 60);
+        var rem = m % 60;
+        if (h < 24) return h + 'h ' + (rem ? rem + 'm' : '');
+        var d = Math.floor(h / 24);
+        return d + 'd ' + (h % 24) + 'h';
+      }
+
+      function hasRejectedSpecimen(order) {
+        return getOrderSpecimens(order).some(function (sp) { return sp.status === 'REJECTED'; });
+      }
+
+      function hasSendOutManifest(order) {
+        return getOrderSpecimens(order).some(function (sp) {
+          return Boolean(sp.sendOutManifestRef) || (sp.storageCoordinate && sp.storageCoordinate.indexOf('SENDOUT') !== -1);
+        }) || (order.orderedTestCodes || []).indexOf('UDOX_PART2') !== -1;
+      }
+
+      function getFilteredOrders() {
+        var q = (state.filters.search || '').trim().toLowerCase();
+        return state.orders.filter(function (ord) {
+          if (!ord || ord.isDeleted === true) return false;
+          if (state.filters.priority !== 'ALL' && ord.priority !== state.filters.priority) return false;
+          if (state.filters.locationId !== 'ALL' && ord.drawLocationId !== state.filters.locationId) return false;
+
+          var stage = inferKanbanStage(ord);
+          if (state.filters.governance === 'HAS_REJECTED_TUBE' && !hasRejectedSpecimen(ord)) return false;
+          if (state.filters.governance === 'PART2_SEGMENTED' && !ord.is42CfrPart2Segmented) return false;
+          if (state.filters.governance === 'ABN_SIGNED' && ord.abnStatus !== 'SIGNED_ON_FILE') return false;
+          if (state.filters.governance === 'SENDOUT_MAYO' && !hasSendOutManifest(ord)) return false;
+          if (state.filters.governance === 'PENDING_PRE' && stage !== 'ORDERED' && stage !== 'COLLECTED') return false;
+          if (state.filters.governance === 'IN_ANALYSIS' && stage !== 'IN_ANALYSIS') return false;
+          if (state.filters.governance === 'PART2_ABN' && !ord.is42CfrPart2Segmented && ord.abnStatus !== 'SIGNED_ON_FILE') return false;
+
+          if (q) {
+            var specs = getOrderSpecimens(ord);
+            var loc = getLocationById(ord.drawLocationId);
+            var hay = [
+              ord.orderNumber,
+              ord.patientName,
+              ord.patientMrn,
+              ord.orderingPractitionerName,
+              (ord.orderedTestCodes || []).join(' '),
+              (ord.icd10Codes || []).join(' '),
+              ord.clinicalHistoryNote,
+              loc ? (loc.code + ' ' + loc.name) : '',
+              specs.map(function (s) { return s.accessionBarcode + ' ' + s.containerType + ' ' + s.rejectionReason; }).join(' ')
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      // Hydrate live SWR data or fallback preview records
+      async function loadData() {
+        var api = window.rapiderApi;
+        if (api && typeof api.findSWR === 'function') {
+          try {
+            var results = await Promise.all([
+              api.findSWR('HltLabOrder', { order: ['orderedAt DESC'] }),
+              api.findSWR('HltLabSpecimen', {}),
+              api.findSWR('HltPatient', {}),
+              api.findSWR('HltLabTestDefinition', {}),
+              api.findSWR('HrLocation', {}),
+              api.findSWR('HrEmployee', {})
+            ]);
+            var liveOrders = (results[0] || []).filter(function (r) { return r && r.isDeleted !== true; });
+            var liveSpecimens = (results[1] || []).filter(function (r) { return r && r.isDeleted !== true; });
+            var livePatients = (results[2] || []).filter(function (r) { return r && r.isDeleted !== true; });
+            var liveTests = (results[3] || []).filter(function (r) { return r && r.isDeleted !== true; });
+            var liveLocs = (results[4] || []).filter(function (r) { return r && r.isDeleted !== true; });
+            var liveEmps = (results[5] || []).filter(function (r) { return r && r.isDeleted !== true; });
+
+            if (liveOrders.length > 0 || liveTests.length > 0) {
+              state.liveMode = true;
+              state.orders = liveOrders;
+              state.specimens = liveSpecimens;
+              state.patients = livePatients.length ? livePatients : PREVIEW_DATA.patients;
+              state.tests = liveTests.length ? liveTests : PREVIEW_DATA.tests;
+              state.locations = liveLocs.length ? liveLocs : PREVIEW_DATA.locations;
+              state.employees = liveEmps.length ? liveEmps : PREVIEW_DATA.employees;
+              document.getElementById('dataModePill').textContent = 'SWR Live Telemetry Connected';
+              hydrateStaticSelects();
+              renderAll();
+              return;
+            }
+          } catch (err) {
+            console.warn('SWR fallback to preview dataset:', err);
+          }
+        }
+
+        state.liveMode = false;
+        state.orders = JSON.parse(JSON.stringify(PREVIEW_DATA.orders));
+        state.specimens = JSON.parse(JSON.stringify(PREVIEW_DATA.specimens));
+        state.patients = JSON.parse(JSON.stringify(PREVIEW_DATA.patients));
+        state.tests = JSON.parse(JSON.stringify(PREVIEW_DATA.tests));
+        state.locations = JSON.parse(JSON.stringify(PREVIEW_DATA.locations));
+        state.employees = JSON.parse(JSON.stringify(PREVIEW_DATA.employees));
+        hydrateStaticSelects();
+        renderAll();
+      }
+
+      function hydrateStaticSelects() {
+        var locFilter = document.getElementById('locationFilter');
+        var ordLocSelect = document.getElementById('ordLocationSelect');
+        var locOpts = '<option value="ALL">All Draw Locations (' + state.locations.length + ')</option>';
+        var ordLocOpts = '';
+        state.locations.forEach(function (loc) {
+          locOpts += '<option value="' + esc(loc.id) + '">' + esc(loc.code) + ' — ' + esc(loc.name) + '</option>';
+          ordLocOpts += '<option value="' + esc(loc.id) + '">' + esc(loc.code) + ' — ' + esc(loc.name) + '</option>';
+        });
+        locFilter.innerHTML = locOpts;
+        ordLocSelect.innerHTML = ordLocOpts;
+
+        var patSelect = document.getElementById('ordPatientSelect');
+        patSelect.innerHTML = state.patients.map(function (p) {
+          var full = (p.legalFirstName || '') + ' ' + (p.legalLastName || '');
+          return '<option value="' + esc(p.id) + '">' + esc(full.trim()) + ' · ' + esc(p.mrn) + ' (DOB ' + esc(p.dateOfBirth || '') + ')</option>';
+        }).join('');
+
+        var empSelect = document.getElementById('recvCollectorSelect');
+        empSelect.innerHTML = state.employees.map(function (e) {
+          return '<option value="' + esc(e.id) + '">' + esc(e.preferredName || (e.firstName + ' ' + e.lastName)) + '</option>';
+        }).join('');
+
+        // Sync restored filter inputs
+        document.getElementById('orderSearchInput').value = state.filters.search;
+        document.getElementById('priorityFilter').value = state.filters.priority;
+        document.getElementById('locationFilter').value = state.filters.locationId;
+        var govSel = document.getElementById('governanceFilter');
+        if (Array.prototype.some.call(govSel.options, function (o) { return o.value === state.filters.governance; })) {
+          govSel.value = state.filters.governance;
+        } else {
+          govSel.value = 'ALL';
+        }
+      }
+
+      function renderHeroFlow() {
+        var activeOrders = state.orders.filter(function (o) { return o && o.isDeleted !== true; });
+        var activeSpecs = state.specimens.filter(function (s) { return s && s.isDeleted !== true; });
+        document.getElementById('heroFlowMeta').textContent = activeOrders.length + ' orders · ' + activeSpecs.length + ' specimens';
+
+        var counts = { ORDERED: 0, COLLECTED: 0, ACCESSIONED: 0, IN_ANALYSIS: 0, REPORTED: 0 };
+        activeOrders.forEach(function (o) {
+          var st = inferKanbanStage(o);
+          if (counts[st] !== undefined) counts[st]++;
+        });
+
+        var container = document.getElementById('heroStageBars');
+        container.innerHTML = STAGES.map(function (s) {
+          return '<button type="button" class="stage-mini" data-jump-stage="' + esc(s.key) + '" title="Focus ' + esc(s.label) + ' stage">' +
+            '<div class="stage-mini-count tabular">' + counts[s.key] + '</div>' +
+            '<div class="stage-mini-label">' + esc(s.label) + '</div>' +
+          '</button>';
+        }).join('');
+
+        container.querySelectorAll('[data-jump-stage]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var stageKey = btn.getAttribute('data-jump-stage');
+            setViewMode('kanban');
+            var col = document.querySelector('.kanban-col[data-stage="' + stageKey + '"]');
+            if (col) col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+        });
+      }
+
+      function renderKpis() {
+        var activeOrders = state.orders.filter(function (o) { return o && o.isDeleted !== true; });
+        var activeSpecs = state.specimens.filter(function (s) { return s && s.isDeleted !== true; });
+
+        var statCount = activeOrders.filter(function (o) { return o.priority === 'STAT'; }).length;
+        var asapCount = activeOrders.filter(function (o) { return o.priority === 'ASAP'; }).length;
+        var routineCount = activeOrders.filter(function (o) { return o.priority === 'ROUTINE'; }).length;
+        var pendingPre = activeOrders.filter(function (o) {
+          var st = inferKanbanStage(o);
+          return st === 'ORDERED' || st === 'COLLECTED';
+        }).length;
+        var inAnalysis = activeOrders.filter(function (o) { return inferKanbanStage(o) === 'IN_ANALYSIS'; }).length;
+        var rejectedSpecs = activeSpecs.filter(function (s) { return s.status === 'REJECTED'; });
+        var part2Abn = activeOrders.filter(function (o) { return o.is42CfrPart2Segmented || o.abnStatus === 'SIGNED_ON_FILE'; }).length;
+
+        document.getElementById('kpiTotalOrders').textContent = String(activeOrders.length);
+        document.getElementById('kpiPrioritySplit').textContent = statCount + ' STAT';
+        document.getElementById('kpiTotalSub').textContent = statCount + ' STAT · ' + asapCount + ' ASAP · ' + routineCount + ' ROUTINE';
+
+        document.getElementById('kpiPendingDraw').textContent = String(pendingPre);
+        document.getElementById('kpiInAnalysis').textContent = String(inAnalysis);
+
+        document.getElementById('kpiRejected').textContent = String(rejectedSpecs.length);
+        document.getElementById('kpiRejectedSub').textContent = rejectedSpecs.length
+          ? (rejectedSpecs[0].accessionBarcode + ' · ' + rejectedSpecs[0].rejectionReason)
+          : 'Zero compromised tubes this shift';
+
+        document.getElementById('kpiPart2Abn').textContent = String(part2Abn);
+
+        // Highlight active KPI card
+        document.querySelectorAll('.kpi-card').forEach(function (card) {
+          var f = card.getAttribute('data-kpi-filter');
+          var isActive = (f === 'REJECTED' && state.filters.governance === 'HAS_REJECTED_TUBE') ||
+                         (f === 'PENDING_PRE' && state.filters.governance === 'PENDING_PRE') ||
+                         (f === 'IN_ANALYSIS' && state.filters.governance === 'IN_ANALYSIS') ||
+                         (f === 'PART2_ABN' && (state.filters.governance === 'PART2_ABN' || state.filters.governance === 'PART2_SEGMENTED'));
+          card.classList.toggle('active-kpi', isActive);
+        });
+      }
+
+      function renderActiveFilterTags() {
+        var bar = document.getElementById('activeFilterTagsBar');
+        var chipsEl = document.getElementById('activeFilterChips');
+        var chips = [];
+
+        if (state.filters.search && state.filters.search.trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + state.filters.search.trim() + '"' });
+        }
+        if (state.filters.priority !== 'ALL') {
+          chips.push({ key: 'priority', label: 'Priority: ' + state.filters.priority });
+        }
+        if (state.filters.locationId !== 'ALL') {
+          var loc = getLocationById(state.filters.locationId);
+          chips.push({ key: 'locationId', label: 'Location: ' + (loc ? loc.code : state.filters.locationId) });
+        }
+        if (state.filters.governance !== 'ALL') {
+          var map = {
+            HAS_REJECTED_TUBE: 'Rejected Tubes',
+            PART2_SEGMENTED: '42 CFR Part 2',
+            ABN_SIGNED: 'ABN Signed',
+            SENDOUT_MAYO: 'Mayo Send-Out',
+            PENDING_PRE: 'Pending Draw / Collected',
+            IN_ANALYSIS: 'Stage: In Analysis',
+            PART2_ABN: '42 CFR Part 2 / ABN'
+          };
+          chips.push({ key: 'governance', label: 'Flag: ' + (map[state.filters.governance] || state.filters.governance) });
+        }
+
+        if (!chips.length) {
+          bar.classList.remove('visible');
+          chipsEl.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        chipsEl.innerHTML = chips.map(function (c) {
+          return '<span class="filter-chip">' +
+            '<span>' + esc(c.label) + '</span>' +
+            '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.label) + ' filter">✕</button>' +
+          '</span>';
+        }).join('');
+
+        chipsEl.querySelectorAll('[data-remove-filter]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.getAttribute('data-remove-filter');
+            if (key === 'search') {
+              state.filters.search = '';
+              document.getElementById('orderSearchInput').value = '';
+            } else if (key === 'priority') {
+              state.filters.priority = 'ALL';
+              document.getElementById('priorityFilter').value = 'ALL';
+            } else if (key === 'locationId') {
+              state.filters.locationId = 'ALL';
+              document.getElementById('locationFilter').value = 'ALL';
+            } else if (key === 'governance') {
+              state.filters.governance = 'ALL';
+              document.getElementById('governanceFilter').value = 'ALL';
+            }
+            state.ledgerPage = 1;
+            saveFilterState();
+            renderAll();
+          });
+        });
+      }
+
+      window.clearAllFilters = function () {
+        state.filters = { search: '', priority: 'ALL', locationId: 'ALL', governance: 'ALL' };
+        document.getElementById('orderSearchInput').value = '';
+        document.getElementById('priorityFilter').value = 'ALL';
+        document.getElementById('locationFilter').value = 'ALL';
+        document.getElementById('governanceFilter').value = 'ALL';
+        state.ledgerPage = 1;
+        saveFilterState();
+        renderAll();
+      };
+
+      function buildPriorityTag(priority) {
+        if (priority === 'STAT') {
+          return '<span class="tag tag-crit"><span class="stat-dot" aria-hidden="true"></span>STAT</span>';
+        }
+        if (priority === 'ASAP') {
+          return '<span class="tag tag-warn">▲ ASAP</span>';
+        }
+        return '<span class="tag tag-neutral">ROUTINE</span>';
+      }
+
+      function buildSpecimenStatusTag(sp) {
+        if (sp.status === 'REJECTED') {
+          return '<span class="tag tag-crit">✕ ' + esc(sp.rejectionReason || 'REJECTED') + '</span>';
+        }
+        if (sp.status === 'PENDING_DRAW') {
+          return '<span class="tag tag-warn">Pending Draw</span>';
+        }
+        if (sp.status === 'IN_TRANSIT') {
+          return '<span class="tag tag-info">✈ In Transit</span>';
+        }
+        if (sp.status === 'ARCHIVED_STORAGE') {
+          return '<span class="tag tag-ok">✓ Archived</span>';
+        }
+        return '<span class="tag tag-ok">✓ Accepted</span>';
+      }
+
+      function renderKanban(filteredOrders) {
+        var board = document.getElementById('ordersKanban');
+        board.innerHTML = STAGES.map(function (stage) {
+          var stageOrders = filteredOrders.filter(function (o) { return inferKanbanStage(o) === stage.key; });
+          // Pin STAT orders to the top of every column
+          stageOrders.sort(function (a, b) {
+            var rank = { STAT: 0, ASAP: 1, ROUTINE: 2 };
+            return (rank[a.priority] || 9) - (rank[b.priority] || 9);
+          });
+
+          var cardsHtml = stageOrders.length
+            ? stageOrders.map(function (ord) { return renderKanbanCard(ord); }).join('')
+            : '<div class="kanban-empty">No requisitions in <strong>' + esc(stage.label) + '</strong>.<br>Scan a barcode above or drag a card here.</div>';
+
+          return '<div class="kanban-col" data-stage="' + esc(stage.key) + '">' +
+            '<div class="kanban-col-head">' +
+              '<div class="kanban-col-title-wrap">' +
+                '<span class="stage-dot ' + esc(stage.key) + '"></span>' +
+                '<span class="kanban-col-title">' + esc(stage.label) + '</span>' +
+              '</div>' +
+              '<span class="kanban-col-count tabular">' + stageOrders.length + '</span>' +
+            '</div>' +
+            '<div class="kanban-col-sub">' + esc(stage.sub) + '</div>' +
+            '<div class="kanban-cards">' + cardsHtml + '</div>' +
+          '</div>';
+        }).join('');
+
+        bindKanbanInteractions(board);
+      }
+
+      function renderKanbanCard(ord) {
+        var specs = getOrderSpecimens(ord);
+        var loc = getLocationById(ord.drawLocationId);
+        var codes = ord.orderedTestCodes || [];
+        var cardCls = 'order-card' + (ord.priority === 'STAT' ? ' stat-card' : (ord.is42CfrPart2Segmented ? ' part2-card' : ''));
+        var isStatTatHot = ord.priority === 'STAT' && Number(ord.tatMinutesElapsed || 0) >= 30;
+
+        var testChipsHtml = codes.map(function (code) {
+          var td = getTestByCodeOrId(code);
+          var hex = td ? td.tubeColorHex : '#6854df';
+          return '<span class="test-chip"><span class="tube-dot" style="background:' + esc(hex) + ';"></span>' + esc(code) + '</span>';
+        }).join('');
+
+        var specHtml = specs.slice(0, 3).map(function (sp) {
+          var rolePill = sp.specimenRole && sp.specimenRole !== 'PRIMARY_TUBE'
+            ? '<span class="spec-role-mini">' + esc(sp.specimenRole.replace('_', ' ')) + '</span>'
+            : '';
+          return '<div class="spec-row ' + (sp.status === 'REJECTED' ? 'rejected' : '') + '">' +
+            '<div class="spec-left">' +
+              '<span class="tube-dot" style="background:' + esc(sp.tubeColorHex || '#6854df') + ';"></span>' +
+              '<span class="spec-barcode mono">' + esc(sp.accessionBarcode) + '</span>' +
+              rolePill +
+            '</div>' +
+            buildSpecimenStatusTag(sp) +
+          '</div>';
+        }).join('');
+
+        if (specs.length > 3) {
+          specHtml += '<div style="font-size:11px;color:var(--muted);padding-left:4px;">+ ' + (specs.length - 3) + ' additional child aliquot/slide</div>';
+        }
+
+        var govTags = [];
+        if (ord.icd10Codes && ord.icd10Codes.length) {
+          govTags.push('<span class="tag tag-neutral mono">ICD ' + esc(ord.icd10Codes[0]) + (ord.icd10Codes.length > 1 ? ' +' + (ord.icd10Codes.length - 1) : '') + '</span>');
+        }
+        if (ord.is42CfrPart2Segmented) {
+          govTags.push('<span class="tag tag-abn">🔒 42 CFR Part 2</span>');
+        }
+        if (ord.abnStatus === 'SIGNED_ON_FILE') {
+          govTags.push('<span class="tag tag-ok">✓ ABN Signed</span>');
+        } else if (ord.abnStatus === 'REFUSED') {
+          govTags.push('<span class="tag tag-crit">! ABN Refused</span>');
+        }
+        if (hasSendOutManifest(ord)) {
+          govTags.push('<span class="tag tag-info">✈ Mayo Send-Out</span>');
+        } else if (ord.chargeHandedOffAt) {
+          govTags.push('<span class="tag tag-ok">CPT $0 PHI</span>');
+        } else if (codes.indexOf('TSH_REFLEX') !== -1 && codes.indexOf('FT4') !== -1) {
+          govTags.push('<span class="tag tag-primary">⚡ Reflex FT4</span>');
+        }
+
+        return '<article class="' + cardCls + '" draggable="true" data-order-id="' + esc(ord.id) + '">' +
+          '<div class="order-card-top">' +
+            '<a href="#/lab-order-detail/' + encodeURIComponent(ord.id) + '" class="order-link mono" data-nav-order="' + esc(ord.id) + '" data-record-code="' + esc(ord.orderNumber) + '">' + esc(ord.orderNumber) + '</a>' +
+            '<div class="order-card-badges">' + buildPriorityTag(ord.priority) + '</div>' +
+          '</div>' +
+          '<div class="patient-block">' +
+            '<div class="patient-name-row">' +
+              '<span class="patient-name">' + esc(ord.patientName) + '</span>' +
+              '<span class="patient-mrn mono">' + esc(ord.patientMrn) + '</span>' +
+            '</div>' +
+            '<div class="order-clinician">' + esc(ord.orderingPractitionerName) + ' · ' + esc(loc ? loc.code : 'LOC-CORE-01') + '</div>' +
+          '</div>' +
+          '<div class="test-chips">' + testChipsHtml + '</div>' +
+          '<div class="spec-list">' + (specHtml || '<div style="font-size:11px;color:var(--muted);">No barcode generated yet</div>') + '</div>' +
+          '<div class="gov-row">' + govTags.slice(0, 3).join('') + '</div>' +
+          '<div class="order-card-foot">' +
+            '<span class="tat-pill tabular ' + (isStatTatHot ? 'sla-warn' : '') + '">' +
+              '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' +
+              formatTat(ord.tatMinutesElapsed) +
+            '</span>' +
+            '<div class="card-action-group">' +
+              '<button type="button" class="card-mini-btn" data-open-aliquot="' + esc(ord.id) + '" title="Receive or split aliquot">Aliquot</button>' +
+              '<button type="button" class="card-mini-btn reject-btn" data-open-reject="' + esc(ord.id) + '" title="Reject compromised tube">Reject</button>' +
+              '<button type="button" class="card-mini-btn" data-open-edit="' + esc(ord.id) + '" title="Edit requisition">Edit</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function bindKanbanInteractions(board) {
+        board.querySelectorAll('.order-card').forEach(function (card) {
+          card.addEventListener('dragstart', function (e) {
+            state.draggedOrderId = card.getAttribute('data-order-id');
+            card.classList.add('dragging');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', state.draggedOrderId);
+            }
+          });
+          card.addEventListener('dragend', function () {
+            card.classList.remove('dragging');
+            state.draggedOrderId = null;
+            board.querySelectorAll('.kanban-col').forEach(function (c) { c.classList.remove('drag-over'); });
+          });
+        });
+
+        board.querySelectorAll('.kanban-col').forEach(function (col) {
+          col.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            col.classList.add('drag-over');
+          });
+          col.addEventListener('dragleave', function () {
+            col.classList.remove('drag-over');
+          });
+          col.addEventListener('drop', function (e) {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            var ordId = state.draggedOrderId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+            var targetStage = col.getAttribute('data-stage');
+            if (ordId && targetStage) {
+              moveOrderStage(ordId, targetStage);
+            }
+          });
+        });
+
+        bindCommonRowActions(board);
+      }
+
+      async function moveOrderStage(orderId, targetStage) {
+        var ord = state.orders.find(function (o) { return o.id === orderId; });
+        if (!ord || inferKanbanStage(ord) === targetStage) return;
+
+        var prevStage = ord.kanbanStage;
+        var prevStatus = ord.status;
+        ord.kanbanStage = targetStage;
+        ord.status = stageToOrderStatus(targetStage);
+        ord.version = (ord.version || 1) + 1;
+
+        // If moved into ACCESSIONED, auto-stamp pending specimen
+        if (targetStage === 'ACCESSIONED') {
+          var nowIso = new Date().toISOString();
+          getOrderSpecimens(ord).forEach(function (sp) {
+            if (sp.status === 'PENDING_DRAW' || sp.status === 'COLLECTED') {
+              sp.status = 'RECEIVED_ACCEPTED';
+              if (!sp.collectedAt) sp.collectedAt = nowIso;
+              sp.receivedAt = nowIso;
+            }
+          });
+        }
+
+        renderAll();
+        toast(ord.orderNumber + ' moved to ' + targetStage.replace('_', ' ') + '.', 'success');
+
+        if (state.liveMode && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+          try {
+            await window.rapiderApi.updateById('HltLabOrder', ord.id, {
+              kanbanStage: ord.kanbanStage,
+              status: ord.status,
+              version: ord.version
+            });
+            invalidateSwrCache();
+          } catch (err) {
+            ord.kanbanStage = prevStage;
+            ord.status = prevStatus;
+            renderAll();
+            toast('Could not persist stage transition: ' + (err.message || err), 'error');
+          }
+        }
+      }
+
+      function renderLedgerTable(filteredOrders) {
+        var tbody = document.getElementById('ledgerTableBody');
+        var total = filteredOrders.length;
+        var pageSize = state.ledgerPageSize;
+        var totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (state.ledgerPage > totalPages) state.ledgerPage = totalPages;
+
+        var start = (state.ledgerPage - 1) * pageSize;
+        var pageRows = filteredOrders.slice(start, start + pageSize);
+
+        tbody.innerHTML = pageRows.map(function (ord) {
+          var stage = inferKanbanStage(ord);
+          var specs = getOrderSpecimens(ord);
+          var loc = getLocationById(ord.drawLocationId);
+          var specPills = specs.map(function (sp) {
+            return '<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;">' +
+              '<span class="tube-dot" style="background:' + esc(sp.tubeColorHex || '#6854df') + ';"></span>' +
+              '<span class="mono" style="font-size:12px;font-weight:600;">' + esc(sp.accessionBarcode) + '</span>' +
+              buildSpecimenStatusTag(sp) +
+            '</div>';
+          }).join('');
+
+          var govHtml = [];
+          if (ord.is42CfrPart2Segmented) govHtml.push('<span class="tag tag-abn">🔒 42 CFR Part 2</span>');
+          if (ord.abnStatus === 'SIGNED_ON_FILE') govHtml.push('<span class="tag tag-ok">✓ ABN Signed</span>');
+          if (hasSendOutManifest(ord)) govHtml.push('<span class="tag tag-info">✈ Mayo Send-Out</span>');
+          if (ord.sanitizedCptCodes && ord.sanitizedCptCodes.length) {
+            govHtml.push('<span class="tag tag-neutral mono">CPT ' + esc(ord.sanitizedCptCodes.join(', ')) + '</span>');
+          }
+
+          return '<tr>' +
+            '<td>' +
+              '<a href="#/lab-order-detail/' + encodeURIComponent(ord.id) + '" class="order-link mono" data-nav-order="' + esc(ord.id) + '" data-record-code="' + esc(ord.orderNumber) + '">' + esc(ord.orderNumber) + '</a>' +
+              '<div style="font-size:11.5px;color:var(--muted);">' + esc(loc ? loc.code : 'LOC-CORE-01') + '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">' +
+                buildPriorityTag(ord.priority) +
+                '<span class="tag tag-primary">' + esc(stage.replace('_', ' ')) + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="font-weight:700;color:var(--ink);">' + esc(ord.patientName) + '</div>' +
+              '<div class="mono" style="font-size:11.5px;color:var(--muted);">' + esc(ord.patientMrn) + ' · ' + esc(ord.orderingPractitionerName) + '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;">' +
+                (ord.orderedTestCodes || []).map(function (c) { return '<span class="tag tag-neutral">' + esc(c) + '</span>'; }).join('') +
+              '</div>' +
+              '<div class="mono" style="font-size:11px;color:var(--muted);">ICD-10: ' + esc((ord.icd10Codes || []).join(', ')) + '</div>' +
+            '</td>' +
+            '<td>' + (specPills || '<span style="color:var(--muted);font-size:12px;">Pending barcode</span>') + '</td>' +
+            '<td><div style="display:flex;gap:4px;flex-wrap:wrap;">' + govHtml.slice(0, 3).join('') + '</div></td>' +
+            '<td class="tabular" style="font-weight:600;">' + formatTat(ord.tatMinutesElapsed) + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' +
+              '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                '<button type="button" class="btn btn-xs" data-open-aliquot="' + esc(ord.id) + '">Aliquot</button>' +
+                '<button type="button" class="btn btn-xs" data-open-edit="' + esc(ord.id) + '">' +
+                  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                  '<span>Edit</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-icon btn-icon-danger" data-open-delete="' + esc(ord.id) + '" title="Delete requisition" aria-label="Delete requisition">' +
+                  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                '</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        var end = Math.min(total, start + pageSize);
+        document.getElementById('ledgerCountSummary').textContent = total
+          ? ('Showing ' + (start + 1) + '–' + end + ' of ' + total + ' requisitions')
+          : 'Showing 0 requisitions';
+        document.getElementById('ledgerPageLabel').textContent = 'Page ' + state.ledgerPage + ' / ' + totalPages;
+        document.getElementById('btnPrevPage').disabled = state.ledgerPage <= 1;
+        document.getElementById('btnNextPage').disabled = state.ledgerPage >= totalPages;
+
+        bindCommonRowActions(tbody);
+      }
+
+      function bindCommonRowActions(root) {
+        root.querySelectorAll('[data-nav-order]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              saveFilterState();
+              navigateRoute('lab-order-detail', link.getAttribute('data-nav-order'));
+            } else {
+              saveFilterState();
+            }
+          });
+        });
+
+        root.querySelectorAll('[data-open-aliquot]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openAliquotDrawer(btn.getAttribute('data-open-aliquot'), 'receive');
+          });
+        });
+
+        root.querySelectorAll('[data-open-reject]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openRejectModal(btn.getAttribute('data-open-reject'));
+          });
+        });
+
+        root.querySelectorAll('[data-open-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openOrderDrawer(btn.getAttribute('data-open-edit'));
+          });
+        });
+
+        root.querySelectorAll('[data-open-delete]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openDeleteModal(btn.getAttribute('data-open-delete'));
+          });
+        });
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode === 'ledger' ? 'ledger' : 'kanban';
+        document.getElementById('btnViewKanban').classList.toggle('active', state.viewMode === 'kanban');
+        document.getElementById('btnViewKanban').setAttribute('aria-selected', state.viewMode === 'kanban' ? 'true' : 'false');
+        document.getElementById('btnViewLedger').classList.toggle('active', state.viewMode === 'ledger');
+        document.getElementById('btnViewLedger').setAttribute('aria-selected', state.viewMode === 'ledger' ? 'true' : 'false');
+        saveFilterState();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHeroFlow();
+        renderKpis();
+        renderActiveFilterTags();
+
+        var filtered = getFilteredOrders();
+        var isEmpty = filtered.length === 0;
+        document.getElementById('filterEmptyState').classList.toggle('visible', isEmpty);
+
+        var kanbanSec = document.getElementById('kanbanSection');
+        var ledgerSec = document.getElementById('ledgerSection');
+
+        if (isEmpty) {
+          kanbanSec.style.display = 'none';
+          ledgerSec.classList.remove('visible');
+        } else if (state.viewMode === 'kanban') {
+          kanbanSec.style.display = 'block';
+          ledgerSec.classList.remove('visible');
+          renderKanban(filtered);
+        } else {
+          kanbanSec.style.display = 'none';
+          ledgerSec.classList.add('visible');
+          renderLedgerTable(filtered);
+        }
+      }
+
+      // Live Barcode Scanner Matching
+      function evaluateBarcodeScan(rawValue, autoOpenIfMatched) {
+        var val = (rawValue || '').trim().toUpperCase();
+        var strip = document.getElementById('scanMatchStrip');
+        if (!val) {
+          strip.classList.remove('visible');
+          return null;
+        }
+
+        var matchedSpec = state.specimens.find(function (s) {
+          return s && s.isDeleted !== true && s.accessionBarcode.toUpperCase().indexOf(val) !== -1;
+        });
+        var matchedOrder = matchedSpec
+          ? state.orders.find(function (o) { return o.id === matchedSpec.labOrderId || o.orderNumber === matchedSpec.orderNumber; })
+          : state.orders.find(function (o) { return o && o.isDeleted !== true && o.orderNumber.toUpperCase().indexOf(val) !== -1; });
+
+        if (!matchedOrder) {
+          strip.classList.add('visible');
+          document.getElementById('scanMatchSwatch').style.background = '#64748b';
+          document.getElementById('scanMatchTitle').innerHTML = 'No barcode or requisition found for <span class="mono">' + esc(val) + '</span>';
+          document.getElementById('scanMatchSub').textContent = 'Check Code-128 label orientation or create a new outreach requisition.';
+          document.getElementById('scanMatchActions').innerHTML = '<button type="button" class="btn btn-sm btn-primary" id="btnScanCreateNew" style="color:#ffffff !important;">+ New Lab Order</button>';
+          document.getElementById('btnScanCreateNew').addEventListener('click', function () { openOrderDrawer(null); });
+          return null;
+        }
+
+        if (!matchedSpec) {
+          var list = getOrderSpecimens(matchedOrder);
+          matchedSpec = list[0] || null;
+        }
+
+        var pat = getPatientById(matchedOrder.patientId);
+        strip.classList.add('visible');
+        document.getElementById('scanMatchSwatch').style.background = matchedSpec ? (matchedSpec.tubeColorHex || '#6854df') : '#6854df';
+        document.getElementById('scanMatchTitle').innerHTML =
+          '<span class="mono">' + esc(matchedSpec ? matchedSpec.accessionBarcode : matchedOrder.orderNumber) + '</span>' +
+          '<span>· ' + esc(matchedOrder.patientName) + ' (' + esc(matchedOrder.patientMrn) + ')</span>' +
+          buildPriorityTag(matchedOrder.priority) +
+          (matchedSpec ? buildSpecimenStatusTag(matchedSpec) : '');
+        document.getElementById('scanMatchSub').textContent =
+          (pat ? ('DOB ' + pat.dateOfBirth + ' · ') : '') +
+          (matchedSpec ? (matchedSpec.containerType + ' · ' + matchedSpec.volumeMl + ' mL · ') : '') +
+          'Order ' + matchedOrder.orderNumber + ' (' + (matchedOrder.orderedTestCodes || []).join(', ') + ')';
+
+        document.getElementById('scanMatchActions').innerHTML =
+          '<button type="button" class="btn btn-sm btn-primary" id="btnScanVerifyReceive" style="color:#ffffff !important;">Verify 2-ID &amp; Accession</button>' +
+          '<button type="button" class="btn btn-sm btn-ghost-dark" id="btnScanAliquot" style="color:#ffffff !important;">Split Aliquot</button>' +
+          '<button type="button" class="btn btn-sm btn-danger" id="btnScanReject" style="color:#ffffff !important;">Reject Tube</button>' +
+          '<a href="#/lab-order-detail/' + encodeURIComponent(matchedOrder.id) + '" class="btn btn-sm btn-ghost-dark" id="btnScanOpenOrder" style="color:#ffffff !important;">Open Case</a>';
+
+        document.getElementById('btnScanVerifyReceive').addEventListener('click', function () {
+          openAliquotDrawer(matchedOrder.id, 'receive', matchedSpec ? matchedSpec.id : null);
+        });
+        document.getElementById('btnScanAliquot').addEventListener('click', function () {
+          openAliquotDrawer(matchedOrder.id, 'split', matchedSpec ? matchedSpec.id : null);
+        });
+        document.getElementById('btnScanReject').addEventListener('click', function () {
+          openRejectModal(matchedOrder.id, matchedSpec ? matchedSpec.id : null);
+        });
+        document.getElementById('btnScanOpenOrder').addEventListener('click', function (e) {
+          if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            e.preventDefault();
+            saveFilterState();
+            navigateRoute('lab-order-detail', matchedOrder.id);
+          }
+        });
+
+        if (autoOpenIfMatched) {
+          openAliquotDrawer(matchedOrder.id, 'receive', matchedSpec ? matchedSpec.id : null);
+        }
+        return { order: matchedOrder, specimen: matchedSpec };
+      }
+
+      // Overlay helpers
+      function openOverlay(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeOverlay(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      // Drawer 1: Create / Edit Order
+      function renderOrderTestPicker(selectedCodes) {
+        var grid = document.getElementById('orderTestPicker');
+        grid.innerHTML = state.tests.map(function (t) {
+          var isSel = selectedCodes.indexOf(t.testCode) !== -1;
+          return '<label class="test-pick-item ' + (isSel ? 'selected' : '') + '">' +
+            '<input type="checkbox" value="' + esc(t.testCode) + '" ' + (isSel ? 'checked' : '') + '>' +
+            '<div style="min-width:0;">' +
+              '<div class="test-pick-code">' +
+                '<span class="tube-dot" style="background:' + esc(t.tubeColorHex || '#6854df') + ';"></span>' +
+                '<span class="mono">' + esc(t.testCode) + '</span>' +
+                '<span style="font-size:10.5px;color:var(--muted);font-weight:500;">CPT ' + esc(t.cptCode) + '</span>' +
+              '</div>' +
+              '<div class="test-pick-name">' + esc(t.name) + '</div>' +
+            '</div>' +
+          '</label>';
+        }).join('');
+
+        grid.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            chk.closest('.test-pick-item').classList.toggle('selected', chk.checked);
+            updateOrderLivePreview();
+          });
+        });
+        updateOrderLivePreview();
+      }
+
+      function getSelectedOrderTestCodes() {
+        var codes = [];
+        document.querySelectorAll('#orderTestPicker input[type="checkbox"]:checked').forEach(function (c) {
+          codes.push(c.value);
+        });
+        return codes;
+      }
+
+      function consolidateTubes(testCodes) {
+        var byContainer = {};
+        testCodes.forEach(function (code) {
+          var td = getTestByCodeOrId(code);
+          if (!td) return;
+          var key = td.containerType || 'Standard Tube';
+          if (!byContainer[key]) {
+            byContainer[key] = {
+              containerType: key,
+              tubeColorHex: td.tubeColorHex || '#6854df',
+              drawRank: td.drawRank || 5,
+              minVolumeMl: 0,
+              tests: [],
+              isPart2: false,
+              isSendOut: false
+            };
+          }
+          byContainer[key].minVolumeMl += parseFloat(td.minVolumeMl || '1.0');
+          byContainer[key].tests.push(td.testCode);
+          if (td.is42CfrPart2Sensitive) byContainer[key].isPart2 = true;
+          if (td.referenceVendorId || td.department === 'SEND_OUT') byContainer[key].isSendOut = true;
+        });
+        return Object.keys(byContainer).map(function (k) { return byContainer[k]; }).sort(function (a, b) {
+          return a.drawRank - b.drawRank;
+        });
+      }
+
+      function updateOrderLivePreview() {
+        var codes = getSelectedOrderTestCodes();
+        var box = document.getElementById('orderLivePreviewBox');
+        if (!codes.length) {
+          box.className = 'callout info';
+          box.textContent = 'Select at least one test or panel to compute required tubes, ABN necessity, and sanitized CPT packet.';
+          return;
+        }
+        var tubes = consolidateTubes(codes);
+        var isPart2 = codes.some(function (c) {
+          var td = getTestByCodeOrId(c);
+          return td && td.is42CfrPart2Sensitive;
+        });
+        var cpts = codes.map(function (c) {
+          var td = getTestByCodeOrId(c);
+          return td ? td.cptCode : '';
+        }).filter(Boolean);
+        var totalFee = codes.reduce(function (acc, c) {
+          var td = getTestByCodeOrId(c);
+          return acc + (td ? parseFloat(td.feeScheduleUsd || '0') : 0);
+        }, 0);
+
+        if (isPart2) {
+          document.getElementById('ordAbnStatus').value = 'SIGNED_ON_FILE';
+        }
+
+        box.className = isPart2 ? 'callout abn' : 'callout ok';
+        box.innerHTML =
+          '<div style="font-weight:700;margin-bottom:4px;">' +
+            (isPart2 ? '🔒 42 CFR Part 2 ACL Segmentation + Mayo Send-Out Auto-Enabled' : '✓ Pre-Analytical Container & Billing Readiness Verified') +
+          '</div>' +
+          '<div><strong>Required Containers (' + tubes.length + '):</strong> ' +
+            tubes.map(function (t) { return esc(t.containerType) + ' (' + t.minVolumeMl.toFixed(1) + ' mL)'; }).join(' · ') +
+          '</div>' +
+          '<div style="margin-top:4px;"><strong>Sanitized CPT Packet (#154 / FIN — $0 Clinical PHI):</strong> <span class="mono">' +
+            esc(cpts.join(', ')) + '</span> · Est. Fee Schedule $' + totalFee.toFixed(2) + '</div>';
+      }
+
+      function openOrderDrawer(editOrderId, presetCodes) {
+        var ord = editOrderId ? state.orders.find(function (o) { return o.id === editOrderId; }) : null;
+        document.getElementById('ordEditId').value = ord ? ord.id : '';
+        document.getElementById('orderDrawerTitle').textContent = ord ? ('Edit Requisition ' + ord.orderNumber) : 'New Laboratory Requisition';
+        document.getElementById('btnSaveOrder').textContent = ord ? 'Save Requisition Changes' : 'Save Requisition & Generate Barcode';
+
+        if (ord) {
+          document.getElementById('ordPatientSelect').value = ord.patientId || (state.patients[0] ? state.patients[0].id : '');
+          document.getElementById('ordPractitioner').value = ord.orderingPractitionerName || 'Dr. Rachel Lin, MD';
+          document.getElementById('ordPriority').value = ord.priority || 'ROUTINE';
+          document.getElementById('ordLocationSelect').value = ord.drawLocationId || (state.locations[0] ? state.locations[0].id : '');
+          document.getElementById('ordIcd10').value = (ord.icd10Codes || []).join(', ');
+          document.getElementById('ordFasting').value = ord.fastingHours || 0;
+          document.getElementById('ordAbnStatus').value = ord.abnStatus || 'NOT_REQUIRED';
+          document.getElementById('ordStage').value = inferKanbanStage(ord);
+          document.getElementById('ordClinicalNote').value = ord.clinicalHistoryNote || '';
+          renderOrderTestPicker(ord.orderedTestCodes || []);
+        } else {
+          document.getElementById('ordPatientSelect').selectedIndex = 0;
+          document.getElementById('ordPractitioner').value = 'Dr. Nathan Brooks, MD';
+          document.getElementById('ordPriority').value = 'STAT';
+          document.getElementById('ordLocationSelect').selectedIndex = 1 < state.locations.length ? 1 : 0;
+          document.getElementById('ordIcd10').value = 'E87.5';
+          document.getElementById('ordFasting').value = 0;
+          document.getElementById('ordAbnStatus').value = 'NOT_REQUIRED';
+          document.getElementById('ordStage').value = 'ORDERED';
+          document.getElementById('ordClinicalNote').value = '';
+          renderOrderTestPicker(presetCodes && presetCodes.length ? presetCodes : ['CMP']);
+        }
+        openOverlay('orderDrawerBackdrop');
+      }
+
+      // Drawer 2: Accession & Aliquot
+      function switchAliquotTab(tabName) {
+        document.querySelectorAll('[data-aliquot-tab]').forEach(function (t) {
+          var active = t.getAttribute('data-aliquot-tab') === tabName;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.getElementById('receiveSpecimenForm').style.display = tabName === 'receive' ? 'flex' : 'none';
+        document.getElementById('splitAliquotForm').style.display = tabName === 'split' ? 'flex' : 'none';
+      }
+
+      function updateBarcodePreview() {
+        var spId = document.getElementById('recvSpecimenSelect').value;
+        var sp = state.specimens.find(function (s) { return s.id === spId; });
+        if (!sp) return;
+        document.getElementById('recvVolumeMl').value = sp.volumeMl || '4.0';
+        document.getElementById('recvSiteInput').value = sp.snomedSite || '';
+        document.getElementById('lblBarcodeText').textContent = sp.accessionBarcode;
+        document.getElementById('lblBarcodeMeta').textContent = sp.containerType + ' · ' + sp.volumeMl + ' mL · ' + sp.orderNumber;
+      }
+
+      function updateSplitPreview() {
+        var parentId = document.getElementById('splitParentSelect').value;
+        var role = document.getElementById('splitRoleSelect').value;
+        var parent = state.specimens.find(function (s) { return s.id === parentId; });
+        if (!parent) return;
+        var existingChildren = state.specimens.filter(function (s) { return s.parentSpecimenId === parent.id; }).length;
+        var suffix = role === 'CASSETTE' ? ('-C' + (existingChildren + 1)) : (role === 'SLIDE' ? ('-S' + (existingChildren + 1)) : ('-A' + (existingChildren + 1)));
+        var childCode = parent.accessionBarcode + suffix;
+        document.getElementById('splitChildBarcode').value = childCode;
+        document.getElementById('splitLineagePreview').innerHTML =
+          '<strong>Chain-of-Custody Lineage:</strong> <span class="mono">' + esc(parent.accessionBarcode) + '</span> (' + esc(parent.specimenRole) + ') ──▶ <span class="mono">' + esc(childCode) + '</span> (' + esc(role) + ')';
+      }
+
+      function openAliquotDrawer(orderId, defaultTab, preferredSpecId) {
+        var ord = state.orders.find(function (o) { return o.id === orderId; });
+        if (!ord) return;
+        state.activeAliquotOrderId = ord.id;
+        var pat = getPatientById(ord.patientId);
+        var specs = getOrderSpecimens(ord);
+
+        document.getElementById('aliquotOrderCode').textContent = ord.orderNumber;
+        document.getElementById('aliquotPatientHeadline').textContent = ord.patientName + ' · ' + ord.patientMrn;
+        document.getElementById('aliquotPatientMeta').textContent = pat
+          ? ('DOB: ' + pat.dateOfBirth + ' · ' + pat.administrativeSex + ' · Code Status: ' + pat.codeStatus)
+          : ('Ordering: ' + ord.orderingPractitionerName);
+        document.getElementById('chkPpidVerified').checked = false;
+
+        var opts = specs.map(function (sp) {
+          return '<option value="' + esc(sp.id) + '">' + esc(sp.accessionBarcode) + ' — ' + esc(sp.containerType) + ' (' + esc(sp.status) + ')</option>';
+        }).join('');
+        document.getElementById('recvSpecimenSelect').innerHTML = opts;
+        document.getElementById('splitParentSelect').innerHTML = opts;
+        if (preferredSpecId) {
+          document.getElementById('recvSpecimenSelect').value = preferredSpecId;
+          document.getElementById('splitParentSelect').value = preferredSpecId;
+        }
+
+        updateBarcodePreview();
+        updateSplitPreview();
+        switchAliquotTab(defaultTab || 'receive');
+        openOverlay('aliquotDrawerBackdrop');
+      }
+
+      // Modal 3: Specimen Rejection
+      function openRejectModal(orderId, preferredSpecId) {
+        var ord = state.orders.find(function (o) { return o.id === orderId; });
+        if (!ord) return;
+        state.activeRejectOrderId = ord.id;
+        var specs = getOrderSpecimens(ord);
+        document.getElementById('rejectModalSub').textContent = 'Requisition ' + ord.orderNumber + ' · ' + ord.patientName + ' (' + ord.patientMrn + ')';
+        document.getElementById('rejectSpecimenSelect').innerHTML = specs.map(function (sp) {
+          return '<option value="' + esc(sp.id) + '">' + esc(sp.accessionBarcode) + ' — ' + esc(sp.containerType) + ' (' + esc(sp.status) + ')</option>';
+        }).join('');
+        if (preferredSpecId) {
+          document.getElementById('rejectSpecimenSelect').value = preferredSpecId;
+        }
+        document.getElementById('rejectReasonSelect').value = '';
+        document.getElementById('rejectNote').value = '';
+        openOverlay('rejectModalBackdrop');
+      }
+
+      // Modal 4: Custom Delete Confirm
+      function openDeleteModal(orderId) {
+        var ord = state.orders.find(function (o) { return o.id === orderId; });
+        if (!ord) return;
+        state.pendingDeleteOrderId = ord.id;
+        document.getElementById('confirmDeleteTitle').textContent = 'Delete Requisition ' + ord.orderNumber;
+        document.getElementById('confirmDeleteMessage').textContent = 'Are you sure you want to delete "' + ord.orderNumber + ' — ' + ord.patientName + '"? This removes the order from the active accessioning board.';
+        openOverlay('confirmDeleteBackdrop');
+      }
+
+      // Drawer 4: Draw Container & Volume Calculator
+      function renderDrawCalculator() {
+        var grid = document.getElementById('calcTestPicker');
+        grid.innerHTML = state.tests.map(function (t) {
+          var sel = state.calcSelectedCodes.indexOf(t.testCode) !== -1;
+          return '<label class="test-pick-item ' + (sel ? 'selected' : '') + '">' +
+            '<input type="checkbox" value="' + esc(t.testCode) + '" ' + (sel ? 'checked' : '') + '>' +
+            '<div style="min-width:0;">' +
+              '<div class="test-pick-code"><span class="tube-dot" style="background:' + esc(t.tubeColorHex) + ';"></span><span class="mono">' + esc(t.testCode) + '</span></div>' +
+              '<div class="test-pick-name">' + esc(t.containerType) + ' · ' + esc(t.minVolumeMl) + ' mL</div>' +
+            '</div>' +
+          '</label>';
+        }).join('');
+
+        grid.querySelectorAll('input[type="checkbox"]').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            var code = chk.value;
+            if (chk.checked && state.calcSelectedCodes.indexOf(code) === -1) {
+              state.calcSelectedCodes.push(code);
+            } else if (!chk.checked) {
+              state.calcSelectedCodes = state.calcSelectedCodes.filter(function (c) { return c !== code; });
+            }
+            renderDrawCalculator();
+          });
+        });
+
+        var tubes = consolidateTubes(state.calcSelectedCodes);
+        var totalVol = tubes.reduce(function (s, t) { return s + t.minVolumeMl; }, 0);
+        document.getElementById('calcTotalVol').textContent = totalVol.toFixed(1) + ' mL';
+        document.getElementById('calcSummaryLine').textContent = tubes.length
+          ? (tubes.length + ' container(s) in CLSI GP41 draw sequence for ' + state.calcSelectedCodes.length + ' assay(s)')
+          : 'Select one or more tests above.';
+
+        document.getElementById('calcTubeSequence').innerHTML = tubes.map(function (t, idx) {
+          var optimal = (t.minVolumeMl * 1.35).toFixed(1);
+          return '<div class="draw-tube-item">' +
+            '<span class="draw-step-num tabular">' + (idx + 1) + '</span>' +
+            '<span style="width:12px;height:34px;border-radius:4px;background:' + esc(t.tubeColorHex) + ';border:1px solid rgba(23,33,55,0.2);flex-shrink:0;"></span>' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:13px;font-weight:700;color:var(--ink);">' + esc(t.containerType) + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);">Tests: <span class="mono">' + esc(t.tests.join(', ')) + '</span>' +
+                (t.isPart2 ? ' · <strong>42 CFR Part 2 Custody Seal</strong>' : '') +
+                (t.isSendOut ? ' · <strong>Mayo Send-Out</strong>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<div class="tabular" style="font-size:13px;font-weight:700;color:var(--primary);">' + t.minVolumeMl.toFixed(1) + ' mL min</div>' +
+              '<div class="tabular" style="font-size:11px;color:var(--muted);">' + optimal + ' mL optimal</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // Drawer 5: Grounded AI Assistant
+      function runGroundedAiAnalysis(promptText) {
+        var area = document.getElementById('aiResponseArea');
+        var statPending = state.orders.filter(function (o) {
+          return o.isDeleted !== true && (o.priority === 'STAT' || inferKanbanStage(o) === 'ORDERED' || hasRejectedSpecimen(o));
+        });
+        var rejected = state.specimens.filter(function (s) { return s.isDeleted !== true && s.status === 'REJECTED'; });
+        var arthurOrder = state.orders.find(function (o) { return o.orderNumber === 'ORD-2026-1108'; });
+
+        var answerHtml =
+          '<div class="callout info">' +
+            '<div style="font-weight:700;margin-bottom:6px;">Grounded LIS Pre-Analytical Brief</div>' +
+            '<p style="margin:0 0 8px;"><strong>Prompt:</strong> ' + esc(promptText) + '</p>' +
+            '<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">' +
+              '<li><strong>STAT &amp; Rejected Specimen Triage (' + statPending.length + ' priority cases):</strong> ' +
+                (rejected.length
+                  ? ('<span class="mono">' + esc(rejected[0].accessionBarcode) + '</span> on <span class="mono">' + esc(rejected[0].orderNumber) + '</span> (Eleanor Vance-Kowalski) is <strong>REJECTED (' + esc(rejected[0].rejectionReason) + ')</strong>; CPT billing for PT/INR is suppressed and EHR nursing redraw is active.')
+                  : 'Zero tubes currently rejected.') +
+              '</li>' +
+              '<li><strong>STAT Cardiac In-Analysis:</strong> <span class="mono">ORD-2026-1102</span> (Arthur Pendelton) has primary <span class="mono">ACC-2026-8802</span> + plasma aliquot <span class="mono">ACC-2026-8802-A1</span> on bench (34m elapsed; K+ panic read-back active, TnT held on Westgard 1_3s).</li>' +
+              '<li><strong>Pending Draw Calculation (<span class="mono">' + esc(arthurOrder ? arthurOrder.orderNumber : 'ORD-2026-1108') + '</span> — Arthur Pendelton):</strong> Requires <strong>1× Gold SST (Serum Separator)</strong> tube, minimum <strong>3.0 mL</strong> (target 4.0 mL fill, barcode <span class="mono">ACC-2026-8809</span>) for repeat CMP (CPT <span class="mono">80053</span>).</li>' +
+              '<li><strong>42 CFR Part 2 &amp; Send-Out:</strong> <span class="mono">ORD-2026-1107</span> (signed ABN on file) is segmented under Part 2 ACL and staged on Mayo Clinic Labs manifest <span class="mono">SO-MAYO-2026-441</span>.</li>' +
+            '</ul>' +
+          '</div>';
+
+        area.innerHTML = answerHtml;
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'medical-laboratory-information-management',
+            route: 'orders-accessioning',
+            prompt: promptText,
+            summary: { ordersCount: state.orders.length, rejectedCount: rejected.length }
+          });
+        }
+      }
+
+      // Bind DOM Event Listeners
+      function bindEvents() {
+        // Mobile sidebar drawer
+        var sidebar = document.getElementById('suiteSidebar');
+        var backdrop = document.getElementById('mobileBackdrop');
+        document.getElementById('btnMobileMenu').addEventListener('click', function () {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Sidebar route links
+        document.querySelectorAll('.nav-link[data-route]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            var route = a.getAttribute('data-route');
+            if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              saveFilterState();
+              navigateRoute(route);
+            }
+          });
+        });
+
+        // Overlay closers
+        document.querySelectorAll('[data-close-overlay]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            closeOverlay(btn.getAttribute('data-close-overlay'));
+          });
+        });
+        document.querySelectorAll('.overlay-backdrop').forEach(function (ov) {
+          ov.addEventListener('click', function (e) {
+            if (e.target === ov) ov.classList.remove('open');
+          });
+        });
+
+        // Header Buttons
+        document.getElementById('btnNewOrder').addEventListener('click', function () { openOrderDrawer(null); });
+        document.getElementById('btnOpenDrawCalc').addEventListener('click', function () {
+          renderDrawCalculator();
+          openOverlay('drawCalcBackdrop');
+        });
+        document.getElementById('btnAskRapider').addEventListener('click', function () {
+          var defaultPrompt = "Which STAT requisitions have pending or rejected specimens right now, and what minimum collection tubes and volumes are required for Arthur Pendelton's pending order ORD-2026-1108?";
+          document.getElementById('aiPromptInput').value = defaultPrompt;
+          runGroundedAiAnalysis(defaultPrompt);
+          openOverlay('aiDrawerBackdrop');
+        });
+        document.getElementById('aiPromptForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var q = document.getElementById('aiPromptInput').value.trim();
+          if (q) runGroundedAiAnalysis(q);
+        });
+
+        // Scanner Bar
+        var scanInput = document.getElementById('barcodeScanInput');
+        scanInput.addEventListener('input', function () {
+          evaluateBarcodeScan(scanInput.value, false);
+        });
+        scanInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            evaluateBarcodeScan(scanInput.value, true);
+          }
+        });
+        document.getElementById('btnReceiveStamp').addEventListener('click', function () {
+          if (!scanInput.value.trim()) {
+            scanInput.value = 'ACC-2026-8809';
+          }
+          evaluateBarcodeScan(scanInput.value, true);
+        });
+        document.querySelectorAll('[data-quick-scan]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            scanInput.value = btn.getAttribute('data-quick-scan');
+            evaluateBarcodeScan(scanInput.value, false);
+            scanInput.focus();
+          });
+        });
+
+        // KPI Card Quick Filters
+        document.querySelectorAll('.kpi-card[data-kpi-filter]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var k = card.getAttribute('data-kpi-filter');
+            if (k === 'ALL') {
+              window.clearAllFilters();
+              return;
+            }
+            if (k === 'REJECTED') state.filters.governance = state.filters.governance === 'HAS_REJECTED_TUBE' ? 'ALL' : 'HAS_REJECTED_TUBE';
+            if (k === 'PENDING_PRE') state.filters.governance = state.filters.governance === 'PENDING_PRE' ? 'ALL' : 'PENDING_PRE';
+            if (k === 'IN_ANALYSIS') state.filters.governance = state.filters.governance === 'IN_ANALYSIS' ? 'ALL' : 'IN_ANALYSIS';
+            if (k === 'PART2_ABN') state.filters.governance = state.filters.governance === 'PART2_ABN' ? 'ALL' : 'PART2_ABN';
+            var govSel = document.getElementById('governanceFilter');
+            govSel.value = Array.prototype.some.call(govSel.options, function (o) { return o.value === state.filters.governance; }) ? state.filters.governance : 'ALL';
+            state.ledgerPage = 1;
+            saveFilterState();
+            renderAll();
+          });
+        });
+
+        // Filter Bar Inputs
+        document.getElementById('orderSearchInput').addEventListener('input', function (e) {
+          state.filters.search = e.target.value;
+          state.ledgerPage = 1;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('priorityFilter').addEventListener('change', function (e) {
+          state.filters.priority = e.target.value;
+          state.ledgerPage = 1;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('locationFilter').addEventListener('change', function (e) {
+          state.filters.locationId = e.target.value;
+          state.ledgerPage = 1;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('governanceFilter').addEventListener('change', function (e) {
+          state.filters.governance = e.target.value;
+          state.ledgerPage = 1;
+          saveFilterState();
+          renderAll();
+        });
+        document.getElementById('btnClearAllFilters').addEventListener('click', window.clearAllFilters);
+        document.getElementById('btnResetEmptyFilters').addEventListener('click', window.clearAllFilters);
+
+        // View Switcher
+        document.getElementById('btnViewKanban').addEventListener('click', function () { setViewMode('kanban'); });
+        document.getElementById('btnViewLedger').addEventListener('click', function () { setViewMode('ledger'); });
+
+        // Ledger Pagination
+        document.getElementById('ledgerPageSize').addEventListener('change', function (e) {
+          state.ledgerPageSize = parseInt(e.target.value, 10) || 10;
+          state.ledgerPage = 1;
+          renderAll();
+        });
+        document.getElementById('btnPrevPage').addEventListener('click', function () {
+          if (state.ledgerPage > 1) { state.ledgerPage--; renderAll(); }
+        });
+        document.getElementById('btnNextPage').addEventListener('click', function () {
+          state.ledgerPage++;
+          renderAll();
+        });
+
+        // Draw Calculator Presets
+        document.querySelectorAll('[data-calc-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var ordNum = btn.getAttribute('data-calc-preset');
+            var ord = state.orders.find(function (o) { return o.orderNumber === ordNum; });
+            if (ord && ord.orderedTestCodes) {
+              state.calcSelectedCodes = ord.orderedTestCodes.slice();
+              renderDrawCalculator();
+            }
+          });
+        });
+        document.getElementById('btnCreateFromCalc').addEventListener('click', function () {
+          closeOverlay('drawCalcBackdrop');
+          openOrderDrawer(null, state.calcSelectedCodes.slice());
+        });
+
+        // Aliquot Drawer Tabs & Selectors
+        document.querySelectorAll('[data-aliquot-tab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchAliquotTab(btn.getAttribute('data-aliquot-tab'));
+          });
+        });
+        document.getElementById('recvSpecimenSelect').addEventListener('change', updateBarcodePreview);
+        document.getElementById('splitParentSelect').addEventListener('change', updateSplitPreview);
+        document.getElementById('splitRoleSelect').addEventListener('change', updateSplitPreview);
+
+        // Form 1: Save Create / Edit Requisition
+        document.getElementById('orderForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('btnSaveOrder');
+          var origText = btn.textContent;
+          var selectedCodes = getSelectedOrderTestCodes();
+          if (!selectedCodes.length) {
+            toast('Please select at least one diagnostic test or panel.', 'warning');
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          try {
+            var editId = document.getElementById('ordEditId').value;
+            var patId = document.getElementById('ordPatientSelect').value;
+            var pat = getPatientById(patId);
+            var patientName = pat ? (pat.legalFirstName + ' ' + pat.legalLastName).trim() : 'Arthur Pendelton';
+            var patientMrn = pat ? pat.mrn : 'MRN-884120';
+            var stage = document.getElementById('ordStage').value;
+            var icd10 = document.getElementById('ordIcd10').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            var selectedTests = selectedCodes.map(getTestByCodeOrId).filter(Boolean);
+            var isPart2 = selectedTests.some(function (t) { return t.is42CfrPart2Sensitive; });
+            var cpts = selectedTests.map(function (t) { return t.cptCode; }).filter(Boolean);
+
+            var payload = {
+              priority: document.getElementById('ordPriority').value,
+              status: stageToOrderStatus(stage),
+              kanbanStage: stage,
+              patientId: patId,
+              patientName: patientName,
+              patientMrn: patientMrn,
+              orderingPractitionerName: document.getElementById('ordPractitioner').value.trim(),
+              orderedTestIds: selectedTests.map(function (t) { return t.id; }),
+              orderedTestCodes: selectedCodes,
+              drawLocationId: document.getElementById('ordLocationSelect').value,
+              icd10Codes: icd10,
+              fastingHours: parseInt(document.getElementById('ordFasting').value, 10) || 0,
+              abnStatus: document.getElementById('ordAbnStatus').value,
+              clinicalHistoryNote: document.getElementById('ordClinicalNote').value.trim(),
+              is42CfrPart2Segmented: isPart2,
+              sanitizedCptCodes: cpts
+            };
+
+            if (editId) {
+              var existing = state.orders.find(function (o) { return o.id === editId; });
+              if (existing) {
+                Object.assign(existing, payload);
+                existing.version = (existing.version || 1) + 1;
+                if (state.liveMode && window.rapiderApi && window.rapiderApi.updateById) {
+                  await window.rapiderApi.updateById('HltLabOrder', existing.id, payload);
+                  invalidateSwrCache();
+                }
+                toast('Updated requisition ' + existing.orderNumber + '.', 'success');
+              }
+            } else {
+              var nextNum = 1109 + state.orders.length;
+              var newOrderNum = 'ORD-2026-' + nextNum;
+              var newOrder = Object.assign({
+                id: 'ord-2026-' + nextNum + '-' + Date.now().toString(36),
+                orderNumber: newOrderNum,
+                orderedAt: new Date().toISOString(),
+                chargeHandedOffAt: null,
+                tatMinutesElapsed: 1,
+                version: 1,
+                isDeleted: false
+              }, payload);
+
+              if (state.liveMode && window.rapiderApi && window.rapiderApi.create) {
+                var created = await window.rapiderApi.create('HltLabOrder', newOrder);
+                if (created && created.id) newOrder.id = created.id;
+                invalidateSwrCache();
+              }
+              state.orders.unshift(newOrder);
+
+              // Auto-create consolidated primary tubes
+              var tubes = consolidateTubes(selectedCodes);
+              for (var i = 0; i < tubes.length; i++) {
+                var barcodeNum = 8810 + state.specimens.length + i;
+                var newSpec = {
+                  id: 'spec-' + barcodeNum + '-' + Date.now().toString(36),
+                  accessionBarcode: 'ACC-2026-' + barcodeNum,
+                  specimenRole: 'PRIMARY_TUBE',
+                  labOrderId: newOrder.id,
+                  orderNumber: newOrder.orderNumber,
+                  parentSpecimenId: null,
+                  patientName: newOrder.patientName,
+                  snomedSite: 'Venous blood — Pending Draw',
+                  containerType: tubes[i].containerType,
+                  tubeColorHex: tubes[i].tubeColorHex,
+                  volumeMl: tubes[i].minVolumeMl.toFixed(1),
+                  collectedAt: stage === 'ORDERED' ? null : new Date().toISOString(),
+                  receivedAt: (stage === 'ACCESSIONED' || stage === 'IN_ANALYSIS') ? new Date().toISOString() : null,
+                  collectedByEmployeeId: state.employees[0] ? state.employees[0].id : null,
+                  status: stage === 'ORDERED' ? 'PENDING_DRAW' : 'RECEIVED_ACCEPTED',
+                  rejectionReason: 'NONE',
+                  storageCoordinate: null,
+                  isDeleted: false
+                };
+                if (state.liveMode && window.rapiderApi && window.rapiderApi.create) {
+                  var createdSp = await window.rapiderApi.create('HltLabSpecimen', newSpec);
+                  if (createdSp && createdSp.id) newSpec.id = createdSp.id;
+                }
+                state.specimens.push(newSpec);
+              }
+              toast('Created ' + newOrder.orderNumber + ' with ' + tubes.length + ' barcoded container(s).', 'success');
+            }
+
+            closeOverlay('orderDrawerBackdrop');
+            renderAll();
+          } catch (err) {
+            toast('Failed to save requisition: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        // Form 2A: Receive & Stamp TAT
+        document.getElementById('receiveSpecimenForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!document.getElementById('chkPpidVerified').checked) {
+            toast('CLIA PPID Check Required: Confirm two patient identifiers before stamping receipt.', 'warning');
+            return;
+          }
+          var btn = document.getElementById('btnConfirmAccession');
+          var orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Stamping...';
+          try {
+            var spId = document.getElementById('recvSpecimenSelect').value;
+            var targetStage = document.getElementById('recvTargetStage').value;
+            var sp = state.specimens.find(function (s) { return s.id === spId; });
+            var ord = state.orders.find(function (o) { return o.id === state.activeAliquotOrderId; });
+            var nowIso = new Date().toISOString();
+
+            if (sp) {
+              sp.status = targetStage === 'COLLECTED' ? 'COLLECTED' : 'RECEIVED_ACCEPTED';
+              sp.rejectionReason = 'NONE';
+              sp.volumeMl = String(parseFloat(document.getElementById('recvVolumeMl').value || '4.0').toFixed(1));
+              sp.snomedSite = document.getElementById('recvSiteInput').value.trim() || sp.snomedSite;
+              sp.collectedByEmployeeId = document.getElementById('recvCollectorSelect').value;
+              if (!sp.collectedAt) sp.collectedAt = nowIso;
+              if (targetStage !== 'COLLECTED') sp.receivedAt = nowIso;
+              if (state.liveMode && window.rapiderApi && window.rapiderApi.updateById) {
+                await window.rapiderApi.updateById('HltLabSpecimen', sp.id, {
+                  status: sp.status,
+                  volumeMl: sp.volumeMl,
+                  snomedSite: sp.snomedSite,
+                  collectedAt: sp.collectedAt,
+                  receivedAt: sp.receivedAt
+                });
+              }
+            }
+            if (ord) {
+              ord.kanbanStage = targetStage;
+              ord.status = stageToOrderStatus(targetStage);
+              if (state.liveMode && window.rapiderApi && window.rapiderApi.updateById) {
+                await window.rapiderApi.updateById('HltLabOrder', ord.id, {
+                  kanbanStage: ord.kanbanStage,
+                  status: ord.status
+                });
+                invalidateSwrCache();
+              }
+            }
+            toast('2-ID verified & TAT clock stamped for ' + (sp ? sp.accessionBarcode : 'specimen') + '.', 'success');
+            closeOverlay('aliquotDrawerBackdrop');
+            renderAll();
+            evaluateBarcodeScan(document.getElementById('barcodeScanInput').value, false);
+          } catch (err) {
+            toast('Failed to accession specimen: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+
+        // Form 2B: Split Child Aliquot / Cassette / Slide
+        document.getElementById('splitAliquotForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!document.getElementById('chkPpidVerified').checked) {
+            toast('CLIA PPID Check Required: Confirm two patient identifiers before creating a child aliquot.', 'warning');
+            return;
+          }
+          var btn = document.getElementById('btnConfirmSplit');
+          var orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Creating...';
+          try {
+            var parentId = document.getElementById('splitParentSelect').value;
+            var parent = state.specimens.find(function (s) { return s.id === parentId; });
+            var ord = state.orders.find(function (o) { return o.id === state.activeAliquotOrderId; });
+            if (!parent || !ord) return;
+
+            var role = document.getElementById('splitRoleSelect').value;
+            var childBarcode = document.getElementById('splitChildBarcode').value.trim();
+            var nowIso = new Date().toISOString();
+            var containerMap = {
+              ALIQUOT: 'Secondary Transfer Microtube',
+              CASSETTE: 'FFPE Histology Cassette',
+              SLIDE: 'Barcoded Glass Slide'
+            };
+            var colorMap = {
+              ALIQUOT: '#14b8a6',
+              CASSETTE: '#db2777',
+              SLIDE: '#be185d'
+            };
+
+            var childSpec = {
+              id: 'spec-child-' + Date.now().toString(36),
+              accessionBarcode: childBarcode,
+              specimenRole: role,
+              labOrderId: ord.id,
+              orderNumber: ord.orderNumber,
+              parentSpecimenId: parent.id,
+              patientName: ord.patientName,
+              snomedSite: role + ' split from ' + parent.accessionBarcode,
+              containerType: containerMap[role] || 'Secondary Transfer Microtube',
+              tubeColorHex: colorMap[role] || '#14b8a6',
+              volumeMl: String(parseFloat(document.getElementById('splitVolumeMl').value || '1.5').toFixed(1)),
+              collectedAt: nowIso,
+              receivedAt: nowIso,
+              collectedByEmployeeId: state.employees[0] ? state.employees[0].id : null,
+              status: 'RECEIVED_ACCEPTED',
+              rejectionReason: 'NONE',
+              storageCoordinate: document.getElementById('splitCoordinate').value.trim(),
+              isDeleted: false
+            };
+
+            if (state.liveMode && window.rapiderApi && window.rapiderApi.create) {
+              var created = await window.rapiderApi.create('HltLabSpecimen', childSpec);
+              if (created && created.id) childSpec.id = created.id;
+              invalidateSwrCache();
+            }
+            state.specimens.push(childSpec);
+            toast('Created child ' + role + ' ' + childBarcode + ' linked to ' + parent.accessionBarcode + '.', 'success');
+            closeOverlay('aliquotDrawerBackdrop');
+            renderAll();
+          } catch (err) {
+            toast('Failed to split aliquot: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+
+        // Form 3: Reject Compromised Specimen
+        document.getElementById('rejectSpecimenForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var reason = document.getElementById('rejectReasonSelect').value;
+          if (!reason) {
+            toast('Please select a mandatory CLIA rejection reason.', 'warning');
+            return;
+          }
+          var btn = document.getElementById('btnConfirmReject');
+          var orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Rejecting...';
+          try {
+            var spId = document.getElementById('rejectSpecimenSelect').value;
+            var sp = state.specimens.find(function (s) { return s.id === spId; });
+            var ord = state.orders.find(function (o) { return o.id === state.activeRejectOrderId; });
+            var note = document.getElementById('rejectNote').value.trim();
+
+            if (sp) {
+              sp.status = 'REJECTED';
+              sp.rejectionReason = reason;
+              sp.storageCoordinate = 'REJECT-BIN-01';
+              if (state.liveMode && window.rapiderApi && window.rapiderApi.updateById) {
+                await window.rapiderApi.updateById('HltLabSpecimen', sp.id, {
+                  status: 'REJECTED',
+                  rejectionReason: reason,
+                  storageCoordinate: sp.storageCoordinate
+                });
+              }
+            }
+            if (ord) {
+              ord.kanbanStage = 'COLLECTED';
+              ord.status = 'PARTIALLY_COLLECTED';
+              if (note) {
+                ord.clinicalHistoryNote = (ord.clinicalHistoryNote ? (ord.clinicalHistoryNote + ' · ') : '') + 'REJECTED (' + reason + '): ' + note;
+              }
+              if (state.liveMode && window.rapiderApi && window.rapiderApi.updateById) {
+                await window.rapiderApi.updateById('HltLabOrder', ord.id, {
+                  kanbanStage: ord.kanbanStage,
+                  status: ord.status,
+                  clinicalHistoryNote: ord.clinicalHistoryNote
+                });
+                invalidateSwrCache();
+              }
+            }
+            if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+              window.rapiderApi.broadcast('hlt.lab.specimen_rejected', {
+                orderNumber: ord ? ord.orderNumber : null,
+                accessionBarcode: sp ? sp.accessionBarcode : null,
+                rejectionReason: reason,
+                suppressCptBilling: true
+              });
+            }
+            toast('Specimen ' + (sp ? sp.accessionBarcode : '') + ' REJECTED (' + reason + '). CPT billing suppressed & EHR redraw sent.', 'warning');
+            closeOverlay('rejectModalBackdrop');
+            renderAll();
+            evaluateBarcodeScan(document.getElementById('barcodeScanInput').value, false);
+          } catch (err) {
+            toast('Rejection failed: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+
+        // Custom Delete Confirm Handler
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', async function () {
+          var id = state.pendingDeleteOrderId;
+          if (!id) return;
+          var btn = document.getElementById('rapiderConfirmOkBtn');
+          var orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
+          try {
+            var ord = state.orders.find(function (o) { return o.id === id; });
+            if (state.liveMode && window.rapiderApi && window.rapiderApi.deleteById) {
+              await window.rapiderApi.deleteById('HltLabOrder', id);
+              invalidateSwrCache();
+            }
+            state.orders = state.orders.filter(function (o) { return o.id !== id; });
+            toast('Removed requisition ' + (ord ? ord.orderNumber : '') + '.', 'success');
+            closeOverlay('confirmDeleteBackdrop');
+            renderAll();
+          } catch (err) {
+            toast('Delete failed: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+            state.pendingDeleteOrderId = null;
+          }
+        });
+      }
+
+      // Initialize
+      restoreFilterState();
+      bindEvents();
+      setViewMode(state.viewMode);
+      loadData();
+    })();
+  </script>
+</body>
+</html>
