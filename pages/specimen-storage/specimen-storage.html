@@ -1,0 +1,3815 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Specimens &amp; Freezer Racks — Rapider Medical LIS/LIMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5642cf;
+      --primary-soft: #f2f0ff;
+      --primary-border: #d9d2fb;
+      --hero: #252840;
+      --hero-elevated: #2f3352;
+      --hero-border: rgba(255, 255, 255, 0.12);
+      --canvas: #f5f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafc;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d7dce8;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --crit: #dc2626;
+      --crit-hover: #b91c1c;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --abn: #7c3aed;
+      --abn-soft: #f5f3ff;
+      --abn-border: #ddd6fe;
+      --cryo: #0891b2;
+      --cryo-soft: #ecfeff;
+      --cryo-border: #a5f3fc;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-tag: 5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font-family: inherit; font-size: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Shell & Sidebar */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3f4b63;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-link.active svg { opacity: 1; }
+    .nav-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-tag);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .nav-badge.crit { background: var(--crit-soft); color: var(--crit); border: 1px solid var(--crit-border); }
+    .nav-badge.warn { background: var(--warn-soft); color: #b45309; border: 1px solid var(--warn-border); }
+    .nav-badge.primary { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+
+    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+    .clia-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .clia-chip-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clia-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .clia-chip-meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.42);
+      z-index: 25;
+    }
+
+    /* Main Workspace */
+    main { min-width: 0; width: 100%; box-sizing: border-box; }
+    .page {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 24px 28px 44px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .head-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #c5cde0; }
+    .btn:active:not(:disabled) { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn-danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--crit-hover);
+      border-color: var(--crit-hover);
+      color: #ffffff !important;
+    }
+    .btn-sm { height: 29px; padding: 0 10px; font-size: 12px; border-radius: 7px; gap: 5px; }
+    .btn-icon { width: 29px; height: 29px; padding: 0; border-radius: 7px; }
+    .btn-icon.danger-ghost { color: var(--muted); border-color: var(--border); background: var(--surface); }
+    .btn-icon.danger-ghost:hover:not(:disabled) { color: var(--crit); border-color: var(--crit-border); background: var(--crit-soft); }
+    .btn-part2 {
+      border-color: var(--abn-border);
+      background: var(--abn-soft);
+      color: var(--abn);
+    }
+    .btn-part2.unlocked {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-soft); color: #b45309; border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); font-weight: 700; }
+    .tag-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-abn { background: var(--abn-soft); color: var(--abn); border-color: var(--abn-border); }
+    .tag-cryo { background: var(--cryo-soft); color: var(--cryo); border-color: var(--cryo-border); }
+    .tag-neutral { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+    /* Top Biobank Hero + 4 KPI Cards */
+    .biobank-top {
+      display: grid;
+      grid-template-columns: 1.75fr repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .freezer-hero {
+      background: var(--hero);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      border: 1px solid #303556;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .freezer-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+      display: inline-block;
+    }
+    .hero-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 3px;
+      letter-spacing: -0.2px;
+    }
+    .hero-temp-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .hero-temp {
+      font-size: 26px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: -0.7px;
+      line-height: 1;
+    }
+    .hero-temp-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .hero-spark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--hero-elevated);
+      border: 1px solid var(--hero-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .hero-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 10.5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .hero-chip.ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .kpi-card:hover { border-color: var(--primary-border); background: #fcfcff; }
+    .kpi-card.active-kpi { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .kpi-value.accent { color: var(--primary); }
+    .kpi-value.cryo { color: var(--cryo); }
+    .kpi-value.info { color: var(--info); }
+    .kpi-value.crit { color: var(--crit); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    /* Filter & Quick-Locator Ribbon */
+    .filter-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .filter-tab:hover { border-color: var(--border-strong); color: var(--ink); background: var(--surface); }
+    .filter-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(23, 33, 55, 0.07);
+      color: inherit;
+    }
+    .filter-tab.active .tab-count { background: rgba(104, 84, 223, 0.16); }
+
+    .locator-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1 1 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.12); }
+    .search-box input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .search-box input::placeholder { color: #94a3b8; }
+
+    .select-compact {
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .select-compact:focus { outline: none; border-color: var(--primary); }
+
+    .active-filter-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .active-filter-bar.has-filters { display: flex; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: var(--radius-tag);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .btn-clear-all {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+      text-decoration: underline;
+    }
+    .btn-clear-all:hover { color: var(--ink); }
+
+    /* 3-Column Biobank Spatial Explorer */
+    .biobank-workspace {
+      display: grid;
+      grid-template-columns: minmax(250px, 24%) minmax(0, 44%) minmax(310px, 32%);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .panel-body { padding: 14px 16px; }
+
+    /* Left Column: Hierarchical Storage Tree */
+    .tree-asset-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .tree-asset-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tree-asset-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .tree-asset-meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .tree-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tree-shelf {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .tree-shelf-btn {
+      width: 100%;
+      border: 0;
+      background: var(--surface-subtle);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+    }
+    .tree-shelf-btn:hover { background: #f1f5f9; }
+    .tree-shelf-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .tree-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .tree-shelf.collapsed .tree-chevron { transform: rotate(-90deg); }
+    .tree-shelf.collapsed .tree-box-list { display: none; }
+    .tree-shelf-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .tree-shelf-policy { font-size: 10.5px; color: var(--muted); display: block; }
+
+    .tree-box-list {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .tree-box-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .tree-box-btn:hover { background: var(--surface-subtle); border-color: var(--border); }
+    .tree-box-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .tree-box-code { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .tree-box-btn.active .tree-box-code { color: var(--primary); }
+    .tree-box-sub { font-size: 11px; color: var(--muted); }
+    .tree-occ-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #475569;
+      flex-shrink: 0;
+    }
+    .tree-box-btn.active .tree-occ-pill { background: var(--primary); color: #ffffff; }
+
+    .staging-list { display: flex; flex-direction: column; gap: 6px; }
+    .staging-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .staging-btn:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .staging-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+    .staging-title { font-size: 12px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .staging-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Center Column: 9x9 Cryo-Box Matrix & Specimen Cards */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+
+    .box-breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .box-crumb-path {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .box-crumb-sep { color: #94a3b8; }
+
+    .cryo-plate-frame {
+      background: #1b2238;
+      border-radius: 12px;
+      padding: 12px 12px 14px;
+      border: 1px solid #2b3453;
+      color: #e2e8f0;
+    }
+    .cryo-col-headers {
+      display: grid;
+      grid-template-columns: 22px repeat(9, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .cryo-axis-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .cryo-row {
+      display: grid;
+      grid-template-columns: 22px repeat(9, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 5px;
+      align-items: center;
+    }
+    .cryo-row:last-child { margin-bottom: 0; }
+
+    .cryo-well {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.03);
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .cryo-well:hover {
+      border-color: #818cf8;
+      background: rgba(104, 84, 223, 0.18);
+      color: #e2e8f0;
+      transform: scale(1.04);
+      z-index: 2;
+    }
+    .cryo-well.occupied {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+    .cryo-well.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2.5px var(--primary), 0 0 12px rgba(104, 84, 223, 0.55);
+      transform: scale(1.06);
+      z-index: 3;
+    }
+    .well-cap-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+    .well-code-tiny {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.02em;
+    }
+    .well-empty-label {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0.65;
+    }
+
+    .well-hover-bar {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .legend-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .empty-box-cta {
+      margin-top: 10px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Specimen Cards Strip below Matrix */
+    .specimen-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 16px 0 10px;
+    }
+    .specimen-strip-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+    .specimen-card-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .spec-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 11px 12px;
+      border-left: 4px solid #94a3b8;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .spec-card:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .spec-card.selected {
+      background: #faf9ff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .spec-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .spec-barcode {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .spec-patient {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .spec-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .spec-coord-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .spec-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .order-link {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .order-link:hover { text-decoration: underline; }
+    .card-actions { display: flex; align-items: center; gap: 4px; }
+
+    /* Right Column: Chain-of-Custody Inspector + Send-Out Manifest */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .inspector-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tube-badge-lg {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .inspector-id-block { flex: 1; min-width: 0; }
+    .inspector-barcode { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .inspector-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* CAP Retention Ring Card */
+    .retention-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .retention-box.crit { background: var(--crit-soft); border-color: var(--crit-border); }
+    .retention-box.abn { background: var(--abn-soft); border-color: var(--abn-border); }
+    .retention-ring-wrap { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+    .retention-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .retention-days-num { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1; }
+    .retention-days-unit { font-size: 9px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .retention-info { min-width: 0; flex: 1; }
+    .retention-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .retention-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+    /* Lineage Mini-Tree */
+    .lineage-section {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .mini-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lineage-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lineage-node {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .lineage-node:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .lineage-node.current {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .lineage-indent-1 { margin-left: 16px; position: relative; }
+    .lineage-indent-2 { margin-left: 32px; position: relative; }
+    .lineage-branch-mark {
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Custody Key-Value Grid */
+    .kv-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kv-item { min-width: 0; }
+    .kv-item.full { grid-column: 1 / -1; }
+    .kv-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .kv-val { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-top: 2px; word-break: break-word; }
+
+    .part2-shield-banner {
+      margin-top: 10px;
+      background: var(--abn-soft);
+      border: 1px solid var(--abn-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #5b21b6;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+    .reject-alert-banner {
+      margin-top: 10px;
+      background: var(--crit-soft);
+      border: 1px solid var(--crit-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #991b1b;
+      line-height: 1.45;
+    }
+
+    .inspector-actions {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .inspector-actions .full-span { grid-column: 1 / -1; }
+
+    /* Send-Out Manifest Card */
+    .sendout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .sendout-head {
+      background: #1e243b;
+      color: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sendout-title { font-size: 13px; font-weight: 700; color: #ffffff; }
+    .sendout-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .sendout-body { padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+    .manifest-row {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.14s ease;
+    }
+    .manifest-row:hover { border-color: var(--primary-border); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+    .empty-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 8px 0 4px; }
+    .empty-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+
+    /* Drawers & Modals */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.46);
+      z-index: 60;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: 500px;
+      max-width: 100%;
+      background: var(--surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18);
+    }
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-title { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--ink); }
+    .drawer-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .drawer-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(104, 84, 223, 0.14);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 55, 0.5);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 480px;
+      max-width: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .modal-body { padding: 16px 20px; font-size: 13px; color: #334155; line-height: 1.5; max-height: 75vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 20px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Barcode Label Preview */
+    .coc-label-card {
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .coc-bars {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      height: 44px;
+      margin: 10px 0 6px;
+    }
+    .coc-bar { background: #0f172a; display: inline-block; }
+
+    /* AI Chat Bubbles */
+    .ai-msg-list { display: flex; flex-direction: column; gap: 10px; }
+    .ai-bubble {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ai-bubble.user {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      align-self: flex-end;
+      max-width: 92%;
+    }
+    .ai-bubble.assistant {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .ai-quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ai-prompt-chip {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ai-prompt-chip:hover { background: #e8e3ff; }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--hero);
+      color: #ffffff;
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 400px;
+      border-left: 4px solid var(--primary);
+    }
+    .toast-item.success { border-left-color: #10b981; }
+    .toast-item.warning { border-left-color: #f59e0b; }
+    .toast-item.error { border-left-color: #ef4444; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .biobank-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .freezer-hero { grid-column: 1 / -1; }
+      .biobank-workspace { grid-template-columns: 260px minmax(0, 1fr); }
+      .right-stack { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: minmax(0, 1fr) !important; }
+      .sidebar {
+        position: fixed;
+        left: -244px;
+        top: 0;
+        bottom: 0;
+        width: 236px;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-backdrop.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .biobank-workspace { grid-template-columns: minmax(0, 1fr); }
+      .right-stack { grid-template-columns: minmax(0, 1fr); }
+      .page { padding: 18px 16px 36px; }
+    }
+
+    @media (max-width: 640px) {
+      .biobank-top { grid-template-columns: minmax(0, 1fr); }
+      .specimen-card-list { grid-template-columns: minmax(0, 1fr); }
+      .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .inspector-actions { grid-template-columns: minmax(0, 1fr); }
+      .cryo-well { min-height: 28px; }
+      h1.page-title { font-size: 22px; }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Canonical Application Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Laboratory Navigation">
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.6 18.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.6L14 9.5V3"></path>
+            <path d="M8.5 14h7"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-title">Beacon Health LIS</div>
+          <div class="brand-sub">CLIA #22D0894122</div>
+        </div>
+      </div>
+
+      <nav class="nav-group" aria-label="Overview">
+        <div class="nav-group-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/dashboard" data-route="dashboard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span class="nav-label">Lab Command &amp; TAT</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/orders-accessioning" data-route="orders-accessioning" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span class="nav-label">Orders &amp; Accessioning</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/critical-readbacks" data-route="critical-readbacks" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span class="nav-label">Critical Read-Backs</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Bench Operations">
+        <div class="nav-group-label">Bench Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/bench-worklists" data-route="bench-worklists" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span class="nav-label">Core &amp; Micro Worklists</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/analyzer-runs" data-route="analyzer-runs" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="nav-label">Analyzer Runs &amp; Plates</span>
+              <span class="nav-badge crit">2</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/specimen-storage" data-route="specimen-storage" class="nav-link active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Specimens &amp; Freezers</span>
+              <span class="nav-badge primary" id="navSpecimenCountBadge">12</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Quality &amp; Compendium">
+        <div class="nav-group-label">Quality &amp; Compendium</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#/qc-westgard" data-route="qc-westgard" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              <span class="nav-label">Westgard QC &amp; Charts</span>
+              <span class="nav-badge warn">1</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/diagnostic-reports" data-route="diagnostic-reports" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span class="nav-label">Final &amp; Corrected Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/test-compendium" data-route="test-compendium" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span class="nav-label">Test &amp; Panel Directory</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="clia-chip">
+          <div class="clia-chip-title">
+            <span class="clia-dot" aria-hidden="true"></span>
+            <span>Biobank Telemetry</span>
+          </div>
+          <div class="clia-chip-meta">AST-FRZ-01: -80.2 °C<br>NIST Cal MWO-2026-404</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- Main Biobank Spatial Explorer Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Page Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Open navigation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div>
+              <div class="eyebrow">
+                <span>BENCH OPERATIONS · BIOBANK ARCHIVAL &amp; CHAIN-OF-CUSTODY</span>
+              </div>
+              <h1 class="page-title">Specimens &amp; Freezer Racks</h1>
+              <p class="page-subtitle">Spatial Freezer → Shelf → Rack → Box → Well coordinate locator, CAP 7-day to 10-year retention countdowns, AP block-to-slide lineage, Mayo Clinic send-out manifests, and audited biohazard disposal.</p>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-part2" id="btnPart2Toggle" title="Toggle 42 CFR Part 2 substance-use toxicology visibility">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span id="part2ToggleLabel">42 CFR Part 2: Masked</span>
+            </button>
+            <button type="button" class="btn" id="btnAskRapider" data-action="ai">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6854df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              <span>Ask Rapider</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnArchiveSpecimen" style="color:#ffffff !important;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Assign / Archive Well</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. Cryogenic Freezer Telemetry Hero + 4 KPI Cards -->
+        <section class="biobank-top" id="biobankTopStrip" aria-label="Biobank Telemetry and Specimen Summary">
+          <!-- Dynamically hydrated by JS -->
+        </section>
+
+        <!-- 2. Retention & Custody Filter Ribbon + Barcode Quick-Locator + Active Filter Tags -->
+        <section class="filter-shell" aria-label="Specimen Filters and Barcode Locator">
+          <div class="tab-strip" id="custodyTabStrip" role="tablist" aria-label="Specimen custody categories">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+          <div class="locator-row">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="specimenSearchInput" placeholder="Scan or search barcode (ACC-2026-8805), coordinate (FRZ1-S2-R4-B1-A08), order #, or patient..." aria-label="Search specimens by barcode, coordinate, order, or patient">
+            </div>
+            <select id="roleFilterSelect" class="select-compact" aria-label="Filter by specimen role">
+              <option value="ALL">All Specimen Roles</option>
+              <option value="PRIMARY_TUBE">Primary Tube</option>
+              <option value="ALIQUOT">Aliquot</option>
+              <option value="TISSUE_PART">AP Tissue Part</option>
+              <option value="CASSETTE">FFPE Cassette</option>
+              <option value="SLIDE">Glass Slide</option>
+            </select>
+            <select id="policyFilterSelect" class="select-compact" aria-label="Filter by CAP retention policy">
+              <option value="ALL">All Retention Policies</option>
+              <option value="CAP_7_DAY_SERUM">CAP 7-Day Serum</option>
+              <option value="CAP_48H_WHOLE_BLOOD">CAP 48h Whole Blood</option>
+              <option value="CAP_14_DAY_MICRO_ISOLATE">CAP 14-Day Micro Isolate</option>
+              <option value="CAP_30_DAY_WET_TISSUE">CAP 30-Day Wet Tissue</option>
+              <option value="CAP_10_YEAR_AP">CAP 10-Yr AP Block/Slide</option>
+              <option value="SAMHSA_6_MONTH_TOX">SAMHSA 6-Mo Tox</option>
+              <option value="BIOHAZARD_IMMEDIATE_DISPOSAL">Biohazard Immediate</option>
+            </select>
+          </div>
+          <div class="active-filter-bar" id="activeFilterTagsBar" aria-label="Active filters">
+            <!-- Dynamically hydrated by JS -->
+          </div>
+        </section>
+
+        <!-- 3. 3-Column Biobank Spatial Explorer (Tree | 9x9 Cryo-Box Matrix | Custody & Send-Out Rail) -->
+        <section class="biobank-workspace" aria-label="Biobank Tree, 9x9 Cryo-Box Matrix and Custody Inspector">
+          <!-- Left Column (24%): Cryogenic Storage Tree -->
+          <div class="panel" id="storageTreePanel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Cryogenic Storage Tree</h2>
+                <div class="panel-sub">Freezer → Shelf → Rack → Box</div>
+              </div>
+              <span class="tag tag-cryo tabular" id="treeOccupiedTag">4 Archived</span>
+            </div>
+            <div class="panel-body" id="storageTreeBody">
+              <!-- Dynamically hydrated by JS -->
+            </div>
+          </div>
+
+          <!-- Center Column (44%): Visual 9x9 Cryo-Box Matrix + Matching Specimens -->
+          <div class="panel" id="cryoMatrixPanel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="centerPanelTitle">9×9 Cryo-Box Well Grid Map</h2>
+                <div class="panel-sub" id="centerPanelSub">Click an occupied well to inspect chain-of-custody or any empty well to archive a tube</div>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Center workspace view mode">
+                <button type="button" class="mode-btn active" id="btnModeGrid" data-view-mode="grid">9×9 Box Map</button>
+                <button type="button" class="mode-btn" id="btnModeCards" data-view-mode="cards">Filtered Roster</button>
+              </div>
+            </div>
+            <div class="panel-body" id="centerWorkspaceBody">
+              <!-- Dynamically hydrated by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column (32%): Chain-of-Custody Inspector + Reference Lab Send-Out Manifest -->
+          <div class="right-stack">
+            <div class="panel" id="custodyInspectorPanel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Chain-of-Custody Inspector</h2>
+                  <div class="panel-sub">CAP retention ring, parent-child lineage &amp; audit actions</div>
+                </div>
+                <span class="tag tag-primary mono" id="inspectorBarcodePill">—</span>
+              </div>
+              <div class="panel-body" id="custodyInspectorBody">
+                <!-- Dynamically hydrated by JS -->
+              </div>
+            </div>
+
+            <!-- Reference Lab Send-Out Manifest Rail (LIM-004) -->
+            <div class="sendout-card" id="sendoutManifestCard">
+              <!-- Dynamically hydrated by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Drawer: Assign / Relocate / Edit Specimen Storage -->
+  <div class="drawer-backdrop" id="relocateDrawer" role="dialog" aria-modal="true" aria-labelledby="relocateDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="relocateDrawerTitle">Assign or Relocate Specimen Coordinate</h2>
+          <div class="drawer-sub" id="relocateDrawerSub">Update physical rack or -80°C cryogenic well coordinates with full CLIA/CAP custody audit trail</div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnCloseRelocateDrawer" aria-label="Close drawer">✕</button>
+      </div>
+      <form id="relocateForm" class="drawer-body">
+        <div class="field">
+          <label for="relSpecimenSelect">Target Specimen</label>
+          <select id="relSpecimenSelect" required></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="relStatusSelect">Custody Status</label>
+            <select id="relStatusSelect" required>
+              <option value="ARCHIVED_STORAGE">ARCHIVED_STORAGE (-80°C Biobank)</option>
+              <option value="RECEIVED_ACCEPTED">RECEIVED_ACCEPTED (Active Bench)</option>
+              <option value="IN_TRANSIT">IN_TRANSIT (Send-Out Courier)</option>
+              <option value="COLLECTED">COLLECTED</option>
+              <option value="PENDING_DRAW">PENDING_DRAW</option>
+              <option value="REJECTED">REJECTED (Biohazard Bin)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="relBoxSelect">Target Cryo-Box / Zone</label>
+            <select id="relBoxSelect">
+              <option value="FRZ1-S1-R2-B1">FRZ1 · Shelf S1 · Rack R2 · Box B1 (7-Day Serum)</option>
+              <option value="FRZ1-S2-R4-B1">FRZ1 · Shelf S2 · Rack R4 · Box B1 (14-Day Micro)</option>
+              <option value="FRZ1-S4-R1-B3">FRZ1 · Shelf S4 · Rack R1 · Box B3 (10-Yr AP Blocks)</option>
+              <option value="FRZ1-S4-R1-B4">FRZ1 · Shelf S4 · Rack R1 · Box B4 (Reserve Empty)</option>
+              <option value="CUSTOM">Custom Bench / Send-Out Coordinate</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="relWellInput">Well Slot (A01–I09)</label>
+            <input type="text" id="relWellInput" class="mono" placeholder="e.g. B02" maxlength="6">
+          </div>
+          <div class="field">
+            <label for="relCoordinateInput">Full Storage Coordinate</label>
+            <input type="text" id="relCoordinateInput" class="mono" required placeholder="FRZ1-S1-R2-B1-B02">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="relPolicySelect">CAP Retention Policy</label>
+            <select id="relPolicySelect">
+              <option value="CAP_7_DAY_SERUM">CAP 7-Day Serum / Plasma</option>
+              <option value="CAP_48H_WHOLE_BLOOD">CAP 48-Hour Whole Blood</option>
+              <option value="CAP_14_DAY_MICRO_ISOLATE">CAP 14-Day Micro Isolate</option>
+              <option value="CAP_30_DAY_WET_TISSUE">CAP 30-Day AP Wet Tissue</option>
+              <option value="CAP_10_YEAR_AP_BLOCK">CAP 10-Year AP FFPE Block</option>
+              <option value="CAP_10_YEAR_AP_SLIDE">CAP 10-Year AP Glass Slide</option>
+              <option value="SAMHSA_6_MONTH_TOX">SAMHSA 6-Month Toxicology</option>
+              <option value="BIOHAZARD_IMMEDIATE_DISPOSAL">Biohazard Immediate Disposal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="relRetentionDate">Retention Expiration Date</label>
+            <input type="date" id="relRetentionDate">
+          </div>
+        </div>
+        <div class="field">
+          <label for="relVolumeInput">Remaining Volume (mL) &amp; Container</label>
+          <div class="form-grid-2">
+            <input type="text" id="relVolumeInput" class="tabular" placeholder="e.g. 4.5">
+            <input type="text" id="relContainerInput" placeholder="e.g. Gold SST (Serum Separator)">
+          </div>
+        </div>
+        <div class="field">
+          <label for="relAuditNote">Chain-of-Custody Transfer Note</label>
+          <textarea id="relAuditNote" rows="2" placeholder="Document physical verification, barcode scan, or temperature check..."></textarea>
+        </div>
+      </form>
+      <div class="drawer-foot">
+        <button type="button" class="btn" id="btnCancelRelocate">Cancel</button>
+        <button type="submit" form="relocateForm" class="btn btn-primary" id="btnSaveRelocate" style="color:#ffffff !important;">Save Custody Coordinate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Mayo Clinic Send-Out Manifest & HL7 ORM (LIM-004) -->
+  <div class="drawer-backdrop" id="sendoutDrawer" role="dialog" aria-modal="true" aria-labelledby="sendoutDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="sendoutDrawerTitle">Reference Lab Send-Out Manifest (LIM-004)</h2>
+          <div class="drawer-sub">Mayo Clinic Laboratories (SUP-MAYO) · Electronic HL7 ORM^O01 Packing List</div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnCloseSendoutDrawer" aria-label="Close send-out drawer">✕</button>
+      </div>
+      <div class="drawer-body" id="sendoutDrawerBody">
+        <!-- Dynamically hydrated by JS -->
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" id="btnCancelSendout">Close</button>
+        <button type="button" class="btn btn-primary" id="btnTransmitHl7Orm" style="color:#ffffff !important;">Re-Transmit HL7 ORM Manifest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Ask Rapider Grounded Biobank AI -->
+  <div class="drawer-backdrop" id="aiDrawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="aiDrawerTitle">Ask Rapider — Biobank &amp; Custody Assistant</h2>
+          <div class="drawer-sub">Grounded in live HltLabSpecimen, AST-FRZ-01 telemetry &amp; CAP retention policies</div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnCloseAiDrawer" aria-label="Close AI drawer">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="ai-quick-prompts" id="aiQuickPrompts">
+          <button type="button" class="ai-prompt-chip" data-prompt="Locate the exact freezer coordinates and CAP retention expiration dates for Margaret Holloway's breast biopsy cassette ACC-2026-8804-C1 and Darius Okafor's Salmonella isolate ACC-2026-8805.">Locate Holloway cassette &amp; Okafor isolate</button>
+          <button type="button" class="ai-prompt-chip" data-prompt="Which specimens are due for CAP retention expiration or biohazard disposal within the next 7 days?">Specimens expiring within 7 days</button>
+          <button type="button" class="ai-prompt-chip" data-prompt="Summarize active Mayo Clinic send-out manifest SO-MAYO-2026-441 and verify 42 CFR Part 2 compliance.">Audit Mayo send-out &amp; Part 2 compliance</button>
+        </div>
+        <div class="ai-msg-list" id="aiMessageList">
+          <!-- Dynamically hydrated -->
+        </div>
+      </div>
+      <form id="aiPromptForm" class="drawer-foot" style="justify-content:stretch;gap:8px;">
+        <input type="text" id="aiPromptInput" placeholder="Ask about coordinates, CAP holds, AP lineage, or send-outs..." style="flex:1;height:36px;border:1px solid var(--border-strong);border-radius:8px;padding:0 11px;font-size:13px;" required>
+        <button type="submit" class="btn btn-primary" id="btnSendAiPrompt" style="color:#ffffff !important;">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Audited CAP Biohazard Disposal -->
+  <div class="modal-backdrop" id="disposalModal" role="dialog" aria-modal="true" aria-labelledby="disposalModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="disposalModalTitle">Log Audited Biohazard Disposal</h3>
+        <button type="button" class="btn btn-icon" id="btnCloseDisposalModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="disposalForm">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="disposalSpecimenSummary"></div>
+          <div id="disposalCapGuardBanner" style="display:none;"></div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="disposalMethodSelect">Regulated Disposal Method</label>
+              <select id="disposalMethodSelect" required>
+                <option value="AUTOCLAVE_BIOHAZARD">Autoclave &amp; Regulated Biohazard Waste</option>
+                <option value="PATHOLOGY_INCINERATION">Pathology Regulated Incineration</option>
+                <option value="SHARPS_CONTAMINATED">Sharps / Clotted Tube Biohazard Bin</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="disposalOperatorSelect">Executing Operator (CLIA Audit)</label>
+              <select id="disposalOperatorSelect" required></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="disposalReasonInput">Disposal Justification / Manifest Batch #</label>
+            <textarea id="disposalReasonInput" rows="2" required placeholder="e.g. Rejected clotted tube (ACC-2026-8806) cleared for regulated biohazard autoclave batch BIO-2026-1214."></textarea>
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;cursor:pointer;">
+            <input type="checkbox" id="disposalAttestCheckbox" required style="margin-top:3px;">
+            <span>I attest under 21 CFR Part 11 / CAP accreditation standards that this specimen barcode was physically scanned prior to regulated biohazard disposal and any occupied cryo-well is now vacated.</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelDisposal">Cancel</button>
+          <button type="submit" class="btn btn-danger" id="btnConfirmDisposal" style="color:#ffffff !important;">Sign &amp; Log Biohazard Disposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Chain-of-Custody Barcode Label Preview -->
+  <div class="modal-backdrop" id="labelModal" role="dialog" aria-modal="true" aria-labelledby="labelModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="labelModalTitle">Chain-of-Custody Specimen Label (Code-128)</h3>
+        <button type="button" class="btn btn-icon" id="btnCloseLabelModal" aria-label="Close label modal">✕</button>
+      </div>
+      <div class="modal-body" id="labelModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelLabelModal">Close</button>
+        <button type="button" class="btn btn-primary" id="btnSendToZebraPrinter" style="color:#ffffff !important;">Dispatch to Cryo-Thermal Printer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete (Zero Native confirm()) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmModalTitle">Remove Specimen Custody Record</h3>
+        <button type="button" class="btn btn-icon" id="btnCloseConfirmModal" aria-label="Close confirmation">✕</button>
+      </div>
+      <div class="modal-body" id="confirmModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelConfirm">Cancel</button>
+        <button type="button" class="btn btn-danger" id="rapiderConfirmOkBtn" style="color:#ffffff !important;">Delete Specimen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TODAY_ISO = '2026-12-14T14:15:00Z';
+
+      const CRYO_BOXES = [
+        {
+          id: 'FRZ1-S1-R2-B1',
+          freezerTag: 'AST-FRZ-01',
+          shelf: 'Shelf S1',
+          shelfLabel: '7-Day Serum & Plasma',
+          rack: 'Rack R2',
+          box: 'Box B1',
+          temp: '-80.2 °C',
+          policy: 'CAP_7_DAY_SERUM',
+          description: 'Post-analytical core chemistry SST & heparin tubes'
+        },
+        {
+          id: 'FRZ1-S2-R4-B1',
+          freezerTag: 'AST-FRZ-01',
+          shelf: 'Shelf S2',
+          shelfLabel: '14-Day Micro & Molecular',
+          rack: 'Rack R4',
+          box: 'Box B1',
+          temp: '-80.3 °C',
+          policy: 'CAP_14_DAY_MICRO_ISOLATE',
+          description: 'Reportable pathogen isolates & molecular enteric extracts'
+        },
+        {
+          id: 'FRZ1-S4-R1-B3',
+          freezerTag: 'AST-FRZ-01',
+          shelf: 'Shelf S4',
+          shelfLabel: 'CAP 10-Yr AP FFPE Blocks',
+          rack: 'Rack R1',
+          box: 'Box B3',
+          temp: 'Ambient / Controlled Archive',
+          policy: 'CAP_10_YEAR_AP_BLOCK',
+          description: 'Paraffin-embedded surgical pathology cassettes (10-year statutory hold)'
+        },
+        {
+          id: 'FRZ1-S4-R1-B4',
+          freezerTag: 'AST-FRZ-01',
+          shelf: 'Shelf S4',
+          shelfLabel: 'CAP 10-Yr AP FFPE Blocks',
+          rack: 'Rack R1',
+          box: 'Box B4',
+          temp: '-80.2 °C',
+          policy: 'CAP_10_YEAR_AP_BLOCK',
+          description: 'Reserve empty 9×9 cryo-box ready for new specimen archival'
+        }
+      ];
+
+      const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+      const COLS = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+
+      const POLICY_META = {
+        CAP_7_DAY_SERUM: { label: 'CAP 7-Day Serum Hold', totalDays: 7, tone: 'ok' },
+        CAP_48H_WHOLE_BLOOD: { label: 'CAP 48-Hr Whole Blood', totalDays: 3, tone: 'warn' },
+        CAP_14_DAY_MICRO_ISOLATE: { label: 'CAP 14-Day Micro Isolate', totalDays: 14, tone: 'cryo' },
+        CAP_30_DAY_WET_TISSUE: { label: 'CAP 30-Day Wet Tissue', totalDays: 30, tone: 'info' },
+        CAP_10_YEAR_AP_BLOCK: { label: 'CAP 10-Yr AP FFPE Block', totalDays: 3652, tone: 'abn' },
+        CAP_10_YEAR_AP_SLIDE: { label: 'CAP 10-Yr AP Glass Slide', totalDays: 3652, tone: 'abn' },
+        SAMHSA_6_MONTH_TOX: { label: 'SAMHSA 6-Mo Toxicology', totalDays: 182, tone: 'abn' },
+        BIOHAZARD_IMMEDIATE_DISPOSAL: { label: 'Biohazard Immediate Disposal', totalDays: 1, tone: 'crit' }
+      };
+
+      const STATUS_META = {
+        ARCHIVED_STORAGE: { label: 'Archived (-80°C)', cls: 'tag-cryo' },
+        RECEIVED_ACCEPTED: { label: 'Active Bench', cls: 'tag-ok' },
+        IN_TRANSIT: { label: 'Send-Out Transit', cls: 'tag-info' },
+        REJECTED: { label: 'Rejected · Clotted', cls: 'tag-crit' },
+        PENDING_DRAW: { label: 'Pending Draw', cls: 'tag-warn' },
+        COLLECTED: { label: 'Collected', cls: 'tag-primary' },
+        DISPOSED: { label: 'Disposed (Audited)', cls: 'tag-neutral' }
+      };
+
+      const ROLE_META = {
+        PRIMARY_TUBE: { label: 'Primary Tube', short: 'Tube' },
+        ALIQUOT: { label: 'Aliquot', short: 'Aliq' },
+        TISSUE_PART: { label: 'Tissue Part', short: 'Part' },
+        CASSETTE: { label: 'FFPE Cassette', short: 'Cass' },
+        SLIDE: { label: 'Glass Slide', short: 'Slide' }
+      };
+
+      /* Preview hydration dataset aligned with sample-data.json (non-zero preview IDs) */
+      const PREVIEW_DATA = {
+        assets: [
+          {
+            id: 'asset-frz-01',
+            assetTag: 'AST-FRZ-01',
+            name: 'Thermo Scientific TSX60086A Ultra-Low -80°C Biobank Freezer #1',
+            serialNumber: 'SN-TSX80-2024-5088',
+            assetClass: 'CRYOGENIC_BIOBANK_FREEZER',
+            facilityId: 'loc-bio-01',
+            condition: 'EXCELLENT',
+            status: 'IN_SERVICE',
+            warrantyExpiry: '2030-05-31'
+          }
+        ],
+        workOrders: [
+          {
+            id: 'mwo-404',
+            workOrderNumber: 'MWO-2026-404',
+            assetId: 'asset-frz-01',
+            type: 'NIST_PROBE_CALIBRATION',
+            priority: 'ROUTINE',
+            status: 'COMPLETED',
+            assignedTechnicianId: 'emp-102',
+            completedAt: '2026-12-01',
+            maintenancePlanId: 'PLAN-CAP-FRZ-ANNUAL'
+          }
+        ],
+        suppliers: [
+          {
+            id: 'sup-mayo',
+            supplierCode: 'SUP-MAYO',
+            name: 'Mayo Clinic Laboratories',
+            legalName: 'Mayo Collaborative Services LLC',
+            phone: '+18005331710',
+            email: 'sendout.clientservices@mayolabs.example.com',
+            address: '3050 Superior Drive NW',
+            city: 'Rochester',
+            country: 'US',
+            paymentTerms: 'NET_45',
+            verificationState: 'VERIFIED',
+            categories: 'ESOTERIC_REFERENCE_LAB,TOXICOLOGY_LCMS'
+          }
+        ],
+        locations: [
+          { id: 'loc-core-01', code: 'LOC-CORE-01', name: 'Core Clinical Laboratory — Main Hospital Pavilion' },
+          { id: 'loc-ed-draw', code: 'LOC-ED-DRAW', name: 'Emergency Department STAT Phlebotomy Station' },
+          { id: 'loc-out-01', code: 'LOC-OUT-01', name: 'Beacon Hill Outpatient Clinic & POL Draw Center' },
+          { id: 'loc-bio-01', code: 'LOC-BIO-01', name: 'Molecular Diagnostics & Cryogenic Biobank Annex' }
+        ],
+        employees: [
+          { id: 'emp-101', employeeNumber: 'EMP-LAB-101', firstName: 'Evelyn', lastName: 'Vance', preferredName: 'Dr. Evelyn Vance, MD, FCAP', jobTitle: 'Chief Pathologist & CLIA Lab Director' },
+          { id: 'emp-102', employeeNumber: 'EMP-LAB-102', firstName: 'Marcus', lastName: 'Chen', preferredName: 'Marcus Chen, MLS(ASCP)', jobTitle: 'Technical Supervisor — Chemistry & QC' },
+          { id: 'emp-103', employeeNumber: 'EMP-LAB-103', firstName: 'Priya', lastName: 'Nair', preferredName: 'Priya Nair, MLS(ASCP)', jobTitle: 'Senior Medical Lab Technologist' },
+          { id: 'emp-104', employeeNumber: 'EMP-LAB-104', firstName: 'Hannah', lastName: 'Morales', preferredName: 'Hannah Morales, M(ASCP)', jobTitle: 'Lead Micro & Molecular Specialist' },
+          { id: 'emp-105', employeeNumber: 'EMP-LAB-105', firstName: 'Devon', lastName: 'Brooks', preferredName: 'Devon Brooks, PBT(ASCP)', jobTitle: 'Lead Phlebotomist & Accessioning' }
+        ],
+        orders: [
+          { id: 'ord-1101', orderNumber: 'ORD-2026-1101', priority: 'ROUTINE', patientName: 'Sofia Reyes', patientMrn: 'MRN-884295', orderedTestCodes: ['CMP', 'LIPID'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1102', orderNumber: 'ORD-2026-1102', priority: 'STAT', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderedTestCodes: ['K_SERUM', 'TROP_T_HS'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1103', orderNumber: 'ORD-2026-1103', priority: 'ASAP', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderedTestCodes: ['TSH_REFLEX', 'FT4'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1104', orderNumber: 'ORD-2026-1104', priority: 'ROUTINE', patientName: 'Margaret Holloway', patientMrn: 'MRN-884418', orderedTestCodes: ['SURG_BX_L4'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1105', orderNumber: 'ORD-2026-1105', priority: 'ASAP', patientName: 'Darius Okafor', patientMrn: 'MRN-884509', orderedTestCodes: ['URINE_CULT', 'ENTERIC_PCR'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1106', orderNumber: 'ORD-2026-1106', priority: 'STAT', patientName: 'Eleanor Vance-Kowalski', patientMrn: 'MRN-884633', orderedTestCodes: ['PT_INR', 'CBC_DIFF'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' },
+          { id: 'ord-1107', orderNumber: 'ORD-2026-1107', priority: 'ROUTINE', patientName: 'Jordan Ellis', patientMrn: 'MRN-884771', orderedTestCodes: ['UDOX_PART2'], is42CfrPart2Segmented: true, abnStatus: 'SIGNED_ON_FILE' },
+          { id: 'ord-1108', orderNumber: 'ORD-2026-1108', priority: 'ROUTINE', patientName: 'Arthur Pendelton', patientMrn: 'MRN-884120', orderedTestCodes: ['CMP'], is42CfrPart2Segmented: false, abnStatus: 'NOT_REQUIRED' }
+        ],
+        specimens: [
+          {
+            id: 'spec-8801', accessionBarcode: 'ACC-2026-8801', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1101', orderNumber: 'ORD-2026-1101', parentSpecimenId: null,
+            patientName: 'Sofia Reyes', snomedSite: 'Venous blood — Left antecubital fossa',
+            containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '5.0',
+            collectedAt: '2026-12-14T08:28:00Z', receivedAt: '2026-12-14T08:42:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE',
+            storageAssetId: 'asset-frz-01', storageCoordinate: 'FRZ1-S1-R2-B1-A01',
+            retentionUntil: '2026-12-21T23:59:59Z', retentionPolicy: 'CAP_7_DAY_SERUM', version: 3
+          },
+          {
+            id: 'spec-8802', accessionBarcode: 'ACC-2026-8802', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', parentSpecimenId: null,
+            patientName: 'Arthur Pendelton', snomedSite: 'Venous blood — Right radial venipuncture (non-IV arm)',
+            containerType: 'Mint Green Lithium Heparin', tubeColorHex: '#10b981', volumeMl: '4.5',
+            collectedAt: '2026-12-14T12:56:00Z', receivedAt: '2026-12-14T13:01:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: 'CORE-CHEM-RACK-A02',
+            retentionUntil: '2026-12-21T23:59:59Z', retentionPolicy: 'CAP_7_DAY_SERUM', version: 2
+          },
+          {
+            id: 'spec-8802-a1', accessionBarcode: 'ACC-2026-8802-A1', specimenRole: 'ALIQUOT',
+            labOrderId: 'ord-1102', orderNumber: 'ORD-2026-1102', parentSpecimenId: 'spec-8802',
+            patientName: 'Arthur Pendelton', snomedSite: 'Centrifuged Plasma Aliquot #1 (STAT Cardiac)',
+            containerType: 'Secondary Transfer Microtube', tubeColorHex: '#14b8a6', volumeMl: '1.5',
+            collectedAt: '2026-12-14T13:04:00Z', receivedAt: '2026-12-14T13:04:00Z',
+            collectedByEmployeeId: 'emp-103', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: 'CORE-IMMUNO-HOLD-B04',
+            retentionUntil: '2026-12-21T23:59:59Z', retentionPolicy: 'CAP_7_DAY_SERUM', version: 1
+          },
+          {
+            id: 'spec-8803', accessionBarcode: 'ACC-2026-8803', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1103', orderNumber: 'ORD-2026-1103', parentSpecimenId: null,
+            patientName: 'Margaret Holloway', snomedSite: 'Venous blood — Left antecubital vein',
+            containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '4.0',
+            collectedAt: '2026-12-14T10:25:00Z', receivedAt: '2026-12-14T10:48:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE',
+            storageAssetId: 'asset-frz-01', storageCoordinate: 'FRZ1-S1-R2-B1-A04',
+            retentionUntil: '2026-12-21T23:59:59Z', retentionPolicy: 'CAP_7_DAY_SERUM', version: 2
+          },
+          {
+            id: 'spec-8804', accessionBarcode: 'ACC-2026-8804', specimenRole: 'TISSUE_PART',
+            labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: null,
+            patientName: 'Margaret Holloway', snomedSite: "Part A: Right Breast, 2 o'clock Mass — Core Biopsy (4 Cores)",
+            containerType: '10% Neutral Buffered Formalin Jar', tubeColorHex: '#ec4899', volumeMl: '25.0',
+            collectedAt: '2026-12-12T13:45:00Z', receivedAt: '2026-12-12T14:20:00Z',
+            collectedByEmployeeId: 'emp-101', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE',
+            storageAssetId: 'asset-frz-01', storageCoordinate: 'AP-WET-CAB2-S1-P04',
+            retentionUntil: '2027-01-14T23:59:59Z', retentionPolicy: 'CAP_30_DAY_WET_TISSUE', version: 2
+          },
+          {
+            id: 'spec-8804-c1', accessionBarcode: 'ACC-2026-8804-C1', specimenRole: 'CASSETTE',
+            labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: 'spec-8804',
+            patientName: 'Margaret Holloway', snomedSite: 'Cassette A1 — Paraffin Embedded Tissue Block (4 Cores)',
+            containerType: 'FFPE Histology Cassette', tubeColorHex: '#db2777', volumeMl: '1.0',
+            collectedAt: '2026-12-12T18:00:00Z', receivedAt: '2026-12-12T18:00:00Z',
+            collectedByEmployeeId: 'emp-101', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE',
+            storageAssetId: 'asset-frz-01', storageCoordinate: 'FRZ1-S4-R1-B3-C01',
+            retentionUntil: '2036-12-14T23:59:59Z', retentionPolicy: 'CAP_10_YEAR_AP_BLOCK', version: 1
+          },
+          {
+            id: 'spec-8804-s1', accessionBarcode: 'ACC-2026-8804-S1', specimenRole: 'SLIDE',
+            labOrderId: 'ord-1104', orderNumber: 'ORD-2026-1104', parentSpecimenId: 'spec-8804-c1',
+            patientName: 'Margaret Holloway', snomedSite: 'Slide A1-1 — H&E + Reflex ER/PR/HER2 IHC Panel',
+            containerType: 'Barcoded Glass Microscope Slide', tubeColorHex: '#be185d', volumeMl: '0.1',
+            collectedAt: '2026-12-13T07:30:00Z', receivedAt: '2026-12-13T07:30:00Z',
+            collectedByEmployeeId: 'emp-101', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: 'AP-SIGNOUT-TRAY-01',
+            retentionUntil: '2036-12-14T23:59:59Z', retentionPolicy: 'CAP_10_YEAR_AP_SLIDE', version: 1
+          },
+          {
+            id: 'spec-8805', accessionBarcode: 'ACC-2026-8805', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1105', orderNumber: 'ORD-2026-1105', parentSpecimenId: null,
+            patientName: 'Darius Okafor', snomedSite: 'Clean-catch Midstream Urine + Cary-Blair Stool Pair',
+            containerType: 'Gray Boric Acid Tube / Cary-Blair', tubeColorHex: '#64748b', volumeMl: '6.0',
+            collectedAt: '2026-12-13T09:20:00Z', receivedAt: '2026-12-13T09:50:00Z',
+            collectedByEmployeeId: 'emp-104', status: 'ARCHIVED_STORAGE', rejectionReason: 'NONE',
+            storageAssetId: 'asset-frz-01', storageCoordinate: 'FRZ1-S2-R4-B1-A08',
+            retentionUntil: '2026-12-28T23:59:59Z', retentionPolicy: 'CAP_14_DAY_MICRO_ISOLATE', version: 2
+          },
+          {
+            id: 'spec-8806', accessionBarcode: 'ACC-2026-8806', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', parentSpecimenId: null,
+            patientName: 'Eleanor Vance-Kowalski', snomedSite: 'Venous blood — Right forearm',
+            containerType: 'Light Blue 3.2% Sodium Citrate', tubeColorHex: '#38bdf8', volumeMl: '2.7',
+            collectedAt: '2026-12-14T12:18:00Z', receivedAt: '2026-12-14T12:29:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'REJECTED', rejectionReason: 'CLOTTED',
+            storageAssetId: null, storageCoordinate: 'REJECT-BIN-ED-02',
+            retentionUntil: '2026-12-15T23:59:59Z', retentionPolicy: 'BIOHAZARD_IMMEDIATE_DISPOSAL', version: 2
+          },
+          {
+            id: 'spec-8807', accessionBarcode: 'ACC-2026-8807', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1106', orderNumber: 'ORD-2026-1106', parentSpecimenId: null,
+            patientName: 'Eleanor Vance-Kowalski', snomedSite: 'Venous blood — Left hand IV line (dilution suspect)',
+            containerType: 'Lavender K2-EDTA', tubeColorHex: '#8b5cf6', volumeMl: '3.0',
+            collectedAt: '2026-12-14T12:19:00Z', receivedAt: '2026-12-14T12:29:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'RECEIVED_ACCEPTED', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: 'CORE-HEME-RACK-C03',
+            retentionUntil: '2026-12-17T23:59:59Z', retentionPolicy: 'CAP_48H_WHOLE_BLOOD', version: 1
+          },
+          {
+            id: 'spec-8808', accessionBarcode: 'ACC-2026-8808', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1107', orderNumber: 'ORD-2026-1107', parentSpecimenId: null,
+            patientName: 'Jordan Ellis', snomedSite: 'Observed Random Urine — Chain-of-Custody Seal #90412',
+            containerType: 'Tamper-Evident Split Urine Cup', tubeColorHex: '#ef4444', volumeMl: '30.0',
+            collectedAt: '2026-12-14T10:50:00Z', receivedAt: '2026-12-14T11:10:00Z',
+            collectedByEmployeeId: 'emp-105', status: 'IN_TRANSIT', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: 'SENDOUT-MAYO-MANIFEST-441',
+            sendOutManifestRef: 'SO-MAYO-2026-441',
+            retentionUntil: '2027-06-14T23:59:59Z', retentionPolicy: 'SAMHSA_6_MONTH_TOX', version: 1
+          },
+          {
+            id: 'spec-8809', accessionBarcode: 'ACC-2026-8809', specimenRole: 'PRIMARY_TUBE',
+            labOrderId: 'ord-1108', orderNumber: 'ORD-2026-1108', parentSpecimenId: null,
+            patientName: 'Arthur Pendelton', snomedSite: 'Venous blood — Pending ED Draw',
+            containerType: 'Gold SST (Serum Separator)', tubeColorHex: '#eab308', volumeMl: '4.0',
+            collectedAt: null, receivedAt: null,
+            collectedByEmployeeId: null, status: 'PENDING_DRAW', rejectionReason: 'NONE',
+            storageAssetId: null, storageCoordinate: null,
+            retentionUntil: null, retentionPolicy: 'CAP_7_DAY_SERUM', version: 1
+          }
+        ]
+      };
+
+      const state = {
+        specimens: [],
+        orders: [],
+        employees: [],
+        assets: [],
+        workOrders: [],
+        suppliers: [],
+        locations: [],
+        usingLiveApi: false,
+        activeTab: 'ALL',
+        searchQuery: '',
+        roleFilter: 'ALL',
+        policyFilter: 'ALL',
+        selectedBoxId: 'FRZ1-S1-R2-B1',
+        selectedZone: 'BOX', // 'BOX' | 'BENCH' | 'SENDOUT' | 'REJECT' | 'PENDING'
+        centerViewMode: 'grid', // 'grid' | 'cards'
+        selectedSpecimenId: null,
+        part2Unlocked: false,
+        collapsedShelves: {},
+        pendingDeleteId: null,
+        disposalTargetId: null,
+        hl7OrmLastAck: 'HL7 ORM^O01 · ACK AA · 2026-12-14 11:14 EST',
+        aiMessages: []
+      };
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function toast(message, type) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: type || 'info', message });
+          return;
+        }
+        const host = document.getElementById('toastHost');
+        if (!host) return;
+        const item = document.createElement('div');
+        item.className = 'toast-item ' + (type || 'info');
+        item.textContent = message;
+        host.appendChild(item);
+        setTimeout(() => { item.remove(); }, 3600);
+      }
+      window.toast = toast;
+
+      function invalidateSwrCache() {
+        try {
+          Object.keys(sessionStorage).forEach((k) => {
+            if (k.startsWith('swr_find_') || k.startsWith('swr_count_')) {
+              sessionStorage.removeItem(k);
+            }
+          });
+        } catch (_) { /* ignore */ }
+      }
+
+      function getOrderForSpecimen(spec) {
+        if (!spec) return null;
+        return state.orders.find((o) => o.id === spec.labOrderId || o.orderNumber === spec.orderNumber) || null;
+      }
+
+      function isSpecimenPart2(spec) {
+        if (!spec) return false;
+        const ord = getOrderForSpecimen(spec);
+        return Boolean(
+          (ord && ord.is42CfrPart2Segmented) ||
+          spec.retentionPolicy === 'SAMHSA_6_MONTH_TOX' ||
+          spec.sendOutManifestRef === 'SO-MAYO-2026-441'
+        );
+      }
+
+      function displayPatientName(spec) {
+        if (!spec) return '—';
+        if (isSpecimenPart2(spec) && !state.part2Unlocked) {
+          return '42 CFR Part 2 Restricted Patient';
+        }
+        return spec.patientName || 'Unknown Patient';
+      }
+
+      function displayPatientMrn(spec) {
+        const ord = getOrderForSpecimen(spec);
+        const mrn = ord && ord.patientMrn ? ord.patientMrn : 'MRN-Unlinked';
+        if (isSpecimenPart2(spec) && !state.part2Unlocked) {
+          return 'MRN-••••' + mrn.slice(-2);
+        }
+        return mrn;
+      }
+
+      function resolveEmployeeName(empId) {
+        if (!empId) return 'Pending Assignment';
+        const emp = state.employees.find((e) => e.id === empId);
+        if (!emp) return 'Authorized Lab Staff';
+        return emp.preferredName || (emp.firstName + ' ' + emp.lastName);
+      }
+
+      function getFreezerAsset() {
+        return state.assets.find((a) => a.assetTag === 'AST-FRZ-01' || a.assetClass === 'CRYOGENIC_BIOBANK_FREEZER') || PREVIEW_DATA.assets[0];
+      }
+
+      function getFreezerWorkOrder() {
+        const frz = getFreezerAsset();
+        return state.workOrders.find((w) => w.workOrderNumber === 'MWO-2026-404' || (frz && w.assetId === frz.id)) || PREVIEW_DATA.workOrders[0];
+      }
+
+      function getMayoSupplier() {
+        return state.suppliers.find((s) => s.supplierCode === 'SUP-MAYO' || (s.name && s.name.includes('Mayo'))) || PREVIEW_DATA.suppliers[0];
+      }
+
+      function parseCryoCoord(coord) {
+        if (!coord) return null;
+        const m = String(coord).trim().toUpperCase().match(/^(FRZ\d+)-(S\d+)-(R\d+)-(B\d+)-([A-I]\d{2})$/);
+        if (!m) return null;
+        return {
+          freezer: m[1],
+          shelf: m[2],
+          rack: m[3],
+          box: m[4],
+          boxId: `${m[1]}-${m[2]}-${m[3]}-${m[4]}`,
+          well: m[5]
+        };
+      }
+
+      function computeDaysRemaining(isoDate) {
+        if (!isoDate) return null;
+        const nowMs = Date.parse(TODAY_ISO);
+        const targetMs = Date.parse(isoDate);
+        if (Number.isNaN(targetMs)) return null;
+        const diffDays = Math.ceil((targetMs - nowMs) / (1000 * 60 * 60 * 24));
+        return Math.max(0, diffDays);
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return 'Pending';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return 'Not set';
+        return String(iso).slice(0, 10);
+      }
+
+      function matchesTab(spec, tabKey) {
+        if (tabKey === 'ALL') return true;
+        if (tabKey === 'ARCHIVED') return spec.status === 'ARCHIVED_STORAGE';
+        if (tabKey === 'AP_10YR') return spec.retentionPolicy === 'CAP_10_YEAR_AP_BLOCK' || spec.retentionPolicy === 'CAP_10_YEAR_AP_SLIDE';
+        if (tabKey === 'SENDOUT') return spec.status === 'IN_TRANSIT' || Boolean(spec.sendOutManifestRef) || (spec.storageCoordinate || '').startsWith('SENDOUT-');
+        if (tabKey === 'REJECTED') return spec.status === 'REJECTED' || spec.status === 'DISPOSED';
+        if (tabKey === 'BENCH') return spec.status === 'RECEIVED_ACCEPTED' && !String(spec.storageCoordinate || '').startsWith('FRZ');
+        return true;
+      }
+
+      function getFilteredSpecimens() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.specimens.filter((spec) => {
+          if (!matchesTab(spec, state.activeTab)) return false;
+          if (state.roleFilter !== 'ALL' && spec.specimenRole !== state.roleFilter) return false;
+          if (state.policyFilter !== 'ALL') {
+            if (state.policyFilter === 'CAP_10_YEAR_AP') {
+              if (spec.retentionPolicy !== 'CAP_10_YEAR_AP_BLOCK' && spec.retentionPolicy !== 'CAP_10_YEAR_AP_SLIDE') return false;
+            } else if (spec.retentionPolicy !== state.policyFilter) {
+              return false;
+            }
+          }
+          if (q) {
+            const visibleName = displayPatientName(spec).toLowerCase();
+            const haystack = [
+              spec.accessionBarcode,
+              spec.orderNumber,
+              spec.storageCoordinate,
+              spec.containerType,
+              spec.snomedSite,
+              spec.sendOutManifestRef,
+              visibleName,
+              spec.status
+            ].filter(Boolean).join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          window.rapiderApi.navigate(entityId ? [route, entityId] : [route]);
+        } else {
+          window.location.hash = entityId ? `#/${route}/${encodeURIComponent(entityId)}` : `#/${route}`;
+        }
+      }
+
+      /* ---------------- Render 1: Hero & KPI Strip ---------------- */
+      function renderTopStrip() {
+        const host = document.getElementById('biobankTopStrip');
+        if (!host) return;
+        const frz = getFreezerAsset();
+        const mwo = getFreezerWorkOrder();
+        const total = state.specimens.length;
+        const archived = state.specimens.filter((s) => s.status === 'ARCHIVED_STORAGE').length;
+        const sendOut = state.specimens.filter((s) => s.status === 'IN_TRANSIT' || Boolean(s.sendOutManifestRef)).length;
+        const rejected = state.specimens.filter((s) => s.status === 'REJECTED').length;
+        const disposed = state.specimens.filter((s) => s.status === 'DISPOSED').length;
+        const roles = {
+          PRIMARY_TUBE: state.specimens.filter((s) => s.specimenRole === 'PRIMARY_TUBE').length,
+          ALIQUOT: state.specimens.filter((s) => s.specimenRole === 'ALIQUOT').length,
+          TISSUE_PART: state.specimens.filter((s) => s.specimenRole === 'TISSUE_PART').length,
+          CASSETTE: state.specimens.filter((s) => s.specimenRole === 'CASSETTE').length,
+          SLIDE: state.specimens.filter((s) => s.specimenRole === 'SLIDE').length
+        };
+
+        const navBadge = document.getElementById('navSpecimenCountBadge');
+        if (navBadge) navBadge.textContent = String(total);
+
+        const totalWells = CRYO_BOXES.length * 81;
+        const occupiedCryo = state.specimens.filter((s) => Boolean(parseCryoCoord(s.storageCoordinate))).length;
+
+        host.innerHTML = `
+          <div class="freezer-hero">
+            <div class="freezer-hero-top">
+              <div>
+                <div class="hero-eyebrow"><span class="live-pulse"></span><span>${esc(frz.assetTag || 'AST-FRZ-01')} · ULTRA-LOW BIOBANK TELEMETRY</span></div>
+                <div class="hero-title">${esc(frz.name || 'Thermo Scientific TSX60086A -80°C Freezer #1')}</div>
+              </div>
+              <div class="hero-temp-wrap">
+                <div class="hero-temp tabular">-80.2 °C</div>
+                <div class="hero-temp-sub">Alarm ceiling -75.0 °C</div>
+              </div>
+            </div>
+            <div class="hero-spark-row">
+              <div class="hero-meta-chips">
+                <span class="hero-chip ok">✓ NIST ${esc(mwo.workOrderNumber || 'MWO-2026-404')} (${esc(formatDateShort(mwo.completedAt || '2026-12-01'))})</span>
+                <span class="hero-chip tabular">${occupiedCryo} / ${totalWells} Wells Occupied</span>
+                <span class="hero-chip">LOC-BIO-01 · Cambridge</span>
+              </div>
+              <svg width="118" height="30" viewBox="0 0 118 30" aria-label="24-hour cryogenic stability trend">
+                <line x1="0" y1="6" x2="118" y2="6" stroke="rgba(248,113,113,0.45)" stroke-dasharray="3 2" stroke-width="1"></line>
+                <polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  points="2,19 16,18 30,20 44,17 58,18 72,19 86,17 100,18 116,18"></polyline>
+                <circle cx="116" cy="18" r="3" fill="#38bdf8"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <div class="kpi-card ${state.activeTab === 'ALL' ? 'active-kpi' : ''}" data-kpi-tab="ALL" role="button" tabindex="0">
+            <div class="kpi-label"><span>Tracked Specimens</span><span class="tag tag-primary">Active</span></div>
+            <div class="kpi-value accent tabular">${total}</div>
+            <div class="kpi-sub">${roles.PRIMARY_TUBE} Tubes · ${roles.ALIQUOT} Aliquot · ${roles.TISSUE_PART + roles.CASSETTE + roles.SLIDE} AP Chain</div>
+          </div>
+
+          <div class="kpi-card ${state.activeTab === 'ARCHIVED' ? 'active-kpi' : ''}" data-kpi-tab="ARCHIVED" role="button" tabindex="0">
+            <div class="kpi-label"><span>Biobank Archived</span><span class="tag tag-cryo">-80°C</span></div>
+            <div class="kpi-value cryo tabular">${archived}</div>
+            <div class="kpi-sub">Indexed across Shelves S1, S2 &amp; S4</div>
+          </div>
+
+          <div class="kpi-card ${state.activeTab === 'SENDOUT' ? 'active-kpi' : ''}" data-kpi-tab="SENDOUT" role="button" tabindex="0">
+            <div class="kpi-label"><span>Send-Out In Transit</span><span class="tag tag-info">HL7 ORM</span></div>
+            <div class="kpi-value info tabular">${sendOut}</div>
+            <div class="kpi-sub">Mayo Clinic Labs · SO-MAYO-2026-441</div>
+          </div>
+
+          <div class="kpi-card ${state.activeTab === 'REJECTED' ? 'active-kpi' : ''}" data-kpi-tab="REJECTED" role="button" tabindex="0">
+            <div class="kpi-label"><span>Rejected / Disposal</span><span class="tag tag-crit">Biohazard</span></div>
+            <div class="kpi-value crit tabular">${rejected}</div>
+            <div class="kpi-sub">${rejected > 0 ? 'CLOTTED · Pending autoclave' : disposed + ' audited disposed'}</div>
+          </div>
+        `;
+
+        host.querySelectorAll('[data-kpi-tab]').forEach((card) => {
+          const activate = () => {
+            state.activeTab = card.getAttribute('data-kpi-tab');
+            if (state.activeTab === 'SENDOUT') { state.selectedZone = 'SENDOUT'; state.centerViewMode = 'cards'; }
+            else if (state.activeTab === 'REJECTED') { state.selectedZone = 'REJECT'; state.centerViewMode = 'cards'; }
+            else if (state.activeTab === 'BENCH') { state.selectedZone = 'BENCH'; state.centerViewMode = 'cards'; }
+            else if (state.activeTab === 'ARCHIVED') { state.selectedZone = 'BOX'; state.centerViewMode = 'grid'; }
+            renderAll();
+          };
+          card.addEventListener('click', activate);
+          card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+        });
+      }
+
+      /* ---------------- Render 2: Filter Tabs & Active Filter Tags ---------------- */
+      function renderFilterBar() {
+        const strip = document.getElementById('custodyTabStrip');
+        const tagsBar = document.getElementById('activeFilterTagsBar');
+        if (!strip || !tagsBar) return;
+
+        const tabs = [
+          { key: 'ALL', label: 'All Specimens', count: state.specimens.length },
+          { key: 'ARCHIVED', label: 'Archived -80°C', count: state.specimens.filter((s) => matchesTab(s, 'ARCHIVED')).length },
+          { key: 'AP_10YR', label: 'CAP 10-Yr AP Blocks/Slides', count: state.specimens.filter((s) => matchesTab(s, 'AP_10YR')).length },
+          { key: 'SENDOUT', label: 'Send-Out Manifests', count: state.specimens.filter((s) => matchesTab(s, 'SENDOUT')).length },
+          { key: 'REJECTED', label: 'Rejected / Disposal', count: state.specimens.filter((s) => matchesTab(s, 'REJECTED')).length },
+          { key: 'BENCH', label: 'Active Bench Racks', count: state.specimens.filter((s) => matchesTab(s, 'BENCH')).length }
+        ];
+
+        strip.innerHTML = tabs.map((t) => `
+          <button type="button" role="tab" aria-selected="${state.activeTab === t.key ? 'true' : 'false'}"
+            class="filter-tab ${state.activeTab === t.key ? 'active' : ''}" data-tab-key="${t.key}">
+            <span>${esc(t.label)}</span>
+            <span class="tab-count tabular">${t.count}</span>
+          </button>
+        `).join('');
+
+        strip.querySelectorAll('[data-tab-key]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-tab-key');
+            state.activeTab = key;
+            if (key === 'ARCHIVED') { state.selectedZone = 'BOX'; state.centerViewMode = 'grid'; }
+            else if (key === 'AP_10YR') { state.selectedZone = 'BOX'; state.selectedBoxId = 'FRZ1-S4-R1-B3'; state.centerViewMode = 'grid'; }
+            else if (key === 'SENDOUT') { state.selectedZone = 'SENDOUT'; state.centerViewMode = 'cards'; }
+            else if (key === 'REJECTED') { state.selectedZone = 'REJECT'; state.centerViewMode = 'cards'; }
+            else if (key === 'BENCH') { state.selectedZone = 'BENCH'; state.centerViewMode = 'cards'; }
+            renderAll();
+          });
+        });
+
+        const chips = [];
+        if (state.activeTab !== 'ALL') {
+          const tabObj = tabs.find((t) => t.key === state.activeTab);
+          chips.push({ type: 'tab', label: `Custody: ${tabObj ? tabObj.label : state.activeTab}` });
+        }
+        if (state.searchQuery.trim()) {
+          chips.push({ type: 'search', label: `Search: "${state.searchQuery.trim()}"` });
+        }
+        if (state.roleFilter !== 'ALL') {
+          const rObj = ROLE_META[state.roleFilter];
+          chips.push({ type: 'role', label: `Role: ${rObj ? rObj.label : state.roleFilter}` });
+        }
+        if (state.policyFilter !== 'ALL') {
+          chips.push({ type: 'policy', label: `Policy: ${state.policyFilter.replace(/_/g, ' ')}` });
+        }
+
+        if (chips.length === 0) {
+          tagsBar.classList.remove('has-filters');
+          tagsBar.innerHTML = '';
+        } else {
+          tagsBar.classList.add('has-filters');
+          tagsBar.innerHTML = chips.map((c) => `
+            <span class="filter-chip">
+              <span>${esc(c.label)}</span>
+              <button type="button" data-remove-filter="${c.type}" aria-label="Remove ${esc(c.label)}">✕</button>
+            </span>
+          `).join('') + `<button type="button" id="btnClearAllFilters" class="btn-clear-all">Clear all</button>`;
+
+          tagsBar.querySelectorAll('[data-remove-filter]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const t = b.getAttribute('data-remove-filter');
+              if (t === 'tab') state.activeTab = 'ALL';
+              if (t === 'search') { state.searchQuery = ''; document.getElementById('specimenSearchInput').value = ''; }
+              if (t === 'role') { state.roleFilter = 'ALL'; document.getElementById('roleFilterSelect').value = 'ALL'; }
+              if (t === 'policy') { state.policyFilter = 'ALL'; document.getElementById('policyFilterSelect').value = 'ALL'; }
+              renderAll();
+            });
+          });
+          const clearBtn = document.getElementById('btnClearAllFilters');
+          if (clearBtn) clearBtn.addEventListener('click', window.clearAllFilters);
+        }
+      }
+
+      window.clearAllFilters = function () {
+        state.activeTab = 'ALL';
+        state.searchQuery = '';
+        state.roleFilter = 'ALL';
+        state.policyFilter = 'ALL';
+        document.getElementById('specimenSearchInput').value = '';
+        document.getElementById('roleFilterSelect').value = 'ALL';
+        document.getElementById('policyFilterSelect').value = 'ALL';
+        renderAll();
+      };
+
+      /* ---------------- Render 3: Left Column Cryogenic Storage Tree ---------------- */
+      function renderStorageTree() {
+        const body = document.getElementById('storageTreeBody');
+        const tag = document.getElementById('treeOccupiedTag');
+        if (!body) return;
+
+        const frz = getFreezerAsset();
+        const mwo = getFreezerWorkOrder();
+        const archivedCount = state.specimens.filter((s) => Boolean(parseCryoCoord(s.storageCoordinate))).length;
+        if (tag) tag.textContent = `${archivedCount} Archived`;
+
+        const shelves = [
+          { key: 'S1', name: 'Shelf S1', policy: '7-Day Serum & Plasma', boxes: CRYO_BOXES.filter((b) => b.shelf === 'Shelf S1') },
+          { key: 'S2', name: 'Shelf S2', policy: '14-Day Micro & Molecular', boxes: CRYO_BOXES.filter((b) => b.shelf === 'Shelf S2') },
+          { key: 'S4', name: 'Shelf S4', policy: 'CAP 10-Yr AP FFPE Blocks', boxes: CRYO_BOXES.filter((b) => b.shelf === 'Shelf S4') }
+        ];
+
+        const shelfHtml = shelves.map((sh) => {
+          const isCollapsed = Boolean(state.collapsedShelves[sh.key]);
+          const boxesHtml = sh.boxes.map((box) => {
+            const boxSpecs = state.specimens.filter((s) => {
+              const p = parseCryoCoord(s.storageCoordinate);
+              return p && p.boxId === box.id;
+            });
+            const isActive = state.selectedZone === 'BOX' && state.selectedBoxId === box.id;
+            return `
+              <button type="button" class="tree-box-btn ${isActive ? 'active' : ''}" data-select-box="${esc(box.id)}">
+                <div>
+                  <div class="tree-box-code mono">${esc(box.rack)} · ${esc(box.box)}</div>
+                  <div class="tree-box-sub">${boxSpecs.length > 0 ? boxSpecs.map((s) => s.accessionBarcode.replace('ACC-2026-', '#')).join(', ') : 'Empty (Click to assign)'}</div>
+                </div>
+                <span class="tree-occ-pill tabular">${boxSpecs.length}/81</span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="tree-shelf ${isCollapsed ? 'collapsed' : ''}" data-shelf-key="${sh.key}">
+              <button type="button" class="tree-shelf-btn" data-toggle-shelf="${sh.key}">
+                <div class="tree-shelf-left">
+                  <svg class="tree-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  <div>
+                    <span class="tree-shelf-name">${esc(sh.name)}</span>
+                    <span class="tree-shelf-policy">${esc(sh.policy)}</span>
+                  </div>
+                </div>
+                <span class="tag tag-neutral tabular">${sh.boxes.length} ${sh.boxes.length === 1 ? 'Box' : 'Boxes'}</span>
+              </button>
+              <div class="tree-box-list">${boxesHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        const benchCount = state.specimens.filter((s) => s.status === 'RECEIVED_ACCEPTED').length;
+        const sendoutCount = state.specimens.filter((s) => s.status === 'IN_TRANSIT' || Boolean(s.sendOutManifestRef)).length;
+        const rejectCount = state.specimens.filter((s) => s.status === 'REJECTED').length;
+        const pendingCount = state.specimens.filter((s) => s.status === 'PENDING_DRAW').length;
+
+        body.innerHTML = `
+          <div class="tree-asset-card">
+            <div class="tree-asset-head">
+              <span class="tree-asset-title mono">${esc(frz.assetTag || 'AST-FRZ-01')}</span>
+              <span class="tag tag-ok">-80.2 °C</span>
+            </div>
+            <div class="tree-asset-meta">
+              Thermo TSX60086A · NIST ${esc(mwo.workOrderNumber || 'MWO-2026-404')}<br>
+              SN: ${esc(frz.serialNumber || 'SN-TSX80-2024-5088')}
+            </div>
+          </div>
+
+          <div class="tree-section-label"><span>Freezer Racks &amp; Cryo-Boxes</span><span>81 wells/box</span></div>
+          ${shelfHtml}
+
+          <div class="tree-section-label"><span>Non-Cryo &amp; Staging Zones</span></div>
+          <div class="staging-list">
+            <button type="button" class="staging-btn ${state.selectedZone === 'BENCH' ? 'active' : ''}" data-select-zone="BENCH">
+              <div>
+                <div class="staging-title"><span>🧪</span><span>Active Bench &amp; AP Trays</span></div>
+                <div class="staging-sub">Core Chem, Heme, AP Wet &amp; Sign-Out</div>
+              </div>
+              <span class="tag tag-ok tabular">${benchCount}</span>
+            </button>
+            <button type="button" class="staging-btn ${state.selectedZone === 'SENDOUT' ? 'active' : ''}" data-select-zone="SENDOUT">
+              <div>
+                <div class="staging-title"><span>✈</span><span>Send-Out Courier Staging</span></div>
+                <div class="staging-sub">SO-MAYO-2026-441 · Mayo Clinic Labs</div>
+              </div>
+              <span class="tag tag-info tabular">${sendoutCount}</span>
+            </button>
+            <button type="button" class="staging-btn ${state.selectedZone === 'REJECT' ? 'active' : ''}" data-select-zone="REJECT">
+              <div>
+                <div class="staging-title"><span>☣</span><span>Biohazard Reject Bin</span></div>
+                <div class="staging-sub">REJECT-BIN-ED-02 · Clotted / Disposal</div>
+              </div>
+              <span class="tag tag-crit tabular">${rejectCount}</span>
+            </button>
+            <button type="button" class="staging-btn ${state.selectedZone === 'PENDING' ? 'active' : ''}" data-select-zone="PENDING">
+              <div>
+                <div class="staging-title"><span>⏱</span><span>Pending Phlebotomy Draw</span></div>
+                <div class="staging-sub">Awaiting ED draw &amp; barcode receipt</div>
+              </div>
+              <span class="tag tag-warn tabular">${pendingCount}</span>
+            </button>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-toggle-shelf]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-toggle-shelf');
+            state.collapsedShelves[key] = !state.collapsedShelves[key];
+            renderStorageTree();
+          });
+        });
+
+        body.querySelectorAll('[data-select-box]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const boxId = btn.getAttribute('data-select-box');
+            state.selectedZone = 'BOX';
+            state.selectedBoxId = boxId;
+            state.centerViewMode = 'grid';
+            const firstInBox = state.specimens.find((s) => {
+              const p = parseCryoCoord(s.storageCoordinate);
+              return p && p.boxId === boxId;
+            });
+            if (firstInBox) state.selectedSpecimenId = firstInBox.id;
+            renderAll();
+          });
+        });
+
+        body.querySelectorAll('[data-select-zone]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const zone = btn.getAttribute('data-select-zone');
+            state.selectedZone = zone;
+            state.centerViewMode = 'cards';
+            if (zone === 'BENCH') state.activeTab = 'BENCH';
+            else if (zone === 'SENDOUT') state.activeTab = 'SENDOUT';
+            else if (zone === 'REJECT') state.activeTab = 'REJECTED';
+            else state.activeTab = 'ALL';
+            renderAll();
+          });
+        });
+      }
+
+      /* ---------------- Render 4: Center Column 9x9 Cryo-Box Matrix & Roster ---------------- */
+      function renderCenterWorkspace() {
+        const body = document.getElementById('centerWorkspaceBody');
+        const titleEl = document.getElementById('centerPanelTitle');
+        const subEl = document.getElementById('centerPanelSub');
+        const btnGrid = document.getElementById('btnModeGrid');
+        const btnCards = document.getElementById('btnModeCards');
+        if (!body) return;
+
+        btnGrid.classList.toggle('active', state.centerViewMode === 'grid');
+        btnCards.classList.toggle('active', state.centerViewMode === 'cards');
+
+        const activeBox = CRYO_BOXES.find((b) => b.id === state.selectedBoxId) || CRYO_BOXES[0];
+        const filteredSpecs = getFilteredSpecimens();
+
+        const wellMap = {};
+        state.specimens.forEach((spec) => {
+          const parsed = parseCryoCoord(spec.storageCoordinate);
+          if (parsed && parsed.boxId === activeBox.id) {
+            wellMap[parsed.well] = spec;
+          }
+        });
+        const occupiedInBox = Object.keys(wellMap).length;
+
+        let matrixHtml = '';
+        if (state.centerViewMode === 'grid') {
+          titleEl.textContent = `9×9 Cryo-Box Matrix · ${activeBox.id}`;
+          subEl.textContent = activeBox.description;
+
+          const colHeaders = `<div></div>` + COLS.map((c) => `<div class="cryo-axis-label">${c}</div>`).join('');
+          const rowsHtml = ROWS.map((r) => {
+            const cells = COLS.map((c) => {
+              const wellId = `${r}${c}`;
+              const occ = wellMap[wellId];
+              if (occ) {
+                const isSelected = occ.id === state.selectedSpecimenId;
+                const shortCode = occ.accessionBarcode.replace('ACC-2026-', '');
+                const daysLeft = computeDaysRemaining(occ.retentionUntil);
+                const tip = `${occ.accessionBarcode} · ${displayPatientName(occ)} · ${occ.containerType} · ${daysLeft != null ? daysLeft + 'd left' : 'No expiry'}`;
+                return `
+                  <button type="button" class="cryo-well occupied ${isSelected ? 'selected' : ''}"
+                    data-well-id="${wellId}" data-spec-id="${esc(occ.id)}" data-hover-tip="${esc(tip)}"
+                    title="${esc(tip)}" aria-label="Well ${wellId} occupied by ${esc(occ.accessionBarcode)}">
+                    <span class="well-cap-dot" style="background:${esc(occ.tubeColorHex || '#6854df')}"></span>
+                    <span class="well-code-tiny">${esc(shortCode)}</span>
+                  </button>
+                `;
+              }
+              const fullCoord = `${activeBox.id}-${wellId}`;
+              return `
+                <button type="button" class="cryo-well" data-empty-well="${wellId}" data-empty-coord="${esc(fullCoord)}"
+                  data-hover-tip="Empty Well ${wellId} (${fullCoord}) — Click to assign or relocate a specimen"
+                  title="Empty well ${wellId} — Click to assign specimen" aria-label="Empty well ${wellId}">
+                  <span class="well-empty-label">${wellId}</span>
+                </button>
+              `;
+            }).join('');
+            return `<div class="cryo-row"><div class="cryo-axis-label">${r}</div>${cells}</div>`;
+          }).join('');
+
+          const emptyBoxBanner = occupiedInBox === 0 ? `
+            <div class="empty-box-cta">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">Cryo-Box ${esc(activeBox.id)} is Unoccupied (0 / 81 Wells)</div>
+                <div style="font-size:12px;color:var(--muted);">Click any empty coordinate slot above or assign an active bench tube / FFPE block now.</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAssignIntoEmptyBox" style="color:#ffffff !important;">+ Assign Specimen to Well</button>
+            </div>
+          ` : '';
+
+          matrixHtml = `
+            <div class="box-breadcrumb-bar">
+              <div class="box-crumb-path mono">
+                <span>AST-FRZ-01</span><span class="box-crumb-sep">›</span>
+                <span>${esc(activeBox.shelf)}</span><span class="box-crumb-sep">›</span>
+                <span>${esc(activeBox.rack)}</span><span class="box-crumb-sep">›</span>
+                <span style="color:var(--primary);">${esc(activeBox.box)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="tag tag-cryo">${esc(activeBox.temp)}</span>
+                <span class="tag tag-primary tabular">${occupiedInBox} / 81 Occupied</span>
+              </div>
+            </div>
+
+            <div class="cryo-plate-frame">
+              <div class="cryo-col-headers">${colHeaders}</div>
+              ${rowsHtml}
+              <div class="well-hover-bar" id="wellHoverBar">
+                <span>Hover or select any well (A01–I09) to inspect specimen custody or click an empty well to assign.</span>
+                <span class="mono" style="color:#94a3b8;">81-Slot Cryo Matrix</span>
+              </div>
+            </div>
+
+            <div class="legend-strip">
+              <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Gold SST Serum</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span>FFPE AP Cassette</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#64748b;"></span>Micro Isolate</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>Mint Heparin</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6;"></span>Lavender EDTA</span>
+            </div>
+            ${emptyBoxBanner}
+          `;
+        } else {
+          titleEl.textContent = 'Filtered Specimen Custody Roster';
+          subEl.textContent = `Showing ${filteredSpecs.length} specimen${filteredSpecs.length === 1 ? '' : 's'} across cryogenic racks, active benches, send-outs, and reject bins`;
+        }
+
+        const rosterCardsHtml = filteredSpecs.length === 0 ? `
+          <div class="empty-state">
+            <div style="font-size:24px;">🧊</div>
+            <div class="empty-title">No Specimens Match Current Filter</div>
+            <p class="empty-sub">Adjust your barcode search, role, or retention filter — or assign a new specimen coordinate.</p>
+            <button type="button" class="btn btn-sm" id="btnResetEmptyFilters">Clear All Filters</button>
+          </div>
+        ` : `
+          <div class="specimen-card-list">
+            ${filteredSpecs.map((spec) => {
+              const isSelected = spec.id === state.selectedSpecimenId;
+              const st = STATUS_META[spec.status] || { label: spec.status, cls: 'tag-neutral' };
+              const role = ROLE_META[spec.specimenRole] || { label: spec.specimenRole };
+              const daysLeft = computeDaysRemaining(spec.retentionUntil);
+              const part2 = isSpecimenPart2(spec);
+              const retentionBadge = spec.status === 'DISPOSED'
+                ? '<span class="tag tag-neutral">Disposed</span>'
+                : daysLeft === null
+                  ? '<span class="tag tag-warn">Pending Draw</span>'
+                  : daysLeft >= 3000
+                    ? `<span class="tag tag-abn tabular">${daysLeft.toLocaleString()}d · 10-Yr</span>`
+                    : daysLeft <= 2
+                      ? `<span class="tag tag-crit tabular">${daysLeft}d · Urgent</span>`
+                      : `<span class="tag tag-ok tabular">${daysLeft}d left</span>`;
+
+              return `
+                <article class="spec-card ${isSelected ? 'selected' : ''}" data-card-spec-id="${esc(spec.id)}"
+                  style="border-left-color:${esc(spec.tubeColorHex || '#6854df')}">
+                  <div class="spec-card-top">
+                    <span class="spec-barcode mono">${esc(spec.accessionBarcode)}</span>
+                    <span class="tag ${st.cls}">${esc(st.label)}</span>
+                  </div>
+                  <div class="spec-patient">
+                    ${part2 ? '<span title="42 CFR Part 2 Segmented">🔒 </span>' : ''}${esc(displayPatientName(spec))}
+                  </div>
+                  <div class="spec-meta">
+                    <span class="tag tag-neutral">${esc(role.label)}</span>
+                    ${retentionBadge}
+                  </div>
+                  <div class="spec-meta">
+                    <span class="spec-coord-chip mono">${esc(spec.storageCoordinate || 'UNASSIGNED')}</span>
+                  </div>
+                  <div class="spec-card-foot">
+                    <a href="#/lab-order-detail/${encodeURIComponent(spec.labOrderId || spec.id)}"
+                      class="order-link mono" data-nav-order-id="${esc(spec.labOrderId || spec.id)}">
+                      ${esc(spec.orderNumber || 'Order')} ↗
+                    </a>
+                    <div class="card-actions">
+                      <button type="button" class="btn btn-sm" data-edit-spec-id="${esc(spec.id)}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" class="btn btn-icon danger-ghost" data-delete-spec-id="${esc(spec.id)}"
+                        title="Delete specimen record" aria-label="Delete ${esc(spec.accessionBarcode)}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        body.innerHTML = `
+          ${matrixHtml}
+          <div class="specimen-strip-head">
+            <span class="specimen-strip-title">Matching Specimens (${filteredSpecs.length})</span>
+            <span style="font-size:11.5px;color:var(--muted);">Click any card to locate in freezer &amp; inspect custody</span>
+          </div>
+          ${rosterCardsHtml}
+        `;
+
+        const hoverBar = document.getElementById('wellHoverBar');
+        body.querySelectorAll('[data-hover-tip]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            if (hoverBar) hoverBar.innerHTML = `<span>${esc(el.getAttribute('data-hover-tip'))}</span><span class="mono" style="color:#a5b4fc;">${esc(el.getAttribute('data-well-id') || el.getAttribute('data-empty-well') || '')}</span>`;
+          });
+        });
+
+        body.querySelectorAll('[data-spec-id]').forEach((wellBtn) => {
+          wellBtn.addEventListener('click', () => {
+            state.selectedSpecimenId = wellBtn.getAttribute('data-spec-id');
+            renderAll();
+          });
+        });
+
+        body.querySelectorAll('[data-empty-coord]').forEach((wellBtn) => {
+          wellBtn.addEventListener('click', () => {
+            const coord = wellBtn.getAttribute('data-empty-coord');
+            const well = wellBtn.getAttribute('data-empty-well');
+            openRelocateDrawer(state.selectedSpecimenId, { boxId: activeBox.id, well, coord });
+          });
+        });
+
+        const btnAssignEmpty = document.getElementById('btnAssignIntoEmptyBox');
+        if (btnAssignEmpty) {
+          btnAssignEmpty.addEventListener('click', () => {
+            openRelocateDrawer(state.selectedSpecimenId, { boxId: activeBox.id, well: 'A01', coord: `${activeBox.id}-A01` });
+          });
+        }
+
+        const btnResetEmpty = document.getElementById('btnResetEmptyFilters');
+        if (btnResetEmpty) btnResetEmpty.addEventListener('click', window.clearAllFilters);
+
+        body.querySelectorAll('[data-card-spec-id]').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('button') || e.target.closest('a')) return;
+            const id = card.getAttribute('data-card-spec-id');
+            selectSpecimenAndSyncBox(id);
+          });
+        });
+
+        body.querySelectorAll('[data-nav-order-id]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToRoute('lab-order-detail', link.getAttribute('data-nav-order-id'));
+          });
+        });
+
+        body.querySelectorAll('[data-edit-spec-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openRelocateDrawer(btn.getAttribute('data-edit-spec-id'));
+          });
+        });
+
+        body.querySelectorAll('[data-delete-spec-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDeleteConfirmModal(btn.getAttribute('data-delete-spec-id'));
+          });
+        });
+      }
+
+      function selectSpecimenAndSyncBox(specId) {
+        state.selectedSpecimenId = specId;
+        const spec = state.specimens.find((s) => s.id === specId);
+        if (spec) {
+          const parsed = parseCryoCoord(spec.storageCoordinate);
+          if (parsed && CRYO_BOXES.some((b) => b.id === parsed.boxId)) {
+            state.selectedZone = 'BOX';
+            state.selectedBoxId = parsed.boxId;
+          }
+        }
+        renderAll();
+      }
+
+      /* ---------------- Render 5: Right Column Chain-of-Custody Inspector ---------------- */
+      function renderCustodyInspector() {
+        const body = document.getElementById('custodyInspectorBody');
+        const pill = document.getElementById('inspectorBarcodePill');
+        if (!body) return;
+
+        const spec = state.specimens.find((s) => s.id === state.selectedSpecimenId) || state.specimens[0];
+        if (!spec) {
+          if (pill) pill.textContent = 'None';
+          body.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">No Specimen Selected</div>
+              <p class="empty-sub">Select a cryo-well or specimen card to inspect its chain-of-custody and CAP retention timer.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (pill) pill.textContent = spec.accessionBarcode;
+        const st = STATUS_META[spec.status] || { label: spec.status, cls: 'tag-neutral' };
+        const role = ROLE_META[spec.specimenRole] || { label: spec.specimenRole };
+        const pol = POLICY_META[spec.retentionPolicy] || { label: spec.retentionPolicy || 'Standard CAP Hold', totalDays: 7, tone: 'ok' };
+        const daysLeft = computeDaysRemaining(spec.retentionUntil);
+        const pct = daysLeft == null ? 0 : Math.min(100, Math.max(6, Math.round((daysLeft / Math.max(1, pol.totalDays)) * 100)));
+        const radius = 25;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference * (1 - pct / 100);
+        const ringColor = spec.status === 'DISPOSED' ? '#94a3b8'
+          : pol.tone === 'crit' ? '#dc2626'
+            : pol.tone === 'abn' ? '#7c3aed'
+              : pol.tone === 'warn' ? '#d97706'
+                : pol.tone === 'cryo' ? '#0891b2'
+                  : '#059669';
+
+        const ringBoxCls = spec.status === 'REJECTED' ? 'crit' : (pol.tone === 'abn' ? 'abn' : '');
+        const daysLabel = spec.status === 'DISPOSED' ? 'DONE' : (daysLeft == null ? 'TBD' : (daysLeft >= 365 ? Math.round(daysLeft / 365) + 'y' : daysLeft));
+        const unitLabel = spec.status === 'DISPOSED' ? 'Audited' : (daysLeft == null ? 'Draw' : (daysLeft >= 365 ? 'CAP Hold' : 'Days'));
+
+        /* Build parent-child lineage tree for this specimen's labOrderId */
+        const orderSpecs = state.specimens.filter((s) => s.labOrderId === spec.labOrderId);
+        const roots = orderSpecs.filter((s) => !s.parentSpecimenId || !orderSpecs.some((p) => p.id === s.parentSpecimenId));
+        const orderedLineage = [];
+        function walkLineage(node, depth) {
+          orderedLineage.push({ node, depth });
+          orderSpecs.filter((c) => c.parentSpecimenId === node.id).forEach((child) => walkLineage(child, depth + 1));
+        }
+        roots.forEach((r) => walkLineage(r, 0));
+
+        const lineageHtml = orderedLineage.map(({ node, depth }) => {
+          const rMeta = ROLE_META[node.specimenRole] || { label: node.specimenRole };
+          const isCur = node.id === spec.id;
+          const indentCls = depth === 1 ? 'lineage-indent-1' : depth >= 2 ? 'lineage-indent-2' : '';
+          return `
+            <div class="lineage-node ${indentCls} ${isCur ? 'current' : ''}" data-lineage-spec-id="${esc(node.id)}" role="button" tabindex="0">
+              ${depth > 0 ? '<span class="lineage-branch-mark">└─</span>' : ''}
+              <span class="legend-dot" style="background:${esc(node.tubeColorHex || '#6854df')};flex-shrink:0;"></span>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);" class="mono">${esc(node.accessionBarcode)}</div>
+                <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(rMeta.label)} · ${esc(node.storageCoordinate || 'Pending Draw')}</div>
+              </div>
+              ${isCur ? '<span class="tag tag-primary">Selected</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        const part2 = isSpecimenPart2(spec);
+        const part2Banner = part2 ? `
+          <div class="part2-shield-banner">
+            <span style="font-size:14px;">🔒</span>
+            <div>
+              <strong>42 CFR Part 2 Substance-Use Segmentation:</strong>
+              ${state.part2Unlocked
+                ? 'Authorized consent view active. Re-disclosure prohibited without written patient consent.'
+                : 'Patient identity masked for non-authorized staff. Toggle "42 CFR Part 2" in header with authorized role to reveal.'}
+            </div>
+          </div>
+        ` : '';
+
+        const rejectBanner = spec.status === 'REJECTED' ? `
+          <div class="reject-alert-banner">
+            <strong>Specimen Rejected (${esc(spec.rejectionReason)}):</strong> Analytical verification hard-blocked, CPT billing suppressed, and EHR redraw dispatched. Ready for regulated biohazard disposal.
+          </div>
+        ` : '';
+
+        const disposedBanner = spec.status === 'DISPOSED' ? `
+          <div class="retention-box" style="margin-top:10px;">
+            <div class="retention-info">
+              <div class="retention-title">Biohazard Disposal Logged (21 CFR Part 11)</div>
+              <div class="retention-meta">${esc(spec.disposalNote || 'Autoclave biohazard disposal attested.')}</div>
+            </div>
+          </div>
+        ` : '';
+
+        body.innerHTML = `
+          <div class="inspector-hero">
+            <span class="tube-badge-lg" style="background:${esc(spec.tubeColorHex || '#6854df')}22;border-color:${esc(spec.tubeColorHex || '#6854df')}66;">
+              <span style="width:16px;height:16px;border-radius:50%;background:${esc(spec.tubeColorHex || '#6854df')};display:inline-block;"></span>
+            </span>
+            <div class="inspector-id-block">
+              <div class="inspector-barcode mono">${esc(spec.accessionBarcode)}</div>
+              <div class="inspector-sub">
+                ${esc(displayPatientName(spec))} · <span class="mono">${esc(displayPatientMrn(spec))}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <span class="tag ${st.cls}">${esc(st.label)}</span>
+                <span class="tag tag-neutral">${esc(role.label)}</span>
+                <a href="#/lab-order-detail/${encodeURIComponent(spec.labOrderId || spec.id)}"
+                  class="order-link mono" id="inspectorOrderLink" data-nav-order-id="${esc(spec.labOrderId || spec.id)}">
+                  ${esc(spec.orderNumber || 'Order')} ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAP Retention Countdown Ring -->
+          <div class="retention-box ${ringBoxCls}">
+            <div class="retention-ring-wrap">
+              <svg width="62" height="62" viewBox="0 0 62 62" aria-label="CAP retention countdown gauge">
+                <circle cx="31" cy="31" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="5"></circle>
+                <circle cx="31" cy="31" r="${radius}" fill="none" stroke="${ringColor}" stroke-width="5"
+                  stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"
+                  stroke-linecap="round" transform="rotate(-90 31 31)"></circle>
+              </svg>
+              <div class="retention-ring-center">
+                <span class="retention-days-num tabular">${esc(daysLabel)}</span>
+                <span class="retention-days-unit">${esc(unitLabel)}</span>
+              </div>
+            </div>
+            <div class="retention-info">
+              <div class="retention-title">${esc(pol.label)}</div>
+              <div class="retention-meta">
+                Retain Until: <strong class="mono">${esc(formatDateShort(spec.retentionUntil))}</strong><br>
+                ${daysLeft != null ? `${daysLeft.toLocaleString()} calendar day${daysLeft === 1 ? '' : 's'} remaining under CAP policy` : 'Clock starts upon central accessioning'}
+              </div>
+            </div>
+          </div>
+
+          ${part2Banner}
+          ${rejectBanner}
+          ${disposedBanner}
+
+          <!-- Parent-Child Lineage Mini-Tree -->
+          <div class="lineage-section">
+            <div class="mini-label">
+              <span>Parent / Child Specimen Lineage</span>
+              <span class="tabular">${orderedLineage.length} node${orderedLineage.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="lineage-tree">${lineageHtml}</div>
+          </div>
+
+          <!-- Custody Details -->
+          <div class="kv-grid">
+            <div class="kv-item full">
+              <div class="kv-label">Physical Storage Coordinate</div>
+              <div class="kv-val mono" style="color:var(--primary);">${esc(spec.storageCoordinate || 'UNASSIGNED (Pending Collection)')}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Container &amp; Volume</div>
+              <div class="kv-val">${esc(spec.containerType)} · <span class="tabular">${esc(spec.volumeMl || '0.0')} mL</span></div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Collected By</div>
+              <div class="kv-val">${esc(resolveEmployeeName(spec.collectedByEmployeeId))}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Collected At</div>
+              <div class="kv-val mono" style="font-size:11.5px;">${esc(formatDateTime(spec.collectedAt))}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">Received (TAT Start)</div>
+              <div class="kv-val mono" style="font-size:11.5px;">${esc(formatDateTime(spec.receivedAt))}</div>
+            </div>
+            <div class="kv-item full">
+              <div class="kv-label">SNOMED Anatomical / Collection Site</div>
+              <div class="kv-val">${esc(spec.snomedSite || '—')}</div>
+            </div>
+          </div>
+
+          <!-- Audited Custody Actions -->
+          <div class="inspector-actions">
+            <button type="button" class="btn btn-sm" id="btnInspectorRelocate">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"></polyline><polyline points="9 5 12 2 15 5"></polyline><polyline points="15 19 12 22 9 19"></polyline><polyline points="19 9 22 12 19 15"></polyline><line x1="2" y1="12" x2="22" y2="12"></line><line x1="12" y1="2" x2="12" y2="22"></line></svg>
+              <span>Relocate Coordinate</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btnInspectorLabel">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+              <span>Print CoC Label</span>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm full-span" id="btnInspectorDispose"
+              style="color:#ffffff !important;" ${spec.status === 'DISPOSED' ? 'disabled' : ''}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>${spec.status === 'DISPOSED' ? 'Already Disposed (Audited)' : 'Log Biohazard Disposal'}</span>
+            </button>
+          </div>
+        `;
+
+        const orderLink = document.getElementById('inspectorOrderLink');
+        if (orderLink) {
+          orderLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToRoute('lab-order-detail', orderLink.getAttribute('data-nav-order-id'));
+          });
+        }
+
+        body.querySelectorAll('[data-lineage-spec-id]').forEach((nodeEl) => {
+          nodeEl.addEventListener('click', () => {
+            selectSpecimenAndSyncBox(nodeEl.getAttribute('data-lineage-spec-id'));
+          });
+        });
+
+        document.getElementById('btnInspectorRelocate').addEventListener('click', () => openRelocateDrawer(spec.id));
+        document.getElementById('btnInspectorLabel').addEventListener('click', () => openLabelModal(spec));
+        document.getElementById('btnInspectorDispose').addEventListener('click', () => openDisposalModal(spec));
+      }
+
+      /* ---------------- Render 6: Reference Lab Send-Out Manifest Rail (LIM-004) ---------------- */
+      function renderSendoutManifest() {
+        const card = document.getElementById('sendoutManifestCard');
+        if (!card) return;
+        const mayo = getMayoSupplier();
+        const sendoutSpecs = state.specimens.filter((s) => s.status === 'IN_TRANSIT' || Boolean(s.sendOutManifestRef) || String(s.storageCoordinate || '').startsWith('SENDOUT-'));
+
+        const rowsHtml = sendoutSpecs.length === 0 ? `
+          <div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">No active send-out specimens staged.</div>
+        ` : sendoutSpecs.map((spec) => `
+          <div class="manifest-row" data-manifest-spec-id="${esc(spec.id)}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="mono" style="font-size:12px;font-weight:700;color:var(--ink);">${esc(spec.accessionBarcode)}</span>
+              <span class="tag tag-abn">🔒 42 CFR Part 2</span>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:#334155;margin-top:3px;">${esc(displayPatientName(spec))}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+              ${esc(spec.containerType)} (${esc(spec.volumeMl)} mL) · ${esc(spec.orderNumber)}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;">
+              <span class="tag tag-ok">HL7 ORM Sent</span>
+              <span class="mono" style="font-size:10.5px;color:var(--muted);">${esc(spec.sendOutManifestRef || 'SO-MAYO-2026-441')}</span>
+            </div>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="sendout-head">
+            <div>
+              <div class="sendout-title">Reference Lab Send-Out Manifest</div>
+              <div class="sendout-sub">${esc(mayo.name)} (${esc(mayo.supplierCode || 'SUP-MAYO')})</div>
+            </div>
+            <span class="tag tag-info">LIM-004</span>
+          </div>
+          <div class="sendout-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <span>Manifest <strong class="mono" style="color:var(--ink);">SO-MAYO-2026-441</strong></span>
+              <span class="tag tag-ok">Courier Dispatched</span>
+            </div>
+            ${rowsHtml}
+            <div style="font-size:11px;color:var(--muted);line-height:1.4;">
+              ${esc(state.hl7OrmLastAck)}<br>
+              ${esc(mayo.address || '3050 Superior Drive NW')}, ${esc(mayo.city || 'Rochester')} · ${esc(mayo.phone || '+18005331710')}
+            </div>
+            <button type="button" class="btn btn-sm" id="btnOpenSendoutDrawer" style="width:100%;">
+              Inspect Packing List &amp; HL7 ORM^O01
+            </button>
+          </div>
+        `;
+
+        card.querySelectorAll('[data-manifest-spec-id]').forEach((row) => {
+          row.addEventListener('click', () => {
+            selectSpecimenAndSyncBox(row.getAttribute('data-manifest-spec-id'));
+          });
+        });
+        const btnOpen = document.getElementById('btnOpenSendoutDrawer');
+        if (btnOpen) btnOpen.addEventListener('click', openSendoutDrawer);
+      }
+
+      /* ---------------- Drawers & Modals ---------------- */
+      function openRelocateDrawer(specimenId, presetWell) {
+        const drawer = document.getElementById('relocateDrawer');
+        const sel = document.getElementById('relSpecimenSelect');
+        const target = state.specimens.find((s) => s.id === specimenId) || state.specimens[0];
+        if (!target) {
+          toast('No specimens available to assign.', 'warning');
+          return;
+        }
+
+        sel.innerHTML = state.specimens.map((s) => `
+          <option value="${esc(s.id)}">${esc(s.accessionBarcode)} — ${esc(displayPatientName(s))} (${esc(s.storageCoordinate || 'Unassigned')})</option>
+        `).join('');
+        sel.value = target.id;
+
+        function populateForSpecimen(spec, wellOverride) {
+          document.getElementById('relStatusSelect').value = wellOverride ? 'ARCHIVED_STORAGE' : (spec.status === 'DISPOSED' ? 'ARCHIVED_STORAGE' : spec.status);
+          const parsed = wellOverride
+            ? { boxId: wellOverride.boxId, well: wellOverride.well }
+            : parseCryoCoord(spec.storageCoordinate);
+          if (parsed && CRYO_BOXES.some((b) => b.id === parsed.boxId)) {
+            document.getElementById('relBoxSelect').value = parsed.boxId;
+            document.getElementById('relWellInput').value = parsed.well;
+            document.getElementById('relCoordinateInput').value = `${parsed.boxId}-${parsed.well}`;
+          } else {
+            document.getElementById('relBoxSelect').value = 'CUSTOM';
+            document.getElementById('relWellInput').value = '';
+            document.getElementById('relCoordinateInput').value = spec.storageCoordinate || '';
+          }
+          document.getElementById('relPolicySelect').value = spec.retentionPolicy || 'CAP_7_DAY_SERUM';
+          document.getElementById('relRetentionDate').value = spec.retentionUntil ? String(spec.retentionUntil).slice(0, 10) : '2026-12-21';
+          document.getElementById('relVolumeInput').value = spec.volumeMl || '4.0';
+          document.getElementById('relContainerInput').value = spec.containerType || '';
+          document.getElementById('relAuditNote').value = '';
+        }
+
+        populateForSpecimen(target, presetWell);
+        sel.onchange = () => {
+          const next = state.specimens.find((s) => s.id === sel.value);
+          if (next) populateForSpecimen(next, presetWell);
+        };
+
+        drawer.classList.add('open');
+      }
+
+      function syncCoordinateInput() {
+        const boxVal = document.getElementById('relBoxSelect').value;
+        const wellVal = document.getElementById('relWellInput').value.trim().toUpperCase();
+        if (boxVal !== 'CUSTOM' && wellVal) {
+          document.getElementById('relCoordinateInput').value = `${boxVal}-${wellVal}`;
+        }
+      }
+
+      function openSendoutDrawer() {
+        const drawer = document.getElementById('sendoutDrawer');
+        const body = document.getElementById('sendoutDrawerBody');
+        const mayo = getMayoSupplier();
+        const sendoutSpecs = state.specimens.filter((s) => s.status === 'IN_TRANSIT' || Boolean(s.sendOutManifestRef));
+        const primarySpec = sendoutSpecs[0];
+
+        const hl7Sample = primarySpec ? [
+          `MSH|^~\\&|BEACON_LIS|CLIA_22D0894122|MAYO_CLINIC_LABS|SUP_MAYO|202612141114||ORM^O01|SO-MAYO-2026-441|P|2.5.1`,
+          `PID|1||${displayPatientMrn(primarySpec)}^^^BEACON||${isSpecimenPart2(primarySpec) && !state.part2Unlocked ? 'PART2^MASKED' : 'ELLIS^JORDAN'}`,
+          `ORC|NW|${primarySpec.orderNumber}|SO-MAYO-2026-441||IP`,
+          `OBR|1|${primarySpec.orderNumber}||19295-5^UDOX_PART2 LC-MS/MS^LN|||202612141050||||||||${primarySpec.accessionBarcode}`,
+          `NTE|1|L|42 CFR Part 2 Segmented — Signed Medicare ABN & Patient Consent On File (Seal #90412)`
+        ].join('\n') : 'No active send-out manifest lines.';
+
+        body.innerHTML = `
+          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <div style="font-size:13px;font-weight:700;color:var(--ink);">${esc(mayo.name)} (${esc(mayo.supplierCode)})</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+              ${esc(mayo.legalName || mayo.name)} · ${esc(mayo.address)}, ${esc(mayo.city)}, ${esc(mayo.country)}<br>
+              Client Services: ${esc(mayo.phone)} · Terms: ${esc(mayo.paymentTerms)} · Verification: ${esc(mayo.verificationState)}
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-label"><span>Staged Specimens on Manifest SO-MAYO-2026-441</span><span>${sendoutSpecs.length} Item(s)</span></div>
+            ${sendoutSpecs.map((s) => `
+              <div style="border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <strong class="mono">${esc(s.accessionBarcode)}</strong>
+                  <span class="tag tag-info">${esc(s.status)}</span>
+                </div>
+                <div style="font-size:12.5px;margin-top:4px;">${esc(displayPatientName(s))} · <span class="mono">${esc(s.orderNumber)}</span></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(s.snomedSite)} · ${esc(s.volumeMl)} mL</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div>
+            <div class="mini-label"><span>HL7 v2.5.1 ORM^O01 Electronic Manifest Payload</span><span class="tag tag-ok">ACK AA</span></div>
+            <pre class="mono" style="background:#172137;color:#e2e8f0;padding:12px;border-radius:9px;font-size:11px;overflow-x:auto;margin:0;line-height:1.55;">${esc(hl7Sample)}</pre>
+          </div>
+        `;
+
+        drawer.classList.add('open');
+      }
+
+      function openDisposalModal(spec) {
+        state.disposalTargetId = spec.id;
+        const modal = document.getElementById('disposalModal');
+        const summary = document.getElementById('disposalSpecimenSummary');
+        const guard = document.getElementById('disposalCapGuardBanner');
+        const opSelect = document.getElementById('disposalOperatorSelect');
+
+        summary.innerHTML = `
+          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:9px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong class="mono">${esc(spec.accessionBarcode)}</strong>
+              <span class="tag tag-neutral">${esc(spec.storageCoordinate || 'Unassigned')}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+              ${esc(displayPatientName(spec))} · ${esc(spec.containerType)} (${esc(spec.volumeMl)} mL)
+            </div>
+          </div>
+        `;
+
+        const daysLeft = computeDaysRemaining(spec.retentionUntil);
+        if (daysLeft !== null && daysLeft > 7 && spec.status !== 'REJECTED') {
+          guard.style.display = 'block';
+          guard.innerHTML = `
+            <div class="reject-alert-banner" style="margin-top:0;">
+              <strong>CAP Statutory Retention Warning:</strong> This specimen has <strong>${daysLeft.toLocaleString()} days</strong> remaining under <code>${esc(spec.retentionPolicy)}</code> (until ${esc(formatDateShort(spec.retentionUntil))}). Early disposal requires documented CLIA Laboratory Director authorization.
+            </div>
+          `;
+        } else {
+          guard.style.display = 'none';
+          guard.innerHTML = '';
+        }
+
+        opSelect.innerHTML = state.employees.map((e) => `
+          <option value="${esc(e.id)}">${esc(e.preferredName || (e.firstName + ' ' + e.lastName))}</option>
+        `).join('');
+        document.getElementById('disposalReasonInput').value = spec.status === 'REJECTED'
+          ? `Rejected ${spec.rejectionReason} tube (${spec.accessionBarcode}) cleared for regulated biohazard autoclave disposal.`
+          : '';
+        document.getElementById('disposalAttestCheckbox').checked = false;
+        modal.classList.add('open');
+      }
+
+      function openLabelModal(spec) {
+        const modal = document.getElementById('labelModal');
+        const body = document.getElementById('labelModalBody');
+        const barWidths = [3, 1, 2, 4, 1, 2, 3, 1, 1, 3, 2, 1, 4, 2, 1, 3, 2, 2, 1, 3, 1, 4, 2, 1, 2, 3, 1, 2, 3, 1];
+        const barsHtml = barWidths.map((w) => `<span class="coc-bar" style="width:${w}px;"></span>`).join('');
+        body.innerHTML = `
+          <div class="coc-label-card">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+              <span>BEACON HEALTH LIS · CLIA #22D0894122</span>
+              <span>${esc(spec.orderNumber || '')}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(displayPatientName(spec))} (${esc(displayPatientMrn(spec))})</div>
+            <div class="coc-bars" aria-hidden="true">${barsHtml}</div>
+            <div style="text-align:center;font-size:13px;font-weight:700;letter-spacing:0.14em;">*${esc(spec.accessionBarcode)}*</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed #94a3b8;font-size:11px;">
+              <div><strong>COORD:</strong> ${esc(spec.storageCoordinate || 'PENDING')}</div>
+              <div><strong>RETAIN:</strong> ${esc(formatDateShort(spec.retentionUntil))}</div>
+              <div><strong>TUBE:</strong> ${esc(spec.containerType)}</div>
+              <div><strong>VOL:</strong> ${esc(spec.volumeMl)} mL</div>
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+      }
+
+      function openDeleteConfirmModal(specId) {
+        const spec = state.specimens.find((s) => s.id === specId);
+        if (!spec) return;
+        state.pendingDeleteId = specId;
+        document.getElementById('confirmModalBody').innerHTML = `
+          Are you sure you want to delete specimen custody record <strong class="mono">${esc(spec.accessionBarcode)}</strong>
+          (${esc(displayPatientName(spec))})? This removes the record from the active biobank ledger and vacates coordinate
+          <code class="mono">${esc(spec.storageCoordinate || 'UNASSIGNED')}</code>.
+        `;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      /* ---------------- Grounded Ask Rapider AI ---------------- */
+      function computeGroundedAiAnswer(prompt) {
+        const p = prompt.toLowerCase();
+        const hollowayCass = state.specimens.find((s) => s.accessionBarcode === 'ACC-2026-8804-C1');
+        const okaforIso = state.specimens.find((s) => s.accessionBarcode === 'ACC-2026-8805');
+        const mayoSpec = state.specimens.find((s) => s.sendOutManifestRef === 'SO-MAYO-2026-441' || s.accessionBarcode === 'ACC-2026-8808');
+        const expiringSoon = state.specimens.filter((s) => {
+          const d = computeDaysRemaining(s.retentionUntil);
+          return d !== null && d <= 7 && s.status !== 'DISPOSED';
+        });
+
+        if (p.includes('holloway') || p.includes('8804') || p.includes('okafor') || p.includes('8805') || p.includes('locate')) {
+          const hText = hollowayCass
+            ? `• **${hollowayCass.accessionBarcode}** (Margaret Holloway — FFPE Breast Biopsy Cassette A1): Located at **${hollowayCass.storageCoordinate}** inside AST-FRZ-01 Shelf S4 / Rack R1 / Box B3. CAP 10-Year AP Block hold expires **${formatDateShort(hollowayCass.retentionUntil)}** (${computeDaysRemaining(hollowayCass.retentionUntil).toLocaleString()} days remaining). Linked to parent Part A (${'ACC-2026-8804'}) and child Glass Slide (${'ACC-2026-8804-S1'} on AP-SIGNOUT-TRAY-01).`
+            : '• ACC-2026-8804-C1 not found in current state.';
+          const oText = okaforIso
+            ? `• **${okaforIso.accessionBarcode}** (Darius Okafor — Salmonella enterica / Urine Isolate): Located at **${okaforIso.storageCoordinate}** inside AST-FRZ-01 Shelf S2 / Rack R4 / Box B1 (-80.2°C, NIST MWO-2026-404). CAP 14-Day Micro Isolate hold expires **${formatDateShort(okaforIso.retentionUntil)}** (${computeDaysRemaining(okaforIso.retentionUntil)} days remaining).`
+            : '• ACC-2026-8805 not found in current state.';
+          return `Biobank Coordinate Lookup (Grounded in live HltLabSpecimen records):\n\n${hText}\n\n${oText}`;
+        }
+
+        if (p.includes('mayo') || p.includes('send') || p.includes('part 2')) {
+          const mayo = getMayoSupplier();
+          if (!mayoSpec) return 'No active send-out manifests are currently staged.';
+          return `Reference Lab Send-Out Audit (${mayo.name} · ${mayo.supplierCode}):\n\n• Manifest **SO-MAYO-2026-441** holds **${mayoSpec.accessionBarcode}** (${mayoSpec.orderNumber}, ${displayPatientName(mayoSpec)}).\n• Status: **${mayoSpec.status}** · ${state.hl7OrmLastAck}.\n• 42 CFR Part 2 Governance: ${state.part2Unlocked ? 'Authorized consent view unlocked; Medicare ABN SIGNED_ON_FILE.' : 'Patient identity actively masked for non-authorized roles per 42 CFR Part 2 segmentation.'}`;
+        }
+
+        if (p.includes('expir') || p.includes('dispos') || p.includes('7 day')) {
+          const list = expiringSoon.map((s) => `• **${s.accessionBarcode}** (${s.storageCoordinate || 'Pending'}) — ${computeDaysRemaining(s.retentionUntil)}d left (${s.retentionPolicy})`).join('\n');
+          return `CAP Retention & Biohazard Disposal Queue (${expiringSoon.length} specimens <= 7 days):\n\n${list || 'No specimens expiring within 7 days.'}`;
+        }
+
+        const archived = state.specimens.filter((s) => s.status === 'ARCHIVED_STORAGE').length;
+        return `Biobank Live Summary (${state.specimens.length} specimens tracked):\n• **${archived}** specimens archived in AST-FRZ-01 (-80.2°C, NIST Calibrated MWO-2026-404).\n• **${expiringSoon.length}** specimens within 7-day retention or disposal window.\n• **1** active Mayo Clinic send-out manifest (SO-MAYO-2026-441) protected under 42 CFR Part 2.`;
+      }
+
+      function renderAiMessages() {
+        const list = document.getElementById('aiMessageList');
+        if (!list) return;
+        list.innerHTML = state.aiMessages.map((m) => `
+          <div class="ai-bubble ${m.role}">
+            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:4px;">
+              ${m.role === 'user' ? 'You' : 'Rapider Clinical AI · Grounded'}
+            </div>
+            <div style="white-space:pre-line;">${esc(m.text)}</div>
+          </div>
+        `).join('');
+        list.scrollTop = list.scrollHeight;
+      }
+
+      function sendAiQuery(promptText) {
+        const clean = promptText.trim();
+        if (!clean) return;
+        state.aiMessages.push({ role: 'user', text: clean });
+        const reply = computeGroundedAiAnswer(clean);
+        state.aiMessages.push({ role: 'assistant', text: reply });
+        renderAiMessages();
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'medical-laboratory-information-management',
+            route: 'specimen-storage',
+            recordId: state.selectedSpecimenId,
+            prompt: clean
+          });
+        }
+      }
+
+      /* ---------------- Render Master ---------------- */
+      function renderAll() {
+        const p2Btn = document.getElementById('btnPart2Toggle');
+        const p2Label = document.getElementById('part2ToggleLabel');
+        if (p2Btn && p2Label) {
+          p2Btn.classList.toggle('unlocked', state.part2Unlocked);
+          p2Label.textContent = state.part2Unlocked ? '42 CFR Part 2: Authorized' : '42 CFR Part 2: Masked';
+        }
+        renderTopStrip();
+        renderFilterBar();
+        renderStorageTree();
+        renderCenterWorkspace();
+        renderCustodyInspector();
+        renderSendoutManifest();
+      }
+
+      /* ---------------- Data Loading (Live SWR + Preview Resilience) ---------------- */
+      async function loadBiobankData() {
+        const api = window.rapiderApi;
+        if (api && typeof api.findSWR === 'function') {
+          state.usingLiveApi = true;
+          try {
+            const [specs, orders, emps, assets, workOrders, suppliers, locs] = await Promise.all([
+              api.findSWR('HltLabSpecimen', {}),
+              api.findSWR('HltLabOrder', {}),
+              api.findSWR('HrEmployee', {}),
+              api.findSWR('OpsOperationsAsset', {}),
+              api.findSWR('OpsMaintenanceWorkOrder', {}),
+              api.findSWR('OpsSupplierProfile', {}),
+              api.findSWR('HrLocation', {})
+            ]);
+            state.specimens = (Array.isArray(specs) ? specs : []).filter((r) => r && r.isDeleted !== true);
+            state.orders = (Array.isArray(orders) ? orders : []).filter((r) => r && r.isDeleted !== true);
+            state.employees = (Array.isArray(emps) ? emps : []).filter((r) => r && r.isDeleted !== true);
+            state.assets = (Array.isArray(assets) ? assets : []).filter((r) => r && r.isDeleted !== true);
+            state.workOrders = (Array.isArray(workOrders) ? workOrders : []).filter((r) => r && r.isDeleted !== true);
+            state.suppliers = (Array.isArray(suppliers) ? suppliers : []).filter((r) => r && r.isDeleted !== true);
+            state.locations = (Array.isArray(locs) ? locs : []).filter((r) => r && r.isDeleted !== true);
+          } catch (err) {
+            toast('Unable to reach live biobank API; falling back to local cache.', 'warning');
+            hydratePreviewData();
+          }
+        } else {
+          hydratePreviewData();
+        }
+
+        if (!state.selectedSpecimenId && state.specimens.length > 0) {
+          const defaultSpec = state.specimens.find((s) => s.accessionBarcode === 'ACC-2026-8801') || state.specimens[0];
+          state.selectedSpecimenId = defaultSpec.id;
+        }
+        renderAll();
+      }
+
+      function hydratePreviewData() {
+        state.usingLiveApi = false;
+        state.specimens = JSON.parse(JSON.stringify(PREVIEW_DATA.specimens));
+        state.orders = JSON.parse(JSON.stringify(PREVIEW_DATA.orders));
+        state.employees = JSON.parse(JSON.stringify(PREVIEW_DATA.employees));
+        state.assets = JSON.parse(JSON.stringify(PREVIEW_DATA.assets));
+        state.workOrders = JSON.parse(JSON.stringify(PREVIEW_DATA.workOrders));
+        state.suppliers = JSON.parse(JSON.stringify(PREVIEW_DATA.suppliers));
+        state.locations = JSON.parse(JSON.stringify(PREVIEW_DATA.locations));
+      }
+
+      /* ---------------- Event Wiring ---------------- */
+      function bindEvents() {
+        const mobileBtn = document.getElementById('btnMobileMenu');
+        const sidebar = document.getElementById('suiteSidebar');
+        const backdrop = document.getElementById('mobileBackdrop');
+        if (mobileBtn) {
+          mobileBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('open');
+          });
+        }
+        if (backdrop) {
+          backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+          });
+        }
+
+        document.querySelectorAll('.sidebar .nav-link').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            const route = link.getAttribute('data-route');
+            if (route && window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+              e.preventDefault();
+              window.rapiderApi.navigate([route]);
+            }
+          });
+        });
+
+        document.getElementById('btnPart2Toggle').addEventListener('click', () => {
+          state.part2Unlocked = !state.part2Unlocked;
+          toast(
+            state.part2Unlocked
+              ? '42 CFR Part 2 authorized consent view enabled (access audited).'
+              : '42 CFR Part 2 substance-use patient identity masked.',
+            'info'
+          );
+          renderAll();
+        });
+
+        document.getElementById('btnArchiveSpecimen').addEventListener('click', () => {
+          openRelocateDrawer(state.selectedSpecimenId);
+        });
+
+        document.getElementById('btnModeGrid').addEventListener('click', () => {
+          state.centerViewMode = 'grid';
+          state.selectedZone = 'BOX';
+          renderAll();
+        });
+        document.getElementById('btnModeCards').addEventListener('click', () => {
+          state.centerViewMode = 'cards';
+          renderAll();
+        });
+
+        document.getElementById('specimenSearchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          const matches = getFilteredSpecimens();
+          if (matches.length === 1) {
+            const parsed = parseCryoCoord(matches[0].storageCoordinate);
+            if (parsed && CRYO_BOXES.some((b) => b.id === parsed.boxId)) {
+              state.selectedBoxId = parsed.boxId;
+            }
+            state.selectedSpecimenId = matches[0].id;
+          }
+          renderAll();
+        });
+
+        document.getElementById('roleFilterSelect').addEventListener('change', (e) => {
+          state.roleFilter = e.target.value;
+          renderAll();
+        });
+        document.getElementById('policyFilterSelect').addEventListener('change', (e) => {
+          state.policyFilter = e.target.value;
+          renderAll();
+        });
+
+        /* Relocate Drawer */
+        document.getElementById('relBoxSelect').addEventListener('change', syncCoordinateInput);
+        document.getElementById('relWellInput').addEventListener('input', syncCoordinateInput);
+        document.getElementById('btnCloseRelocateDrawer').addEventListener('click', () => document.getElementById('relocateDrawer').classList.remove('open'));
+        document.getElementById('btnCancelRelocate').addEventListener('click', () => document.getElementById('relocateDrawer').classList.remove('open'));
+
+        document.getElementById('relocateForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btnSaveRelocate');
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          try {
+            const specId = document.getElementById('relSpecimenSelect').value;
+            const coord = document.getElementById('relCoordinateInput').value.trim().toUpperCase();
+            const newStatus = document.getElementById('relStatusSelect').value;
+            const newPolicy = document.getElementById('relPolicySelect').value;
+            const retDate = document.getElementById('relRetentionDate').value;
+            const volumeMl = document.getElementById('relVolumeInput').value.trim();
+            const containerType = document.getElementById('relContainerInput').value.trim();
+
+            const conflict = state.specimens.find((s) => s.id !== specId && s.storageCoordinate && s.storageCoordinate.toUpperCase() === coord && parseCryoCoord(coord));
+            if (conflict) {
+              toast(`Cryo-well ${coord} is already occupied by ${conflict.accessionBarcode}. Choose an empty well.`, 'error');
+              return;
+            }
+
+            const existing = state.specimens.find((s) => s.id === specId);
+            if (!existing) return;
+            const frz = getFreezerAsset();
+            const patch = {
+              status: newStatus,
+              storageCoordinate: coord,
+              storageAssetId: parseCryoCoord(coord) ? frz.id : existing.storageAssetId,
+              retentionPolicy: newPolicy,
+              retentionUntil: retDate ? `${retDate}T23:59:59Z` : existing.retentionUntil,
+              volumeMl: volumeMl || existing.volumeMl,
+              containerType: containerType || existing.containerType,
+              version: (existing.version || 1) + 1
+            };
+
+            if (state.usingLiveApi && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('HltLabSpecimen', specId, patch);
+              invalidateSwrCache();
+            }
+
+            Object.assign(existing, patch);
+            const parsed = parseCryoCoord(coord);
+            if (parsed && CRYO_BOXES.some((b) => b.id === parsed.boxId)) {
+              state.selectedZone = 'BOX';
+              state.selectedBoxId = parsed.boxId;
+              state.centerViewMode = 'grid';
+            }
+            state.selectedSpecimenId = specId;
+            document.getElementById('relocateDrawer').classList.remove('open');
+            toast(`Custody coordinate updated: ${existing.accessionBarcode} → ${coord}`, 'success');
+            renderAll();
+          } catch (err) {
+            toast('Failed to update custody coordinate: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        /* Send-Out Drawer */
+        document.getElementById('btnCloseSendoutDrawer').addEventListener('click', () => document.getElementById('sendoutDrawer').classList.remove('open'));
+        document.getElementById('btnCancelSendout').addEventListener('click', () => document.getElementById('sendoutDrawer').classList.remove('open'));
+        document.getElementById('btnTransmitHl7Orm').addEventListener('click', () => {
+          const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+          state.hl7OrmLastAck = `HL7 ORM^O01 · ACK AA · ${stamp}`;
+          toast('HL7 ORM^O01 manifest SO-MAYO-2026-441 acknowledged by Mayo Clinic Laboratories.', 'success');
+          document.getElementById('sendoutDrawer').classList.remove('open');
+          renderSendoutManifest();
+        });
+
+        /* Biohazard Disposal Modal */
+        document.getElementById('btnCloseDisposalModal').addEventListener('click', () => document.getElementById('disposalModal').classList.remove('open'));
+        document.getElementById('btnCancelDisposal').addEventListener('click', () => document.getElementById('disposalModal').classList.remove('open'));
+        document.getElementById('disposalForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btnConfirmDisposal');
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Logging Disposal...';
+          try {
+            const spec = state.specimens.find((s) => s.id === state.disposalTargetId);
+            if (!spec) return;
+            const method = document.getElementById('disposalMethodSelect').value;
+            const opId = document.getElementById('disposalOperatorSelect').value;
+            const reason = document.getElementById('disposalReasonInput').value.trim();
+            const opName = resolveEmployeeName(opId);
+            const patch = {
+              status: 'DISPOSED',
+              storageCoordinate: `DISPOSED-${method.slice(0, 8)}`,
+              storageAssetId: null,
+              disposalNote: `${method} attested by ${opName}: ${reason}`,
+              version: (spec.version || 1) + 1
+            };
+
+            if (state.usingLiveApi && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('HltLabSpecimen', spec.id, patch);
+              invalidateSwrCache();
+            }
+            Object.assign(spec, patch);
+            document.getElementById('disposalModal').classList.remove('open');
+            toast(`Biohazard disposal attested for ${spec.accessionBarcode} by ${opName}.`, 'success');
+            renderAll();
+          } catch (err) {
+            toast('Failed to log biohazard disposal: ' + (err && err.message ? err.message : 'Error'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        /* Label Modal */
+        document.getElementById('btnCloseLabelModal').addEventListener('click', () => document.getElementById('labelModal').classList.remove('open'));
+        document.getElementById('btnCancelLabelModal').addEventListener('click', () => document.getElementById('labelModal').classList.remove('open'));
+        document.getElementById('btnSendToZebraPrinter').addEventListener('click', () => {
+          document.getElementById('labelModal').classList.remove('open');
+          toast('Cryo-resistant Code-128 label dispatched to Zebra ZT411 Biobank Printer.', 'success');
+        });
+
+        /* Confirm Delete Modal */
+        document.getElementById('btnCloseConfirmModal').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
+        document.getElementById('btnCancelConfirm').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
+        document.getElementById('rapiderConfirmOkBtn').addEventListener('click', async () => {
+          const btn = document.getElementById('rapiderConfirmOkBtn');
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
+          try {
+            const id = state.pendingDeleteId;
+            const target = state.specimens.find((s) => s.id === id);
+            if (!target) return;
+            if (state.usingLiveApi && window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+              await window.rapiderApi.deleteById('HltLabSpecimen', id);
+              invalidateSwrCache();
+            }
+            state.specimens = state.specimens.filter((s) => s.id !== id);
+            if (state.selectedSpecimenId === id) {
+              state.selectedSpecimenId = state.specimens[0] ? state.specimens[0].id : null;
+            }
+            document.getElementById('confirmModal').classList.remove('open');
+            toast(`Specimen ${target.accessionBarcode} removed from biobank ledger.`, 'success');
+            renderAll();
+          } catch (err) {
+            toast('Failed to delete specimen: ' + (err && err.message ? err.message : 'Error'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+
+        /* Ask Rapider Drawer */
+        document.getElementById('btnAskRapider').addEventListener('click', () => {
+          if (state.aiMessages.length === 0) {
+            state.aiMessages.push({
+              role: 'assistant',
+              text: 'Hello! I am grounded in live HltLabSpecimen storage coordinates, AST-FRZ-01 freezer telemetry, CAP retention countdowns, and Mayo Clinic send-out manifests. Choose a quick prompt above or ask a question.'
+            });
+          }
+          renderAiMessages();
+          document.getElementById('aiDrawer').classList.add('open');
+        });
+        document.getElementById('btnCloseAiDrawer').addEventListener('click', () => document.getElementById('aiDrawer').classList.remove('open'));
+        document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
+          chip.addEventListener('click', () => sendAiQuery(chip.getAttribute('data-prompt')));
+        });
+        document.getElementById('aiPromptForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('aiPromptInput');
+          sendAiQuery(input.value);
+          input.value = '';
+        });
+
+        /* Close backdrops on Escape */
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['relocateDrawer', 'sendoutDrawer', 'aiDrawer', 'disposalModal', 'labelModal', 'confirmModal'].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.classList.remove('open');
+            });
+          }
+        });
+      }
+
+      bindEvents();
+      loadBiobankData();
+    })();
+  </script>
+</body>
+</html>
